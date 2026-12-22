@@ -30,6 +30,10 @@ Just games.
 Each game can be launched independently through Scriptable
 or accessed through the Pocket Arcade cartridge launcher.
 
+## 🏛️ Pocket Museum
+
+[Visit the Pocket Museum](Museum/README.md), a separate walkable gallery that displays records, heroes, collected fish, vehicles, familiars, and discoveries from all nine original games. It reads local saves without modifying them. Install the museum and register it in the launcher (or update the launcher for automatic recognition). The updated Rift Hopper mirrors its best score for the museum.
+
 ## 📲 Installation
 
 1. Download Scriptable from the iOS App Store.
