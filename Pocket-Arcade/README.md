@@ -22,6 +22,10 @@ Just games.
 | Star Drift | Space Shooter |
 | Pocket Angler | Cozy Fishing RPG |
 | Pocket Pursuit | Isometric Arcade Driving |
+| [Pocket Grimoire](Games/Pocket-Grimoire/README.MD) | Real-time card battler |
+| [Pocket Beat](Games/Pocket-Beat/README.MD) | Rhythm arcade |
+| [Pocket Pinball](Games/Pocket-Pinball/README.MD) | Physics arcade |
+| [Pocket Abyss](Games/Pocket-Abyss/README.MD) | Underwater exploration |
 
 Each game can be launched independently through Scriptable
 or accessed through the Pocket Arcade cartridge launcher.
@@ -37,7 +41,8 @@ or accessed through the Pocket Arcade cartridge launcher.
 
 To use the Pocket Arcade launcher, install its script using
 the same process. Compatible games can be discovered from
-your installed Scriptable scripts.
+your installed Scriptable scripts. If a game does not appear automatically,
+press SELECT in Pocket Arcade and register its exact Scriptable script name.
 
 ## 🧩 Home Screen Widgets
 
