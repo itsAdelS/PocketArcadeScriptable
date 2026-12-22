@@ -34,6 +34,11 @@ const ink='#35492d', mid='#8a9e69', light='#c4d69a';
 let W=320,H=180,ground=145;
 let mode='ready', distance=0, best=0, speed=135, y=0, vy=0, obstacles=[], gap=0, phase=0;
 try{best=Number(localStorage.getItem('riftHopperBest'))||0}catch(e){}
+// Publish a numeric high score only; gameplay and localStorage remain unchanged.
+let museumWait=null,museumQueued=true;
+function museumExport(){museumQueued=true;if(museumWait){const cb=museumWait;museumWait=null;museumQueued=false;cb(best)}}
+window.nextMuseumScore=cb=>{museumWait=cb;if(museumQueued)museumExport()};
+window.importMuseumScore=n=>{if(Number.isFinite(n)&&n>best){best=Math.floor(n);try{localStorage.setItem('riftHopperBest',String(best))}catch(e){}bestEl.textContent=fmt(best)}museumExport()};
 const fmt=n=>String(Math.floor(n)).padStart(5,'0');
 bestEl.textContent=fmt(best);
 const px=()=>Math.round(W*.16);
@@ -64,7 +69,7 @@ function addObstacle(){
 }
 function crash(){
   mode='over';const score=Math.floor(distance/12);
-  if(score>best){best=score;try{localStorage.setItem('riftHopperBest',String(best))}catch(e){}}
+  if(score>best){best=score;try{localStorage.setItem('riftHopperBest',String(best))}catch(e){}museumExport()}
   bestEl.textContent=fmt(best);status.textContent='CRASH! TAP TO RETRY';
 }
 function update(dt){
@@ -146,7 +151,14 @@ if (config.runsInWidget) {
 } else {
   const view = new WebView();
   await view.loadHTML(html);
-  await view.present(true);
+  // Mirror the best score to a dedicated, read-only museum record.
+  const fm=FileManager.local(), paths=[0,1].map(i=>fm.joinPath(fm.documentsDirectory(),'rift-hopper-museum-v1-'+i+'.json'));
+  let record={rev:0,state:{version:1,best:0}};
+  for(const path of paths)try{if(fm.fileExists(path)){const r=JSON.parse(fm.readString(path));if(Number.isSafeInteger(r.rev)&&r.rev>=0&&r.state?.version===1&&Number.isFinite(r.state.best)&&r.state.best>=0&&r.rev>=record.rev)record=r}}catch(_){}
+  await view.evaluateJavaScript('window.importMuseumScore('+JSON.stringify(record.state.best)+')',false);
+  let closed=false;
+  const pump=async()=>{while(!closed){let n;try{n=await view.evaluateJavaScript('window.nextMuseumScore(completion)',true)}catch(_){return}if(closed)return;if(Number.isSafeInteger(n)&&n>=0&&(n>record.state.best||record.rev===0)){const next={rev:record.rev+1,state:{version:1,best:Math.max(n,record.state.best)}};try{fm.writeString(paths[next.rev%2],JSON.stringify(next));record=next}catch(_){}}}};
+  const running=pump();try{await view.present(true)}finally{closed=true}
 }
 
 Script.complete();

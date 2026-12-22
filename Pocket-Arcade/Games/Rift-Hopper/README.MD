@@ -34,3 +34,7 @@ Space, Up Arrow, or Enter.
 Rift Hopper
 
 Part of the Pocket Arcade collection.
+
+## Museum integration
+
+The updated script mirrors its personal best to a dedicated local museum record. Run Rift Hopper at least once, then refresh [Pocket Museum](../../Museum/README.md). The original WebView best is imported if available, and new best scores are exported automatically.
