@@ -164,3 +164,62 @@ There is no daily limit on dungeon progression.
 Pocket Depths
 
 Part of the Pocket Arcade collection.
+
+# Star Drift
+
+One ship. Endless waves. No retreat.
+
+Star Drift is a retro-inspired vertical space shooter
+with roguelike upgrades, increasingly dangerous enemies,
+power-ups, and challenging boss encounters.
+
+Pilot your spacecraft through hostile territory and
+build an increasingly powerful ship as you survive
+successive enemy waves.
+
+## Features
+
+- Retro pixel-art spacecraft and enemies
+- Touch-controlled spacecraft movement
+- Automatic weapons fire
+- Progressive enemy waves
+- Boss encounters every 10 waves
+- Randomized upgrade choices every 5 waves
+- Multiple enemy types and attack patterns
+- Collectible power-ups
+- Hull health and defensive shields
+- Four selectable spacecraft color palettes
+- Personal score and wave records
+- Resumable flight progress
+- Small, medium, and large Home Screen widgets
+
+## Upgrades
+
+Customize your ship throughout each run with upgrades
+including:
+
+- Twin Cannons
+- Plasma Drive
+- Rail Cannon
+- Shield Generator
+- Overclock
+- Scatter Shot
+- Repair Kit
+- Reinforced Hull
+
+## How to Play
+
+Drag your finger across the game screen to control your
+spacecraft.
+
+Your weapons fire automatically, allowing you to focus
+on dodging enemy fire, collecting power-ups, and choosing
+your upgrades.
+
+Survive as many waves as possible and set a new record.
+
+## Script Name
+
+Star Drift
+
+Part of the Pocket Arcade collection.
