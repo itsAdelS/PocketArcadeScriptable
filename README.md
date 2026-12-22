@@ -90,3 +90,77 @@ Space, Up Arrow, or Enter.
 Rift Hopper
 
 Part of the Pocket Arcade collection.
+
+# Pocket Depths
+
+Every roll is a decision. Every floor is a risk.
+
+Pocket Depths is a turn-based dungeon roguelike inspired
+by tabletop dice mechanics and classic pixel-art RPGs.
+
+Create your own hero and descend into an ever-changing
+dungeon filled with monsters, treasure, traps, and
+mysterious merchants.
+
+Your survival depends on strategy, luck, and knowing
+which direction to take.
+
+## Features
+
+- Procedurally generated dungeon floors
+- Customizable pixel-art heroes
+- Multiple armor styles and color palettes
+- Animated 3D six-sided dice
+- Dice-based directional movement
+- Enemies with randomized damage values
+- Gold, health, and mystery treasure chests
+- Maximum health that can grow throughout a run
+- Spiderweb traps
+- Merchant floors every 10 levels
+- Temporary blessings and upgrades
+- Permadeath and fallen hero records
+- Persistent local save data
+- Small, medium, and large Home Screen widgets
+
+## Movement Rules
+
+Odd rolls allow movement in cardinal directions:
+up, down, left, and right.
+
+Even rolls allow diagonal movement only.
+
+Move the number of spaces shown on the dice. If a wall
+interrupts your movement, choose another legal direction
+and spend your remaining moves.
+
+Enemies, treasure, and traps activate whenever their
+tiles are crossed.
+
+## Health and Treasure
+
+Health pickups can increase your maximum HP.
+
+For example, collecting 4 HP while at 10/10 health
+increases your health to 14/14.
+
+Mystery chests require another dice roll to determine
+their reward.
+
+## Merchant Floors
+
+Every tenth floor contains a merchant offering three
+randomized blessings. Purchase one to gain an advantage
+on your next dungeon floor.
+
+## Permadeath
+
+When your hero dies, their run ends permanently.
+Create a new hero and begin another descent.
+
+There is no daily limit on dungeon progression.
+
+## Script Name
+
+Pocket Depths
+
+Part of the Pocket Arcade collection.
