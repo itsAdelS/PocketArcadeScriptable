@@ -368,3 +368,15 @@ Your run ends when your vehicle is destroyed or captured.
 Pocket Pursuit
 
 Part of the Pocket Arcade collection.
+
+## About the Project
+
+Pocket Arcade is an experimental passion project created
+by Adel Sliman.
+
+The goal is to explore what is possible within Scriptable
+while creating enjoyable, accessible, and lightweight
+games inspired by the golden age of handheld gaming.
+
+Built for fun, curiosity, and an unreasonable amount
+of scope creep.
