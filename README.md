@@ -35,7 +35,7 @@ or accessed through the Pocket Arcade cartridge launcher.
 
 ## 🏛️ Pocket Museum
 
-[Visit the Pocket Museum](Pocket-Arcade/Museum/README.md), a separate walkable gallery that displays records, heroes, collected fish, vehicles, familiars, and discoveries from all nine original games. It reads local saves without modifying them. Install the museum and register it in the launcher (or update the launcher for automatic recognition). The updated Rift Hopper mirrors its best score for the museum.
+[Visit the Pocket Museum](Pocket-Arcade/Museum/README.md), a walkable four-room gallery celebrating all twelve original cartridges, with three themed wings, thirteen record-based trophies, and individual exhibits for every game. It reads local saves without modifying them. Install the museum and register it in the launcher (or update the launcher for automatic recognition). The updated Rift Hopper mirrors its best score for the museum.
 
 ## 📲 Installation
 
