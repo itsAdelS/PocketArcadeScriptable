@@ -1,0 +1,12 @@
+const fs=require('node:fs'),p=require('node:path'),read=f=>fs.readFileSync(p.join(__dirname,f),'utf8');
+let rules=read('vendor/chess.js').replace(/^export /gm,'');
+const anchor='  return {\n    /***************************************************************************\n     * PUBLIC API';
+if(!rules.includes(anchor))throw Error('rules patch mismatch');
+rules=rules.replace(anchor,'  return {\n    _rawMoves:()=>generate_moves({legal:true}), _rawMake:make_move, _rawUndo:undo_move, _rawBoard:()=>board, _rawSquare:algebraic, _rawHalf:()=>half_moves,\n    /***************************************************************************\n     * PUBLIC API');
+const three=read('vendor/three.min.js'),license=read('vendor/THREE-LICENSE.txt'),engine=read('src/engine.js'),ai=read('src/ai.js'),renderer=read('src/renderer.js'),ui=read('src/ui.js');
+const page=read('src/page.html').replace('__RULES__',()=>rules).replace('__ENGINE__',()=>engine).replace('__AI__',()=>ai).replace('__THREE__',()=>three).replace('__RENDERER__',()=>renderer).replace('__UI__',()=>ui);
+const header='// Variables used by Scriptable.\n// These must be at the very top of the file. Do not edit.\n// icon-color: dark-gray; icon-glyph: sf:checkerboard.rectangle;\n// @pocket-arcade {"title":"Pocket Chess","genre":"3D chess strategy","icon":"puzzle"}\n// Pocket Chess V1 • offline cartridge\n';
+const output=header+'/*\n'+license+'\n*/\n'+rules+'\n'+engine+'\nconst PAGE='+JSON.stringify(page)+';\n'+read('src/native.js');
+fs.writeFileSync(p.join(__dirname,'pocketChess.js'),output);
+fs.writeFileSync(p.join(__dirname,'rules-ready.cjs'),rules+'\n'+engine+'\n'+ai+'\nmodule.exports={Chess,createPocketChess,choosePocketMove};');
+console.log('Built Pocket Chess:',Buffer.byteLength(output),'bytes');

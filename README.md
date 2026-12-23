@@ -28,6 +28,7 @@ Just games.
 | [Pocket Abyss](Pocket-Arcade/Games/Pocket-Abyss/README.MD) | Underwater exploration |
 | [Dead Signal](Pocket-Arcade/Games/Dead-Signal/README.MD) | Twin-stick survival shooter |
 | [Pocket Pool](Pocket-Arcade/Games/Pocket-Pool/README.MD) | 8-ball billiards |
+| [Pocket Chess](Pocket-Arcade/Games/Pocket-Chess/README.MD) | 3D chess strategy |
 
 Each game can be launched independently through Scriptable
 or accessed through the Pocket Arcade cartridge launcher.
