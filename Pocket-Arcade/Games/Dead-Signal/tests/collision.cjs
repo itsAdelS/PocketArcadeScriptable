@@ -1,0 +1,9 @@
+const path=require('node:path');
+const assert=require('assert'),fs=require('fs'),vm=require('vm');
+const art=JSON.parse(fs.readFileSync(path.join(__dirname,'../src/assets.json'))),m=art.stages.map(s=>Buffer.from(s.mask,'base64')),E=vm.runInThisContext(fs.readFileSync(path.join(__dirname,'../src/engine.js'),'utf8')+'\ncreateDeadSignal')(m);
+let total=0;
+for(const [stage,points] of [[0,[[180,200],[200,400],[770,345],[850,580],[720,790]]],[1,[[100,470],[850,700],[130,770],[150,180]]],[2,[[420,450],[150,700],[850,160],[50,200]]],[3,[[512,410],[800,80],[150,890]]]]){for(let [x,y] of points){assert(E.blocked(stage,x,y,4),'missing obstacle '+[stage,x,y]);total++}assert(!E.blocked(stage,512,740,17));let f=E.flow(stage,{x:512,y:740},31);assert(f.some(x=>x>10));for(let i=0;i<40;i++){let e=E.spawnPoint(stage,{x:512,y:740},31,f);assert(e&&!E.blocked(stage,e.x,e.y,e.r));total++}}
+assert(!E.segment(3,512,740,512,180,2));let p={x:512,y:740,r:17};E.move(3,p,0,-500);assert(p.y>580&&!E.blocked(3,p.x,p.y,p.r));
+let r=E.newRun();r.stage=3;r.player={x:512,y:740,r:17,angle:0};r.spawnIn=100;r.enemies=[{x:512,y:180,r:16,hp:7,maxHP:7,t:3,angle:0,speed:0,anim:0}];let sim=E.engine(r);for(let i=0;i<90;i++)sim.update(1/60,0,0,0,-1,true);assert(r.enemies[0].hp===7,'shots pass through reactor');
+for(let stage=0;stage<4;stage++){let p={x:512,y:740},f=E.flow(stage,p,31);for(let j=0;j<8;j++){let e=E.spawnPoint(stage,p,31,f);for(let i=0;i<1200&&Math.hypot(e.x-p.x,e.y-p.y)>45;i++){let t=E.steer(stage,e,p,f),dx=t.x-e.x,dy=t.y-e.y,d=Math.hypot(dx,dy);if(d>0)E.move(stage,e,dx/d*2,dy/d*2);assert(!E.blocked(stage,e.x,e.y,e.r))}assert(Math.hypot(e.x-p.x,e.y-p.y)<=45,'stuck '+stage+' '+JSON.stringify(e));total++}}
+console.log('Passed',total,'mask, spawn, navigation checks plus swept projectile and actor collision.');
