@@ -1,7 +1,7 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
 // icon-color: green; icon-glyph: sf:wand.and.stars;
-// Rift Hopper — an original offline runner for Scriptable.
+// Rift Hopper V1.1 — an original offline runner for Scriptable.
 const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
@@ -29,16 +29,16 @@ footer{text-align:center;color:#a8b38a;font-size:11px;letter-spacing:1px}
 <script>
 'use strict';
 const c=document.getElementById('game'), ctx=c.getContext('2d');
-const status=document.getElementById('status'), scoreEl=document.getElementById('score'), bestEl=document.getElementById('best');
+const statusEl=document.getElementById('status'), scoreEl=document.getElementById('score'), bestEl=document.getElementById('best');
 const ink='#35492d', mid='#8a9e69', light='#c4d69a';
 let W=320,H=180,ground=145;
 let mode='ready', distance=0, best=0, speed=135, y=0, vy=0, obstacles=[], gap=0, phase=0;
-try{best=Number(localStorage.getItem('riftHopperBest'))||0}catch(e){}
-// Publish a numeric high score only; gameplay and localStorage remain unchanged.
-let museumWait=null,museumQueued=true;
-function museumExport(){museumQueued=true;if(museumWait){const cb=museumWait;museumWait=null;museumQueued=false;cb(best)}}
-window.nextMuseumScore=cb=>{museumWait=cb;if(museumQueued)museumExport()};
-window.importMuseumScore=n=>{if(Number.isFinite(n)&&n>best){best=Math.floor(n);try{localStorage.setItem('riftHopperBest',String(best))}catch(e){}bestEl.textContent=fmt(best)}museumExport()};
+// Hydrate the first frame without waiting for a native WebView evaluation.
+const nativeBest=__RIFT_BEST__;
+if(Number.isSafeInteger(nativeBest)&&nativeBest>=0)best=nativeBest;
+try{const legacy=Number(localStorage.getItem('riftHopperBest'));if(Number.isSafeInteger(legacy)&&legacy>best)best=legacy;
+if(best>0)localStorage.setItem('riftHopperBest',String(best))}catch(e){}
+window.getMuseumScore=()=>best;
 const fmt=n=>String(Math.floor(n)).padStart(5,'0');
 bestEl.textContent=fmt(best);
 const px=()=>Math.round(W*.16);
@@ -50,7 +50,7 @@ function resize(){
 window.addEventListener('resize',resize);resize();
 function reset(){
   mode='running';distance=0;speed=135;y=0;vy=0;obstacles=[];phase=0;gap=130;
-  scoreEl.textContent=fmt(0);status.textContent='RUN!';
+  scoreEl.textContent=fmt(0);statusEl.textContent='RUN!';
 }
 function jump(){
   if(mode!=='running')reset();
@@ -69,8 +69,8 @@ function addObstacle(){
 }
 function crash(){
   mode='over';const score=Math.floor(distance/12);
-  if(score>best){best=score;try{localStorage.setItem('riftHopperBest',String(best))}catch(e){}museumExport()}
-  bestEl.textContent=fmt(best);status.textContent='CRASH! TAP TO RETRY';
+  if(score>best){best=score;try{localStorage.setItem('riftHopperBest',String(best))}catch(e){}}
+  bestEl.textContent=fmt(best);statusEl.textContent='CRASH! TAP TO RETRY';
 }
 function update(dt){
   if(mode!=='running')return;
@@ -121,6 +121,8 @@ function frame(t){
   update(dt);draw();requestAnimationFrame(frame);
 }
 document.addEventListener('visibilitychange',()=>{prev=null});
+draw();
+window.__riftBoot=true;
 requestAnimationFrame(frame);
 </script></body></html>`;
 
@@ -149,16 +151,55 @@ if (config.runsInWidget) {
   Script.setWidget(widget);
 
 } else {
-  const view = new WebView();
-  await view.loadHTML(html);
-  // Mirror the best score to a dedicated, read-only museum record.
+  // Keep the same museum checkpoint schema and never reset an unreadable save.
   const fm=FileManager.local(), paths=[0,1].map(i=>fm.joinPath(fm.documentsDirectory(),'rift-hopper-museum-v1-'+i+'.json'));
-  let record={rev:0,state:{version:1,best:0}};
-  for(const path of paths)try{if(fm.fileExists(path)){const r=JSON.parse(fm.readString(path));if(Number.isSafeInteger(r.rev)&&r.rev>=0&&r.state?.version===1&&Number.isFinite(r.state.best)&&r.state.best>=0&&r.rev>=record.rev)record=r}}catch(_){}
-  await view.evaluateJavaScript('window.importMuseumScore('+JSON.stringify(record.state.best)+')',false);
-  let closed=false;
-  const pump=async()=>{while(!closed){let n;try{n=await view.evaluateJavaScript('window.nextMuseumScore(completion)',true)}catch(_){return}if(closed)return;if(Number.isSafeInteger(n)&&n>=0&&(n>record.state.best||record.rev===0)){const next={rev:record.rev+1,state:{version:1,best:Math.max(n,record.state.best)}};try{fm.writeString(paths[next.rev%2],JSON.stringify(next));record=next}catch(_){}}}};
-  const running=pump();try{await view.present(true)}finally{closed=true}
+  let record={rev:0,state:{version:1,best:0}}, hasValid=false, hasExisting=false;
+  for(const path of paths)try{
+    if(!fm.fileExists(path))continue;
+    hasExisting=true;
+    const r=JSON.parse(fm.readString(path));
+    if(Number.isSafeInteger(r.rev)&&r.rev>=0&&r.state?.version===1&&Number.isSafeInteger(r.state.best)&&r.state.best>=0&&(!hasValid||r.rev>=record.rev)){record=r;hasValid=true}
+  }catch(e){console.log('Rift Hopper save read: '+String(e.message||e))}
+  const canWrite=!hasExisting||hasValid;
+  if(!canWrite)console.log('Rift Hopper: unreadable score files retained.');
+  const view=new WebView(), page=html.replace('__RIFT_BEST__',String(record.state.best));
+  let closed=false,busy=false,timer=null,pagePath=null,logged=false;
+  try{
+    // Use the same local-document startup path that fixed Pocket Pool.
+    try{
+      pagePath=fm.joinPath(fm.temporaryDirectory(),'rift-hopper-'+Date.now()+'.html');
+      fm.writeString(pagePath,page);
+      await view.loadFile(pagePath);
+    }catch(e){
+      console.log('Rift Hopper file loader fallback: '+String(e.message||e));
+      await view.loadHTML(page);
+    }
+    // Present BEFORE evaluating any JavaScript; no pending completion callback.
+    const presenting=view.present(true);
+    const poll=async()=>{
+      if(closed||busy)return;
+      busy=true;
+      try{
+        const raw=await view.evaluateJavaScript('JSON.stringify({boot:window.__riftBoot===true,best:typeof window.getMuseumScore==="function"?window.getMuseumScore():null})',false);
+        if(closed||!raw)return;
+        const data=JSON.parse(String(raw));
+        if(!data.boot)return;
+        if(!logged){console.log('Rift Hopper V1.1 ready');logged=true}
+        const n=data.best;
+        if(canWrite&&Number.isSafeInteger(n)&&n>=0&&(n>record.state.best||(!hasValid&&record.rev===0))){
+          const next={rev:record.rev+1,state:{version:1,best:Math.max(n,record.state.best)}};
+          fm.writeString(paths[next.rev%2],JSON.stringify(next));record=next;hasValid=true;
+        }
+      }catch(e){if(!closed)console.log('Rift Hopper score poll: '+String(e.message||e))}
+      finally{busy=false}
+    };
+    timer=Timer.schedule(400,true,()=>{poll()});
+    try{await presenting}finally{closed=true;if(timer)timer.invalidate()}
+  }catch(e){
+    closed=true;if(timer)timer.invalidate();
+    const a=new Alert();a.title='Rift Hopper could not start';a.message=String(e.message||e)+'\n\nYour high-score files have not been reset.';a.addAction('Close');await a.presentAlert();
+  }
+  if(pagePath)try{if(fm.fileExists(pagePath))fm.remove(pagePath)}catch(e){}
 }
 
 Script.complete();
