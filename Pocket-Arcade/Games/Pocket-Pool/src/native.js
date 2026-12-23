@@ -10,4 +10,20 @@ function tableArt(s){const d=new DrawContext();d.size=new Size(260,140);d.opaque
 function widget(s){let w=new ListWidget();w.backgroundColor=new Color(bg);w.setPadding(13,13,13,13);w.url=URLScheme.forRunningScript();label(w,'POCKET POOL',14,gold,true);if(problem){w.addSpacer();label(w,'Save needs attention',11);return w}let f=config.widgetFamily,active=s.match&&s.match.phase!=='over';if(f==='small'||String(f).startsWith('accessory')){w.addSpacer();let im=w.addImage(badgeArt());im.imageSize=new Size(62,62);im.centerAlignImage();label(w,s.stats.wins+'–'+s.stats.losses+'  CPU RECORD',11,ink,true).centerAlignText();label(w,active?'TAP TO RESUME':'TAP TO PLAY',10,gold,true).centerAlignText();w.addSpacer()}else if(f==='medium'){w.addSpacer(5);let row=w.addStack();row.centerAlignContent();let im=row.addImage(tableArt(s));im.imageSize=new Size(130,70);row.addSpacer(10);let col=row.addStack();col.layoutVertically();label(col,s.stats.wins+'–'+s.stats.losses+' CPU',19,ink,true);label(col,s.credits+' C · '+s.stats.streak+' streak',12,gold);label(col,active?'MATCH IN PROGRESS':'TAP TO PLAY',10,muted,true);row.addSpacer();w.addSpacer()}else{w.addSpacer(8);let im=w.addImage(tableArt(s));im.imageSize=new Size(234,126);im.centerAlignImage();w.addSpacer(8);label(w,s.stats.wins+'–'+s.stats.losses+' CPU RECORD',19,ink,true).centerAlignText();label(w,s.credits+' C · '+s.stats.streak+' WIN STREAK',13,gold,true).centerAlignText();w.addSpacer(8);label(w,'LOCAL MATCHES '+s.stats.local+' · LADDER '+s.stats.ladder+'/4',12,muted);label(w,'TRICK CLEARS '+s.stats.tricks+' · BALLS '+s.stats.potted,12,muted);for(let k of ['cue','table','balls'])label(w,E.catalog[k].find(i=>i[0]===s.equipped[k])[1],12,ink);w.addSpacer();label(w,active?'TAP TO RESUME':'TAP TO BREAK',11,gold,true).centerAlignText()}return w}
 if(config.runsInWidget){Script.setWidget(widget(rec?.state));Script.complete()}
 else if(problem){const a=new Alert();a.title='Pocket Pool save error';a.message=problem;a.addAction('Close');await a.presentAlert();Script.complete()}
-else{let v=new WebView();await v.loadHTML(PAGE);await v.evaluateJavaScript('window.loadRecord('+JSON.stringify(rec.state)+')',false);let closed=false;const pump=async()=>{while(!closed){let a;try{a=await v.evaluateJavaScript('window.nextAction(completion)',true)}catch(_){return}if(closed)return;let error='';try{if(a?.type==='save'&&E.validState(a.state)){const next={rev:rec.rev+1,state:a.state};fm.writeString(paths[next.rev%2],JSON.stringify(next));rec=next}else error='Invalid save state.'}catch(_){error='Checkpoint failed; previous save retained.'}try{await v.evaluateJavaScript('window.receiveSave('+JSON.stringify(error)+')',false)}catch(_){return}}};const running=pump();try{await v.present(true)}finally{closed=true}Script.complete()}
+else{
+ const v=new WebView();
+ try{
+  await v.loadHTML(PAGE);
+  const boot=await v.evaluateJavaScript('JSON.stringify(window.__poolBoot || {ready:false,error:"Page scripts did not initialize."})',false);
+  const info=JSON.parse(String(boot));
+  if(!info.ready)throw Error(info.error||'Game page scripts did not initialize.');
+  const ack=await v.evaluateJavaScript('window.loadRecord('+JSON.stringify(rec.state)+')',false);
+  if(String(ack)!=='ready')throw Error('The game could not restore its local state.');
+  let closed=false;
+  const pump=async()=>{while(!closed){let a;try{a=await v.evaluateJavaScript('window.nextAction(completion)',true)}catch(_){return}if(closed)return;let error='';try{if(a?.type==='save'&&E.validState(a.state)){const next={rev:rec.rev+1,state:a.state};fm.writeString(paths[next.rev%2],JSON.stringify(next));rec=next}else error='Invalid save state.'}catch(_){error='Checkpoint failed; previous save retained.'}try{await v.evaluateJavaScript('window.receiveSave('+JSON.stringify(error)+')',false)}catch(_){return}}};
+  // Present first; do not start a pending callback on a not-yet-presented view.
+  const presenting=v.present(true);const running=pump();
+  try{await presenting}finally{closed=true}
+ }catch(e){const a=new Alert();a.title='Pocket Pool could not start';a.message=String(e.message||e)+'\n\nYour saved progress has not been reset.';a.addAction('Close');await a.presentAlert()}
+ Script.complete()
+}
