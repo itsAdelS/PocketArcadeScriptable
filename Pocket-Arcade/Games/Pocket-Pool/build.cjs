@@ -1,0 +1,3 @@
+const fs=require('node:fs'),path=require('node:path'),read=f=>fs.readFileSync(path.join(__dirname,'src',f),'utf8'),engine=read('engine.js'),page=read('page.html').replace('__ENGINE__',()=>engine);
+const header='// Variables used by Scriptable.\n// These must be at the very top of the file. Do not edit.\n// icon-color: dark-green; icon-glyph: sf:circle.grid.3x3.fill;\n// @pocket-arcade {"title":"Pocket Pool","genre":"8-ball billiards","icon":"game"}\n// Pocket Pool V1 • self-contained offline cartridge\n';
+const out=header+engine+'\nconst PAGE='+JSON.stringify(page)+';\n'+read('native.js');fs.writeFileSync(path.join(__dirname,'pocketPool.js'),out);console.log('Built pocketPool.js: '+Buffer.byteLength(out)+' bytes');
