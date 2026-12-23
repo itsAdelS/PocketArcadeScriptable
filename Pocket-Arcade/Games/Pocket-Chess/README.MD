@@ -32,6 +32,10 @@ Three.js is bundled; if WebGL is unavailable an interactive 2D board is used. Sm
 3. Update [Pocket Arcade](../../pocketArcade.js) to recognize Pocket Chess automatically, or add the script manually using SELECT.
 4. Add any Scriptable Home Screen widget and select Pocket Chess to launch the game.
 
+## V1.1 visibility update
+
+The angled camera is steeper (about 64° down toward the board) for better near-row visibility. Legal-move dots are larger and use contrasting espresso or warm gold based on the square color; capture targets use outlined rings. The overhead view and existing saves are unchanged.
+
 ## Development
 
 ```sh
