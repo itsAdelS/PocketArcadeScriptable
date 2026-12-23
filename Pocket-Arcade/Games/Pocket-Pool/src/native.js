@@ -12,18 +12,35 @@ if(config.runsInWidget){Script.setWidget(widget(rec?.state));Script.complete()}
 else if(problem){const a=new Alert();a.title='Pocket Pool save error';a.message=problem;a.addAction('Close');await a.presentAlert();Script.complete()}
 else{
  const v=new WebView();
+ let closed=false,busy=false,timer=null,pagePath=null,lastSaved="",logged=false;
  try{
-  await v.loadHTML(PAGE);
-  const boot=await v.evaluateJavaScript('JSON.stringify(window.__poolBoot || {ready:false,error:"Page scripts did not initialize."})',false);
-  const info=JSON.parse(String(boot));
-  if(!info.ready)throw Error(info.error||'Game page scripts did not initialize.');
-  const ack=await v.evaluateJavaScript('window.loadRecord('+JSON.stringify(rec.state)+')',false);
-  if(String(ack)!=='ready')throw Error('The game could not restore its local state.');
-  let closed=false;
-  const pump=async()=>{while(!closed){let a;try{a=await v.evaluateJavaScript('window.nextAction(completion)',true)}catch(_){return}if(closed)return;let error='';try{if(a?.type==='save'&&E.validState(a.state)){const next={rev:rec.rev+1,state:a.state};fm.writeString(paths[next.rev%2],JSON.stringify(next));rec=next}else error='Invalid save state.'}catch(_){error='Checkpoint failed; previous save retained.'}try{await v.evaluateJavaScript('window.receiveSave('+JSON.stringify(error)+')',false)}catch(_){return}}};
-  // Present first; do not start a pending callback on a not-yet-presented view.
-  const presenting=v.present(true);const running=pump();
-  try{await presenting}finally{closed=true}
- }catch(e){const a=new Alert();a.title='Pocket Pool could not start';a.message=String(e.message||e)+'\n\nYour saved progress has not been reset.';a.addAction('Close');await a.presentAlert()}
+  // Embed the already validated checkpoint. No evaluation or callback is required to show the first frame.
+  const escaped=JSON.stringify(rec.state).replace(/</g,'\\u003c');
+  const html=PAGE.replace('__POOL_STATE__',()=>escaped);
+  // Prefer a real local HTML document over the in-memory WebView HTML loader.
+  try{pagePath=fm.joinPath(fm.temporaryDirectory(),'pocket-pool-'+Date.now()+'.html');fm.writeString(pagePath,html);await v.loadFile(pagePath)}
+  catch(e){console.log('Pocket Pool file loader fallback: '+String(e.message||e));await v.loadHTML(html)}
+  const presenting=v.present(true);
+  const poll=async()=>{
+   if(closed||busy)return;
+   busy=true;
+   try{
+    const raw=await v.evaluateJavaScript('JSON.stringify({boot:window.__poolBoot||null,save:typeof window.getSave==="function"?window.getSave():"",width:innerWidth,height:innerHeight})',false);
+    if(closed||!raw)return;
+    const result=JSON.parse(String(raw));
+    if(!logged){console.log('Pocket Pool V1.2 WebView: '+JSON.stringify({boot:result.boot,width:result.width,height:result.height}));logged=true}
+    if(!result.save||result.save===lastSaved)return;
+    const a=JSON.parse(result.save);
+    if(a?.type==='save'&&E.validState(a.state)){
+     const next={rev:rec.rev+1,state:a.state};fm.writeString(paths[next.rev%2],JSON.stringify(next));rec=next;lastSaved=result.save;
+    }
+   }catch(e){if(!closed)console.log('Pocket Pool save poll: '+String(e.message||e))}
+   finally{busy=false}
+  };
+  // Poll short, synchronous JS expressions only, after presentation. No outstanding completion callback.
+  timer=Timer.schedule(800,true,()=>{poll()});
+  try{await presenting}finally{closed=true;if(timer)timer.invalidate()}
+ }catch(e){closed=true;if(timer)timer.invalidate();const a=new Alert();a.title='Pocket Pool could not start';a.message=String(e.message||e)+'\n\nYour saved progress has not been reset.';a.addAction('Close');await a.presentAlert()}
+ if(pagePath)try{if(fm.fileExists(pagePath))fm.remove(pagePath)}catch(_){}
  Script.complete()
 }

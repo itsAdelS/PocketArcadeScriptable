@@ -40,9 +40,9 @@ The game includes synthesized cue, ball, cushion and pocket sounds, career recor
 3. Update the [Pocket Arcade launcher](../../pocketArcade.js) for automatic cartridge recognition, or press SELECT in an older launcher and register the exact script name.
 4. A Home Screen widget can be configured to run Pocket Pool when tapped.
 
-## V1.1 startup fix
+## V1.2 startup compatibility fix
 
-Isolates the browser game from WebView globals, moves the save callback after view presentation, prevents pre-hydration writes, and displays a loading or diagnostic message instead of a silent blank screen. Existing saves are unchanged.
+Loads the self-contained game as a temporary local HTML file (with an in-memory fallback), embeds the validated checkpoint before launch, and uses short save polls only after presentation. The opening layout avoids full-viewport flex sizing. The first poll logs WebView readiness and dimensions in the Scriptable console. Existing saves are compatible and are not reset. If a black screen persists, check the Scriptable log for the line beginning Pocket Pool V1.2 WebView.
 
 ## Development
 
