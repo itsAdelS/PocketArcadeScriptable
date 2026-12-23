@@ -26,6 +26,7 @@ Just games.
 | [Pocket Beat](Games/Pocket-Beat/README.MD) | Rhythm arcade |
 | [Pocket Pinball](Games/Pocket-Pinball/README.MD) | Physics arcade |
 | [Pocket Abyss](Games/Pocket-Abyss/README.MD) | Underwater exploration |
+| [Dead Signal](Games/Dead-Signal/README.MD) | Twin-stick survival shooter |
 
 Each game can be launched independently through Scriptable
 or accessed through the Pocket Arcade cartridge launcher.
