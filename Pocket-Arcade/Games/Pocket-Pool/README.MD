@@ -14,7 +14,7 @@ A retro, offline 8-ball billiards game for Scriptable on iOS, with touch aiming,
 
 ## Controls
 
-Tap or drag the table to aim the cue, adjust the SHOT POWER slider, and tap SHOOT. The small arrows make fine aiming adjustments. The aiming guide shows the first predicted contact. Following a foul, tap or drag the cue ball to a legal position, then press PLACE. Rotate to landscape for a larger table.
+Swipe horizontally anywhere on the table to rotate the cue; lifting and repositioning your finger preserves the angle. The arrows make fine aiming adjustments. Pull the vertical cue control down, then release to shoot; slide back to the starting point to cancel. A tap without a pull does not shoot. The SHOOT button remains available for the displayed strength, and the cue control can be adjusted with arrow keys if a keyboard is attached. The aiming guide changes length with power, showing the estimated cue-ball travel and initial object-ball path up to the next contact. It is an estimate, not a full simulation of rebounds. Following a foul, tap or drag the cue ball to a legal position, then press PLACE. Rotate to landscape for a larger table.
 
 ## House rules
 
@@ -39,6 +39,10 @@ The game includes synthesized cue, ball, cushion and pocket sounds, career recor
 2. Name it **Pocket Pool**, then run it. No separate assets or Internet connection are required.
 3. Update the [Pocket Arcade launcher](../../pocketArcade.js) for automatic cartridge recognition, or press SELECT in an older launcher and register the exact script name.
 4. A Home Screen widget can be configured to run Pocket Pool when tapped.
+
+## V1.3 controls update
+
+Relative, re-grabbable swipe aiming, vertical pull-and-release shooting, and a power-sensitive guide. Existing saves and the verified V1.2 startup path remain unchanged.
 
 ## V1.2 startup compatibility fix
 
