@@ -40,6 +40,10 @@ The game includes synthesized cue, ball, cushion and pocket sounds, career recor
 3. Update the [Pocket Arcade launcher](../../pocketArcade.js) for automatic cartridge recognition, or press SELECT in an older launcher and register the exact script name.
 4. A Home Screen widget can be configured to run Pocket Pool when tapped.
 
+## V1.1 startup fix
+
+Isolates the browser game from WebView globals, moves the save callback after view presentation, prevents pre-hydration writes, and displays a loading or diagnostic message instead of a silent blank screen. Existing saves are unchanged.
+
 ## Development
 
 The dependency-free Node.js build creates the self-contained Scriptable cartridge:
@@ -48,6 +52,7 @@ The dependency-free Node.js build creates the self-contained Scriptable cartridg
 node build.cjs
 node tests/pool.cjs
 node tests/ui.cjs
+node tests/startup.cjs
 ```
 
 The editable game engine, HTML interface and native Scriptable bridge are in src/. The tests cover 8-ball rules, physical shot resolution, CPU planning, shop persistence, idempotent rewards and UI logic. Physical iPhone testing is still pending.
