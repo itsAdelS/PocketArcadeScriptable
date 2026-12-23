@@ -4,7 +4,7 @@
 // Pocket Arcade V1 — local modular Scriptable game launcher.
 // Cartridge metadata convention: // @pocket-arcade {"title":"My Game","genre":"Adventure","icon":"dungeon"}
 const ICONS=['dungeon','runner','space','puzzle','pet','game'];
-const KNOWN=[{key:'dead-signal',title:'Dead Signal',genre:'Twin-stick survival',icon:'game',name:'Dead Signal',match:/^deadsignal(?:v\d+)?$/},{key:'museum',title:'Pocket Museum',genre:'Achievement gallery',icon:'game',name:'Pocket Museum',match:/^pocketmuseum(?:v\d+)?$/},{key:'depths',title:'Pocket Depths',genre:'Dice roguelike',icon:'dungeon',name:'Pocket Depths',match:/^pocketdepths(?:v\d+)?$/},{key:'hopper',title:'Rift Hopper',genre:'Endless runner',icon:'runner',name:'Rift Hopper',match:/^rifthopper(?:v\d+)?$/}];
+const KNOWN=[{key:'pool',title:'Pocket Pool',genre:'8-ball billiards',icon:'game',name:'Pocket Pool',match:/^pocketpool(?:v\d+)?$/},{key:'dead-signal',title:'Dead Signal',genre:'Twin-stick survival',icon:'game',name:'Dead Signal',match:/^deadsignal(?:v\d+)?$/},{key:'museum',title:'Pocket Museum',genre:'Achievement gallery',icon:'game',name:'Pocket Museum',match:/^pocketmuseum(?:v\d+)?$/},{key:'depths',title:'Pocket Depths',genre:'Dice roguelike',icon:'dungeon',name:'Pocket Depths',match:/^pocketdepths(?:v\d+)?$/},{key:'hopper',title:'Rift Hopper',genre:'Endless runner',icon:'runner',name:'Rift Hopper',match:/^rifthopper(?:v\d+)?$/}];
 const clean=(x,max=80)=>typeof x==='string'?x.trim().slice(0,max):'';
 const norm=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,'');
 const runURL=name=>'scriptable:///run?scriptName='+encodeURIComponent(name);
@@ -42,7 +42,7 @@ function catalog(scripts,registry,self){
     // Prefer the exact conventional name if there are multiple installed versions.
     const hit=hits.find(s=>norm(s.script)===norm(k.name))||hits[0];
     if(hit)byName.set(hit.script,{script:hit.script,title:k.title,genre:k.genre,icon:k.icon,installed:true});
-    else if(!scripts.length&&k.key!=='museum'&&k.key!=='dead-signal')byName.set(k.name,{script:k.name,title:k.title,genre:k.genre,icon:k.icon,installed:null});
+    else if(!scripts.length&&k.key!=='museum'&&k.key!=='dead-signal'&&k.key!=='pool')byName.set(k.name,{script:k.name,title:k.title,genre:k.genre,icon:k.icon,installed:null});
   }
   for(const s of scripts)if(s.tag&&!byName.has(s.script))byName.set(s.script,{...sanitize({script:s.script,...s.tag}),installed:true});
   for(const e of registry.manual||[]){const c=sanitize(e);if(c&&c.script!==self)byName.set(c.script,{...c,installed:scripts.some(s=>s.script===c.script)?true:null})}

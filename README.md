@@ -27,6 +27,7 @@ Just games.
 | [Pocket Pinball](Pocket-Arcade/Games/Pocket-Pinball/README.MD) | Physics arcade |
 | [Pocket Abyss](Pocket-Arcade/Games/Pocket-Abyss/README.MD) | Underwater exploration |
 | [Dead Signal](Pocket-Arcade/Games/Dead-Signal/README.MD) | Twin-stick survival shooter |
+| [Pocket Pool](Pocket-Arcade/Games/Pocket-Pool/README.MD) | 8-ball billiards |
 
 Each game can be launched independently through Scriptable
 or accessed through the Pocket Arcade cartridge launcher.
