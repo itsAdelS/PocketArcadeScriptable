@@ -1,4 +1,4 @@
-# Pocket Arcade 2.0 — Stable release
+# Pocket Arcade 2.1 — Expanded library
 
 This is a **backwards-compatible launcher**. The original Pocket Arcade script and individual games remain unchanged. The goal is a gradual, backwards-compatible transition to an organized cartridge library.
 
@@ -15,7 +15,7 @@ The launcher does not automatically execute downloaded or discovered third-party
 
 Menu → System / Saves → Diagnostics generates a report from the current library. Inspect the preview and use Copy report to put the exact report on your clipboard. Nothing is transmitted automatically. It lists official installed cartridge IDs, recognized version formats, storage type, settings and category counts for discovery warnings. Custom entries and sources are counted rather than named. Raw errors, paths, source URLs, trust fingerprints, device identifiers and save contents are omitted. Include the report and reproduction steps in a GitHub issue only if you choose to share it.
 
-The official store checks the main-branch catalog first, then the V2 development branch, then the bundled catalog. The internal official installation-source identity remains compatible with prior alpha/beta markers. No migration of save content or game source changes in V2.0.
+The official store checks the main-branch catalog first, then the V2.1 device-test branch, then the bundled catalog. The internal official installation-source identity remains compatible with prior alpha/beta markers. No migration of save content or game source changes in V2.0.
 
 ## Beta 1 system polish
 
@@ -75,7 +75,7 @@ Community catalogs must be raw public GitHub JSON URLs explicitly registered in 
 
 ## Migration Assistant (Alpha 4)
 
-From Menu → System / saves → Migration assistant, scan both local and iCloud Scriptable documents for the 12 known official game names and Museum. Unknown scripts, the V1/V2 launchers, and unrelated files are not eligible. Scan is read-only. The list identifies widget-capable and WebView-storage-using code heuristically; Scriptable does not expose a list of which standalone widgets/shortcuts are actively in use.
+From Menu → System / saves → Migration assistant, scan both local and iCloud Scriptable documents for the 16 known official game names and Museum. Unknown scripts, the V1/V2 launchers, and unrelated files are not eligible. Scan is read-only. The list identifies widget-capable and WebView-storage-using code heuristically; Scriptable does not expose a list of which standalone widgets/shortcuts are actively in use.
 
 **Copy missing** backs up official native save checkpoints and creates verified local cartridge folders for unique recognized standalone scripts where no folder exists. Duplicate standalone names or versions require selecting a specific original using Copy. Existing folder entries are never overwritten. Scripts not downloaded from iCloud must be downloaded in Files first. Failed staging copies are retained in Migration-Staging; originals are untouched.
 
@@ -120,3 +120,7 @@ After game changes are committed to Git, run `node Pocket-Arcade/generate-store-
 ### Store controller navigation (Alpha 3.1)
 
 From the library, open Menu and press SELECT to enter the store. Up/down selects a cartridge; left/right or L/R cycles the highlighted available action. A or START activates it (install/update/archive require confirmation); B cancels confirmation or goes back; SELECT enters Sources. Installed playable cartridges can launch with Play. In Sources, up/down selects a source, A confirms removal, START adds a typed URL, and B returns to Store. Text entry uses the iOS keyboard.
+
+## Upgrading from 2.0
+
+Replace the existing launcher script in place (keep its name). The versioned v21 catalog preserves compatibility with older 2.0 launchers. Open the store and check for updates. Test-source installs for Solitaire, Casino, Kaiju and Forge show Update even when the code is identical: the operation adopts the official build in place, archives prior cartridge files, and refreshes trust. Local edits or conflicts are not overwritten. Existing game saves stay at their original paths. The four test sources are hidden from the source list because they have graduated to the official catalog. Update Museum to 2.1.0 and visit the Arcade Annex. Backups now include the four new game checkpoint pairs.

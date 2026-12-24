@@ -1,6 +1,6 @@
 // Beta-only presentation/preferences. Existing registry and save formats are unchanged.
 const Beta=(()=>{
-const VERSION='2.0.0';
+const VERSION='2.1.0';
 const descriptions={
  'rift-hopper':'Leap past hazards and chase your best distance.',
  'pocket-depths':'Roll dice, navigate dungeon floors and survive encounters.',
@@ -14,6 +14,10 @@ const descriptions={
  'dead-signal':'Survive waves of enemies in a twin-stick shooter.',
  'pocket-pool':'Play 8-ball against a friend or computer opponent.',
  'pocket-chess':'Play 3D chess against a friend or computer opponent.',
+ 'pocket-solitaire':'Play Klondike and Spider solitaire, including daily deals.',
+ 'pocket-casino':'Play Blackjack, Roulette and Slots with virtual credits only.',
+ 'pocket-kaiju':'Grow, mutate and conquer six districts as three kaiju.',
+ 'pocket-forge':'Forge equipment, fulfill commissions and build your collection.',
  'pocket-museum':'Explore your arcade collection and achievements.'
 };
 const sortOptions=['favorites','az','za','genre','recent'], launchOptions=['folder','standalone'];

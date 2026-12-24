@@ -5,7 +5,7 @@ const repo='https://raw.githubusercontent.com/example/dev',url=repo+'/main/catal
 const src='// example 🕹️\nconst value=1;\n',next=src.replace('1','2');
 const make=s=>({schema:1,id:'example-game',title:'Example',entry:'game.js',kind:'game',version:'1',url:pin,...Store.gitBlob(s)});
 for(const s of ['',src,'é😀\n','x'.repeat(1200000)])assert.equal(Store.gitBlob(s).blob,crypto.createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex'));
-const official=Store.parse(JSON.parse(f('store-catalog.json')),Store.OFFICIAL,true);assert.equal(official.length,13);
+const official=Store.parse(JSON.parse(f('store-catalog-v21.json')),Store.OFFICIAL,true);assert.equal(official.length,17);
 assert(Store.sourceOK(url));for(const u of ['http://raw.githubusercontent.com/example/dev/main/catalog.json','https://evil.test/catalog.json',repo+'/../catalog.json',repo+'/main//catalog.json',repo+'/main/catalog.json?x=1'])assert(!Store.sourceOK(u));
 const e=Store.parse({schema:1,entries:[make(src)]},url)[0];
 for(const corrupt of [{...make(src),url:pin.replace('example/dev','other/dev')},{...make(src),url:repo+'/main/game.js'},{...make(src),id:'pocket-pool'},{...make(src),entry:'../game.js'}])assert.throws(()=>Store.parse({schema:1,entries:[corrupt]},url));
@@ -26,4 +26,17 @@ assert.throws(()=>Store.install(fm,updated,next,{expected:'bad'}));assert.equal(
 fm.failOnce=d+'/cartridge.json';assert.throws(()=>Store.install(fm,updated,next,{expected:e.blob}));assert.equal(fm.readString(d+'/game.js'),src);assert.equal(status().state,'current');
 Store.install(fm,updated,next,{expected:e.blob});assert.equal(status(updated).state,'current');assert.equal(fm.readString(d+'/game.js'),next);assert([...fm.files.values()].includes(src));
 const archived=Store.uninstall(fm,updated);assert(!fm.fileExists(d));assert.equal(fm.readString(archived+'/cartridge/game.js'),next);assert.equal(status(updated).state,'install');assert.equal(fm.readString('/docs/pocket-pool-v1-0.json'),'SAVE');assert.equal(fm.readString('/docs/unrelated.js'),'OTHER');Store.install(fm,updated,next);assert.equal(status(updated).state,'current');
-console.log('PASS pinned official catalog (13), Git blob integrity, community isolation, install, update, failed update rollback, archival removal and reinstall, existing saves untouched');
+console.log('PASS pinned official catalog (17), Git blob integrity, community isolation, install, update, failed update rollback, archival removal and reinstall, existing saves untouched');
+
+// Promote a real test-source install in place; no duplicate, no save writes and no unverifiable source takeover.
+for(const id of ['pocket-solitaire','pocket-casino','pocket-kaiju','pocket-forge']){
+ const b=V2.builtins.find(x=>x.id===id),url='https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/feature/'+id+'/Pocket-Arcade/Games/'+b.folder+'/test-catalog.json',p='/docs/Pocket-Arcade/Games/Store-'+id;
+ assert(Store.promotedSource(url));fm.createDirectory(p);fm.writeString(p+'/'+b.entry,src);
+ fm.writeString(p+'/cartridge.json',JSON.stringify({...b,schema:1,version:'test'}));fm.writeString(p+'/store-install.json',JSON.stringify({schema:1,id,source:url,blob:Store.gitBlob(src).blob}));
+ const en={...official.find(x=>x.id===id),...Store.gitBlob(next)};
+ const save='/docs/'+b.savePrefix+'0.json';fm.writeString(save,'SAVE-'+id);
+ assert.equal(status(en).state,'update');fm.failOnce=p+'/cartridge.json';assert.throws(()=>Store.install(fm,en,next,{expected:Store.gitBlob(src).blob}));assert.equal(fm.readString(p+'/'+b.entry),src);assert.equal(status(en).state,'update');
+ fm.writeString(p+'/'+b.entry,'edited');assert.equal(status(en).state,'manual');assert.throws(()=>Store.install(fm,en,next,{expected:Store.gitBlob('edited').blob}));
+ fm.writeString(p+'/'+b.entry,src);Store.install(fm,en,next,{expected:Store.gitBlob(src).blob});assert.equal(status(en).state,'current');assert.equal(Store.marker(fm,p).source,Store.OFFICIAL);assert.equal(fm.readString(save),'SAVE-'+id);assert.equal(folders().filter(x=>x.id===id).length,1);assert(status(en).removable);
+}
+console.log('PASS all four test-to-official promotions, rollback, edited-file protection, save retention and deduplication');

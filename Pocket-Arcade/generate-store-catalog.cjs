@@ -7,5 +7,5 @@ const entries=git('ls-tree','-r','--name-only',commit,'Pocket-Arcade').toString(
  const file=p.replace(/cartridge\.json$/,m.entry),data=git('show',commit+':'+file);
  if(!data.length||data.length>5*1024*1024||!Buffer.from(data.toString('utf8')).equals(data))throw Error('Invalid UTF-8 or size: '+file);
  return {...m,developer:m.developer||'Adel Sliman',url:'https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/'+commit+'/'+file,blob:crypto.createHash('sha1').update('blob '+data.length+'\0').update(data).digest('hex'),bytes:data.length};
-});if(entries.length!==13)throw Error('Expected 12 games and museum; adjust generator for new official cartridges.');
-fs.writeFileSync(path.join(__dirname,'System','store-catalog.json'),JSON.stringify({schema:1,entries},null,2)+'\n');
+});if(entries.length!==17)throw Error('Expected 16 games and museum; adjust generator for new official cartridges.');
+fs.writeFileSync(path.join(__dirname,'System','store-catalog-v21.json'),JSON.stringify({schema:1,entries},null,2)+'\n');

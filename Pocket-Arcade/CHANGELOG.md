@@ -1,5 +1,13 @@
 # Pocket Arcade V2 changelog
 
+## 2.1.0 — Expanded library (device-test candidate)
+
+- Sixteen official games plus Museum: Solitaire, Casino, Kaiju and Forge graduate from test catalogs.
+- Safe explicit adoption of unmodified test-store installs in place; edited or conflicting copies remain protected.
+- Versioned catalog keeps firmware 2.0 compatible; existing save/registry paths unchanged.
+- Backup and diagnostics cover the new checkpoint pairs. Museum adds Arcade Annex and five trophy conditions while preserving the Original Twelve milestone.
+
+
 ## 2.0.0 — Stable release (2026-12-24)
 
 - Promoted RC1 after all 21 reported physical iPhone tests passed.
