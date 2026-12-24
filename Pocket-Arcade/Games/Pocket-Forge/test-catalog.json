@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "schema": 1,
+      "id": "pocket-forge",
+      "title": "Pocket Forge",
+      "genre": "Blacksmith crafting",
+      "icon": "game",
+      "entry": "pocketForge.js",
+      "kind": "game",
+      "version": "1.0.0",
+      "developer": "Adel Sliman",
+      "description": "Five interactive crafting stages, commissions, workshop upgrades, a collection and offline sound effects.",
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/802b24a2787ee4a75d9afe26a4ddbcff14cff91a/Pocket-Arcade/Games/Pocket-Forge/pocketForge.js",
+      "blob": "403dfc0a7df333ec2963f182354fb3a8becd76b0",
+      "bytes": 107764
+    }
+  ]
+}
