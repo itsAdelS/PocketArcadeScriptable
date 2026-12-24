@@ -1,6 +1,6 @@
 // Beta-only presentation/preferences. Existing registry and save formats are unchanged.
 const Beta=(()=>{
-const VERSION='2.0.0-beta.1';
+const VERSION='2.0.0-rc.1';
 const descriptions={
  'rift-hopper':'Leap past hazards and chase your best distance.',
  'pocket-depths':'Roll dice, navigate dungeon floors and survive encounters.',
@@ -32,5 +32,21 @@ function inspect(local,folders,games){
  let backups=0;try{backups=Backups.list(local).length}catch(_){}
  return {version:VERSION,games:games.filter(g=>g.kind==='game').length,museum:games.some(g=>g.kind==='museum'),folders:folders.length,available,bytes,backups,saves};
 }
-return {VERSION,prefs,settings,shouldStandalone,description,inspect,sortOptions};
+// Privacy allowlist: do not serialize raw paths, arbitrary errors, source URLs,
+// script names, trust hashes, device identifiers, save contents, or community metadata.
+function diagnostics({state,games,folders,warnings,networkStatus,sourceCount}){
+ const p=prefs(state),status=['Not checked','Offline mode','Catalog unavailable','Official catalog reached'].includes(networkStatus)?networkStatus:'Not checked';
+ const lines=['Pocket Arcade diagnostic report','Firmware: '+VERSION,'Cartridge schema: 1','Launch preference: '+p.launch,'Offline mode: '+(p.offline?'on':'off'),'Catalog: '+status,'Community source count: '+(Number.isSafeInteger(sourceCount)&&sourceCount>=0?sourceCount:0),'','Official cartridges:'];
+ const version=v=>typeof v==='string'&&/^(?:legacy|migrated|Unspecified|v?\d{1,4}(?:\.\d{1,4}){0,3}(?:-(?:alpha|beta|rc)(?:\.\d{1,4})?)?)$/i.test(v)?v:'unknown';
+ for(const b of V2.builtins){
+  const f=folders.find(g=>g.id===b.id),g=games.find(g=>g.script==='cart:'+b.id);const mode=f?'folder':g?.mode==='standalone'?'standalone':'not installed';
+  lines.push(b.id+': '+mode+(f?' · '+version(f.version)+' · '+(f.location==='iCloud'?'iCloud':f.location==='On My iPhone'?'local':'other storage')+(f.downloaded===false?' · download needed':''):'')+(f&&!g?' · hidden':''));
+ }
+ const ids=new Set(V2.builtins.map(b=>b.id));lines.push('Other library entries: '+games.filter(g=>!ids.has(g.id)).filter(g=>!V2.builtins.some(b=>g.script==='cart:'+b.id)).length,'','Discovery warning categories:');
+ const cats=[['download manifest first','Manifest download needed'],['manifest too large','Oversized manifest'],['invalid manifest','Invalid manifest'],['missing entry','Missing cartridge entry'],['duplicate folder ignored','Duplicate folder']];
+ const amounts=new Map();for(const w of warnings||[]){const name=cats.find(([k])=>typeof w==='string'&&(w.endsWith(': '+k)||k==='duplicate folder ignored'&&w.includes(': '+k+' (')))?.[1]||'Other discovery warning';amounts.set(name,(amounts.get(name)||0)+1)}
+ if(!amounts.size)lines.push('None');else for(const [k,n] of amounts)lines.push(k+': '+n);
+ lines.push('','No save contents, file paths, custom script names, URLs or device identifiers included.');return lines.join('\n');
+}
+return {VERSION,prefs,settings,shouldStandalone,description,inspect,diagnostics,sortOptions};
 })();

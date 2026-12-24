@@ -1,16 +1,21 @@
-# Pocket Arcade 2.0 — Beta 1
+# Pocket Arcade 2.0 — Release Candidate 1
 
 This is a **separate experimental launcher**. The original Pocket Arcade script and individual games remain unchanged. The goal is a gradual, backwards-compatible transition to an organized cartridge library.
 
-## Try the alpha on iPhone
+## Install the release candidate on iPhone
 
-1. Download the V2 branch ZIP from GitHub, extract it in Files, and move its inner `Pocket-Arcade` folder inside the Scriptable documents folder (On My iPhone or iCloud Drive). You can copy only one game folder to start, e.g. `Games/Rift-Hopper`, and the `cartridge.json` plus `riftHopper.js` are enough.
-2. Copy the raw contents of `Pocket-Arcade/pocketArcadeV2.js` into a new Scriptable script named **Pocket Arcade V2**. Leave the old launcher installed.
-3. Run Pocket Arcade V2. The launcher detects folder cartridges and known installed standalone scripts automatically. Homebrew standalone scripts can be registered with SELECT.
-4. Select a folder cartridge and press A/Start. Wait for the queued-launch message, then tap Scriptable's **Done** button. Choose Trust this version, Run once, or Cancel. Remembered approval applies only to the exact entry source and location; changed files require approval again. Close the game with Done to return to the launcher. The existing standalone launch path is available under Menu → Run standalone when that script is installed.
-5. Configure a Scriptable widget for Pocket Arcade V2 if desired. Small, medium and large sizes use the dynamic library; individual shortcuts route through the launcher.
+1. Install Scriptable. Open [pocketArcadeV2.js](pocketArcadeV2.js), select Raw, and copy the entire script into a new Scriptable script named **Pocket Arcade V2**. If upgrading from the beta, replace only that script's contents. Leave V1 and individual game scripts installed until you verify their folder counterparts.
+2. Run Pocket Arcade V2. First-time users can install from the Cartridge Store or use the Migration Assistant. Existing users skip setup. The store automatically creates the local game folders and manifests; the GitHub ZIP is optional.
+3. Select a folder cartridge and press A/Start. Tap Scriptable's Done button when the launch is queued. Choose Trust this version, Run once, or Cancel. Changed code requires new trust. Close the game with Done to return.
+4. For existing standalone games, Menu → Run standalone is available when installed. Configure a Scriptable widget targeting Pocket Arcade V2 if desired.
 
-Alpha 2 adds favorites, Continue Playing, cartridge details, and a System / Saves panel. Favorites and trust are saved in the V2 registry. The alpha does **not** automatically download or execute third-party code. A hosted cartridge runs trusted JavaScript with normal Scriptable privileges; it is not sandboxed. Only run files you trust. The hosted lifecycle, iCloud discovery, and widget URLs need physical iPhone verification; Node simulations are not a replacement for device testing.
+The launcher does not automatically execute downloaded or discovered third-party code. Hosted games execute with normal Scriptable privileges and are not sandboxed. Only run code you trust. The release candidate remains subject to physical device verification.
+
+## Diagnostics and release verification
+
+Menu → System / Saves → Diagnostics generates a report from the current library. Inspect the preview and use Copy report to put the exact report on your clipboard. Nothing is transmitted automatically. It lists official installed cartridge IDs, recognized version formats, storage type, settings and category counts for discovery warnings. Custom entries and sources are counted rather than named. Raw errors, paths, source URLs, trust fingerprints, device identifiers and save contents are omitted. Include the report and reproduction steps in a GitHub issue only if you choose to share it.
+
+The official store checks the main-branch catalog first, then the V2 development branch, then the bundled catalog. The internal official installation-source identity remains compatible with prior alpha/beta markers. No migration of save content or game source changes in RC1.
 
 ## Beta 1 system polish
 
@@ -62,7 +67,7 @@ Use a unique lowercase kebab-case ID; entry is a single .js filename in the same
 
 ## Cartridge Store (Alpha 3.1)
 
-Open Cartridge Store from the library. Its official catalog contains twelve games and the museum. Check for updates fetches the V2 branch catalog, falls back to main, then to the bundled catalog if offline. The catalog lists pinned GitHub commit URLs, UTF-8 byte counts and Git blob checksums. A differing installed entry is shown as a different build available, not necessarily a newer semantic version. Downloads require an explicit install/update confirmation; they never execute automatically. First launch still requires approval of the downloaded source.
+Open Cartridge Store from the library. Its official catalog contains twelve games and the museum. Check for updates fetches the main catalog, falls back to the V2 development branch, then to the bundled catalog if offline. The catalog lists pinned GitHub commit URLs, UTF-8 byte counts and Git blob checksums. A differing installed entry is shown as a different build available, not necessarily a newer semantic version. Downloads require an explicit install/update confirmation; they never execute automatically. First launch still requires approval of the downloaded source.
 
 The store writes into local Scriptable documents only. It may update an official local folder with a matching manifest and entry, retaining old entry and manifest in `Pocket-Arcade/Store-Archive`. Existing standalone scripts and iCloud or noncanonical folder installs remain untouched. Store-managed installations can be archived (not permanently deleted); native saves are retained. Community cartridges should keep saves outside their installation directory. Removing a community source only unregisters its catalog; scripts already installed remain. Re-add its source to manage them again. If an update fails, the previous files are restored where possible; interrupted transactions can be recovered from Store-Archive in Files. Archive folders can grow and are not automatically purged.
 
@@ -96,6 +101,8 @@ The V2 branch is intentionally independent of the Issue #6 prototype. Review the
 
 ```sh
 node build-v2.cjs
+node tests/rc1.cjs
+node tests/release-check.cjs
 node tests/beta1.cjs
 node tests/alpha4.cjs
 node tests/alpha3.cjs
@@ -104,7 +111,7 @@ node tests/v2.cjs
 node tests/native-v2.cjs
 ```
 
-Tests cover manifests, discovery, deduplication, legacy aliases, registry migration, non-destructive save planning, trusted hosted execution in a mock, the existing handheld UI, direct widget launch routing and local HTML startup. Alpha 1 passed Adel’s initial on-device launch and save continuity testing. Alpha 2 passed eight device tests. Alpha 3 and its controller hotfix passed Adel’s device tests. Alpha 4 passed all eight reported device tests. Beta 1 needs physical iPhone testing. See [Cartridge SDK](System/CARTRIDGE-SDK.md) for contributor guidance. The tests also cover SHA-256, remembered approval, favorites, resume, and safe backup recovery.
+Tests cover manifests, discovery, deduplication, legacy aliases, registry migration, non-destructive save planning, trusted hosted execution in a mock, the existing handheld UI, direct widget launch routing and local HTML startup. Alpha 1 passed Adel’s initial on-device launch and save continuity testing. Alpha 2 passed eight device tests. Alpha 3 and its controller hotfix passed Adel’s device tests. Alpha 4 passed all eight reported device tests. Beta 1 passed all ten reported device tests. RC1 needs final physical iPhone testing. See [Cartridge SDK](System/CARTRIDGE-SDK.md) for contributor guidance. The tests also cover SHA-256, remembered approval, favorites, resume, and safe backup recovery.
 
 ### Refreshing the official catalog
 

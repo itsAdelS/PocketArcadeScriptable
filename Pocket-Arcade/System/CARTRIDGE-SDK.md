@@ -1,4 +1,4 @@
-# Pocket Arcade V2 — Cartridge SDK (Alpha 3)
+# Pocket Arcade V2 — Cartridge SDK (V2 RC1)
 
 A cartridge is a self-contained Scriptable JavaScript game and manifest. There is no required external package or shared runtime API.
 
@@ -55,3 +55,7 @@ Create a JSON file in your public GitHub repository with schema 1 and an entries
 - `bytes`: exact UTF-8 byte count (from `git cat-file -s COMMIT:path/to/game.js`).
 
 Publish the catalog after the cartridge commit. Share the raw URL to the catalog JSON (a branch URL is allowed for catalog discovery). Use a unique ID that does not collide with existing official or community cartridges. Only self-contained single-file JavaScript entries are installed in Alpha 3. Persist community saves outside the cartridge folder so archiving/reinstalling does not hide them. Catalogs are never executed and the user must approve the entry before running it. Catalog checksums are not code signatures.
+
+## Reporting cartridge issues
+
+Provide your cartridge ID and manifest version, a description of the steps to reproduce, and the launcher diagnostic report if you choose. Diagnostics do not include custom script names or source URLs. Do not include personal data, secrets, or save contents.

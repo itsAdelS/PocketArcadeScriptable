@@ -13,6 +13,26 @@ handheld console with its own growing library of games.
 No accounts. No advertisements. No microtransactions.
 Just games.
 
+## Pocket Arcade V2 — release candidate 1
+
+**Firmware 2.0.0-rc.1 is a preview awaiting final iPhone verification.** The original V1 launcher remains available and your old scripts and saves stay in place.
+
+### Install V2 (one script)
+
+1. Install [Scriptable](https://scriptable.app/) on iOS.
+2. Open [pocketArcadeV2.js](Pocket-Arcade/pocketArcadeV2.js), select **Raw**, and copy all of its text into a new Scriptable script named **Pocket Arcade V2**.
+3. Run the script. Choose **Browse cartridge store**, **Migrate existing games**, or **Open library**.
+4. To install a game, open the store, select the cartridge and confirm Install. For folder games, select A/Start, tap Scriptable's Done button, and approve the trusted entry on its first run. Done on the game returns to the launcher.
+5. Optional: add a Scriptable Home Screen widget and select Pocket Arcade V2 as its script. Choose a small, medium, or large widget.
+
+**Existing V1 users:** do not delete your scripts first. Use Menu → System / Saves → Migration Assistant; copy missing, test saved progress, and archive an original only when you no longer need its individual widget, V1 shortcut, or automation. Archives can be restored without overwriting an occupied filename. Native saves remain at their original paths; WebView-only data needs your own progress check.
+
+V2 supports favorites, library filtering, remembered trust, a cartridge store, community catalogs, save backup/recovery, and controller navigation. See the [complete V2 guide](Pocket-Arcade/V2-README.md), [changelog](Pocket-Arcade/CHANGELOG.md), and [cartridge SDK](Pocket-Arcade/System/CARTRIDGE-SDK.md).
+
+For bug reports, open Menu → System / Saves → Diagnostics, review the report, and copy it into your GitHub issue. It excludes raw paths, custom script names and save contents, and is never sent automatically. Hosted JavaScript is not sandboxed; install and run only code you trust. Store downloads require connectivity unless you enable offline mode to browse the bundled catalog.
+
+---
+
 ## 🕹️ Game Library
 
 | Game | Genre |
@@ -37,7 +57,7 @@ or accessed through the Pocket Arcade cartridge launcher.
 
 [Visit the Pocket Museum](Pocket-Arcade/Museum/README.md), a walkable four-room gallery celebrating all twelve original cartridges, with three themed wings, thirteen record-based trophies, and individual exhibits for every game. It reads local saves without modifying them. Install the museum and register it in the launcher (or update the launcher for automatic recognition). The updated Rift Hopper mirrors its best score for the museum.
 
-## 📲 Installation
+## 📲 Standalone games and legacy V1 installation
 
 1. Download Scriptable from the iOS App Store.
 2. Download or copy the JavaScript file for your chosen game.
@@ -63,8 +83,7 @@ the associated game inside Scriptable.
 ## 🔒 Offline and Private
 
 The games are designed to run locally on your device.
-No server, account, or active internet connection is
-required during gameplay.
+No server or account is required by the launcher. Store downloads and some cartridge-specific resources may require connectivity.
 
 # Rift Hopper
 
@@ -392,3 +411,4 @@ games inspired by the golden age of handheld gaming.
 
 Built for fun, curiosity, and an unreasonable amount
 of scope creep.
+
