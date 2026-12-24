@@ -1,5 +1,5 @@
-# Pocket Kaiju 1.0 — device test
-Original isometric destruction/growth arcade. Start tiny, crush smaller city targets automatically on approach, absorb energy to gain tiers and unlock bigger buildings. Smash in an area or fire a directional beam. Destroy enough targets to summon the district guardian. Defeat three guardians; choose mutations between districts. Procedural fictional cities and hovering fictional guardian enemies. Original geometric pixel-style art, no external assets or music.
+# Pocket Kaiju 1.0.1 — device test
+Original isometric destruction/growth arcade. Start tiny, crush smaller city targets automatically on approach, absorb energy to gain tiers and unlock bigger buildings. Smash in an area or fire a directional beam. Destroy enough targets to summon the district guardian. Defeat three guardians; choose mutations between districts. Procedural fictional cities and hovering fictional guardian enemies. Original geometric pixel-style art, no external downloads or music.
 
 ## Controls
 Touch joystick with independent pointer IDs, Smash and Beam; release/cancel/lost-capture cleanup and pause on blur. Directional beam follows movement. Keyboard arrows/WASD, Space and X. Standard Gamepad API mapping (left stick, D-pad, A smash, X/right shoulder beam, Start pause; menu D-pad and A). iOS controller support depends on the WebView exposing the Gamepad API and requires physical testing.
@@ -12,6 +12,6 @@ Touch joystick with independent pointer IDs, Smash and Beam; release/cancel/lost
 - Close with Done after allowing 2 seconds for the checkpoint, relaunch, and continue. Check high score and game-over screen.
 - Play offline, landscape and small screens. Verify other games retain saves.
 
-The game has no added sound in V1; visual effects are present. Native dual checkpoints `pocket-kaiju-v1-0.json` and `pocket-kaiju-v1-1.json` save every 1.2 seconds. Stable V2 launcher unchanged; use dedicated test catalog.
+V1.0.1 fixes the immediate-action guardian transition and adds original embedded offline sound effects: stomp, building crumble, beam, and victory roar. Sound can be toggled, and the iOS audio context activates after a touch. Existing soundless 1.0 saves remain compatible. Native dual checkpoints `pocket-kaiju-v1-0.json` and `pocket-kaiju-v1-1.json` save every 1.2 seconds. Stable V2 launcher unchanged; use dedicated test catalog.
 
-Build `node build.cjs`; engine regression tests `node test.cjs`.
+Build `node build.cjs`; engine regression tests `node test.cjs`; direct guardian transition regression tests `node transition-test.cjs`.
