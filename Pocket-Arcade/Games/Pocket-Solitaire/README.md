@@ -1,5 +1,8 @@
-# Pocket Solitaire 1.0.0 — device test
+# Pocket Solitaire 1.0.1 — device test
 A self-contained, offline Scriptable cartridge. Klondike draw one/three and Spider one/two/four suits; tap or drag, hints, 25-step undo, deterministic daily deals, per-mode resumes, win records, and win-unlocked cosmetics. No external runtime or assets. Card effects/audio are not included in this build.
+
+## 1.0.1 layout fix
+All game controls are in a bottom dock. The board and modal panels reserve the iOS safe area plus native Scriptable chrome, including a fallback when safe-area values are zero. The board scrolls in smaller/landscape views. No engine, save schema, or save path changes.
 
 ## Test on iPhone
 - Import `pocketSolitaire.js` as a standalone script, or add the test catalog URL via V2 Cartridge Store → Sources. Refresh, install, and approve on first run. The stable launcher is unchanged.
