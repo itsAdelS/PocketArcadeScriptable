@@ -39,5 +39,13 @@ const ids={},doc={getElementById:k=>ids[k]??=new El(),createElement:tag=>new El(
 const page=read('System/v2-page.html').replace('__V2_BOOT__',JSON.stringify({games:games.map(V2.publicGame),scripts:s.map(x=>x.name),last:null,queuedLaunch:null,warnings:[]}));
 const box=vm.createContext({document:doc,window:{},console});vm.runInContext(page.match(/<script>([\s\S]*?)<\/script>/)[1],box);
 assert.equal(ids.games.children.length,15);ids.games.children[0].onclick({preventDefault(){}});let a=JSON.parse(box.window.takeAction());assert.equal(a.type,'launchAfterClose');assert.equal(box.window.takeAction(),'');box.window.receive({games:games.map(V2.publicGame),scripts:[],last:null,queuedLaunch:a.script,warnings:[]},'launchAfterClose','');assert.match(ids.status.textContent,/Tap Done/);
-console.log('PASS original handheld UI, embedded model, queued launch, no URL redirect');
+const gameModels=games.map(g=>V2.publicGame(g,{favorites:['cart:rift-hopper'],trust:{}}));
+box.window.receive({games:gameModels,scripts:[],last:'cart:rift-hopper',queuedLaunch:null,warnings:[]},'cancelLaunch','');
+assert.match(ids.resume.textContent,/Rift Hopper/);ids.resume.onclick();assert.equal(JSON.parse(box.window.takeAction()).script,'cart:rift-hopper');
+box.window.receive({games:gameModels,scripts:[],last:'cart:rift-hopper',queuedLaunch:null,warnings:[]},'cancelLaunch','');
+ids.favorite.onclick();assert.equal(JSON.parse(box.window.takeAction()).type,'favorite');
+box.window.receive({games:gameModels,scripts:[],last:'cart:rift-hopper',queuedLaunch:null,warnings:[]},'favorite','');ids.systemOpen.onclick();ids.backup.onclick();assert.equal(JSON.parse(box.window.takeAction()).type,'backup');
+box.window.receive({games:gameModels,scripts:[],last:'cart:rift-hopper',queuedLaunch:null,warnings:[]},'backup','Backup verified: 1 checkpoint');assert.match(ids.systemStatus.textContent,/Backup verified/);
+ids.restore.onclick();assert.equal(JSON.parse(box.window.takeAction()).type,'restore');
+console.log('PASS original handheld UI, embedded model, queued launch, no URL redirect, resume, favorites and backup actions');
 (async()=>{globalThis.testHost=[];await V2.hosted('testHost.push(Script.name()); await Promise.resolve(); Script.complete(); testHost.push("returned")','Test');assert.deepEqual(globalThis.testHost,['Test','returned']);delete globalThis.testHost;console.log('PASS async host lifecycle and Script.complete interception (mock only)')})().catch(e=>{console.error(e);process.exitCode=1});

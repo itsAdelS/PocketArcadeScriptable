@@ -20,12 +20,12 @@ function card(stack,g,small=false){
  const tile=stack.addStack();tile.backgroundColor=new Color('#20393d');tile.cornerRadius=9;tile.setPadding(8,8,8,8);tile.url=arcadeURL(g.script);tile.centerAlignContent();
  const image=tile.addImage(iconImage(g.icon));image.imageSize=new Size(small?29:38,small?29:38);tile.addSpacer(7);
  const info=tile.addStack();info.layoutVertically();text(info,g.title,small?12:14,'#dfead9',true);
- const detail=g.icon==='dungeon'&&norm(g.title)==='pocketdepths'?readPocketDepths():g.genre;
+ const detail=g.icon==='dungeon'&&g.script==='cart:pocket-depths'?readPocketDepths():g.genre;
  text(info,detail,small?9:11,'#abc2b7');tile.addSpacer();return tile;
 }
 function makeWidget(games,problem){
  const w=new ListWidget();w.backgroundColor=new Color('#172b31');w.setPadding(12,12,12,12);w.url=URLScheme.forRunningScript();
- const f=config.widgetFamily;
+ const f=config.widgetFamily;games=V2.widgetOrder(games,record?.state||{});
  if(problem){text(w,'POCKET ARCADE',13,'#d0e9e3',true);w.addSpacer();text(w,'Library needs attention',12,'#e7b684');return w}
  if(f==='small'||String(f).startsWith('accessory')){
    w.addSpacer();const im=w.addImage(iconImage('game'));im.imageSize=new Size(58,58);im.centerAlignImage();w.addSpacer(8);
@@ -46,7 +46,7 @@ const self=Script.name(),local=FileManager.local();
 const registryPaths=[0,1].map(i=>local.joinPath(local.documentsDirectory(),'pocket-arcade-registry-v2-'+i+'.json'));
 const v1Paths=[0,1].map(i=>local.joinPath(local.documentsDirectory(),'pocket-arcade-registry-v1-'+i+'.json'));
 function readRegistry(paths,validate){let exists=false,records=[];for(const p of paths)try{if(local.fileExists(p)){exists=true;const r=JSON.parse(local.readString(p));if(Number.isSafeInteger(r.rev)&&r.rev>=0&&validate(r.state))records.push(r)}}catch(_){}records.sort((a,b)=>b.rev-a.rev);return {record:records[0],exists}}
-function loadRegistry(){const v2=readRegistry(registryPaths,V2.validRegistry);if(v2.record)return v2.record;if(v2.exists)throw Error('V2 registry unreadable; files retained.');const v1=readRegistry(v1Paths,s=>s?.version===1&&Array.isArray(s.manual)&&Array.isArray(s.hidden));return {rev:0,state:V2.importV1(v1.record?.state)}}
+function loadRegistry(){const v2=readRegistry(registryPaths,V2.validRegistry);if(v2.record)return {...v2.record,state:V2.upgradeRegistry(v2.record.state)};if(v2.exists)throw Error('V2 registry unreadable; files retained.');const v1=readRegistry(v1Paths,s=>s?.version===1&&Array.isArray(s.manual)&&Array.isArray(s.hidden));return {rev:0,state:V2.importV1(v1.record?.state)}}
 function saveRegistry(state){const next={rev:record.rev+1,state};local.writeString(registryPaths[next.rev%2],JSON.stringify(next));record=next}
 function managers(){const out=[{fm:local,label:'On My iPhone'}];try{out.push({fm:FileManager.iCloud(),label:'iCloud'})}catch(_){}return out}
 function arcadeURL(key){return 'scriptable:///run?scriptName='+encodeURIComponent(self)+'&arcadeCart='+encodeURIComponent(key)}
@@ -55,7 +55,7 @@ async function notice(title,message){const a=new Alert();a.title=title;a.message
 let record,problem=null;try{record=loadRegistry()}catch(e){problem=String(e.message||e)}
 let scripts=[],games=[],warnings=[];
 function refresh(){const m=managers(),d=V2.folderDiscovery(m);scripts=V2.discoverStandalone(self,m);games=V2.catalog(d.folders,scripts,record.state,self);warnings=d.warnings}
-function snapshot(pending){return {games:games.map(V2.publicGame),scripts:scripts.map(s=>s.name),last:record.state.last,queuedLaunch:pending?.key||null,warnings}}
+function snapshot(pending){return {games:games.map(g=>V2.publicGame(g,record.state)),scripts:scripts.map(s=>s.name),last:record.state.last,queuedLaunch:pending?.key||pending?.operation||null,warnings}}
 function markLaunch(g){const next=JSON.parse(JSON.stringify(record.state));if(V2.changeRegistry(next,{type:'launch',script:g.script},games,self))saveRegistry(next)}
 async function runCartridge(request){
  refresh();const g=games.find(x=>x.script===request.key);if(!g){await notice('Cartridge unavailable','Refresh the library and check the installation.');return true}
@@ -63,16 +63,33 @@ async function runCartridge(request){
   if(!g.standalone){await notice('No standalone script','Install the game separately in Scriptable.');return true}
   try{markLaunch(g);Safari.open(runURL(g.standalone));return false}catch(e){await notice('Could not launch',String(e.message||e));return true}
  }
- // Explicit trust for every hosted launch. Never execute during discovery/widget rendering.
- const a=new Alert();a.title='Run '+g.title+'?';a.message='This cartridge runs trusted JavaScript inside Scriptable, with the same file access as other scripts. Only continue if you installed it from a source you trust.\n\nWhen the game closes, Pocket Arcade returns to the library.';a.addAction('Run cartridge');a.addCancelAction('Cancel');if(await a.presentAlert()!==0)return true;
+ // Read the specific installed entry and use its exact source fingerprint. No execution until approved.
  try{
-  if(!V2.ready(g.fm,g.entryPath))await g.fm.downloadFileFromiCloud(g.entryPath);
+  if(!V2.ready(g.fm,g.entryPath)){
+   const download=new Alert();download.title='Download cartridge?';download.message='The installed iCloud file must be downloaded before its source can be checked.';download.addAction('Download');download.addCancelAction('Cancel');if(await download.presentAlert()!==0)return true;
+   await g.fm.downloadFileFromiCloud(g.entryPath);
+  }
   if(!g.fm.fileExists(g.entryPath)||g.fm.isDirectory(g.entryPath)||g.fm.fileSize(g.entryPath)>5*1024*1024)throw Error('Missing or oversized cartridge entry.');
-  const source=g.fm.readString(g.entryPath);
+  const source=g.fm.readString(g.entryPath),digest=Security.sha256(source);
+  if(!V2.matchesTrust(record.state,g,digest)){
+   const a=new Alert();a.title='Run '+g.title+'?';a.message='Only run JavaScript from a source you trust. Hosted cartridges have normal Scriptable file access, not a sandbox. '+(record.state.trust?.[g.script]?'The installed code or location has changed; review it before trusting again.':'Approval applies to this exact installed entry; changes require new approval.');a.addAction('Trust this version');a.addAction('Run once');a.addCancelAction('Cancel');const choice=await a.presentAlert();if(choice!==0&&choice!==1)return true;
+   if(choice===0){const next=JSON.parse(JSON.stringify(record.state));V2.approve(next,g,digest);saveRegistry(next)}
+   else if(record.state.trust?.[g.script]){const next=JSON.parse(JSON.stringify(record.state));delete next.trust[g.script];saveRegistry(next)}
+  }
   markLaunch(g);
   await V2.hosted(source,g.title);
  }catch(e){await notice('Cartridge could not run',String(e.message||e)+'\n\nIf installed as a separate script, try Run standalone. Existing saves were not migrated.')}
  return true;
+}
+async function restoreBackup(){
+ try{
+  const names=Backups.list(local).slice(0,8);if(!names.length){await notice('No backups','Create a backup from the System menu first.');return}
+  const a=new Alert();a.title='Restore missing saves';a.message='Choose a snapshot. Existing save pairs will never be replaced.';for(const n of names)a.addAction(n.replace('pocket-arcade-','').replace('.json',''));a.addCancelAction('Cancel');const i=await a.presentAlert();if(i<0||i>=names.length)return;
+  const b=Backups.read(local,names[i]),eligible=Backups.candidates(local,b);
+  if(!eligible.length){await notice('Nothing to restore','All eligible cartridges already have saves, or the snapshot has no valid checkpoint. Existing data is unchanged.');return}
+  const confirm=new Alert();confirm.title='Restore '+eligible.length+' missing checkpoint(s)?';confirm.message='Only cartridges with neither local save slot present are eligible. No current save will be overwritten.';confirm.addAction('Restore missing saves');confirm.addCancelAction('Cancel');if(await confirm.presentAlert()!==0)return;
+  const done=Backups.restoreMissing(local,b);await notice('Restore complete',done.length+' missing checkpoints restored. Existing data retained.');
+ }catch(e){await notice('Restore stopped',String(e.message||e))}
 }
 async function showLibrary(){
  let pending=null,closed=false,busy=false,timer=null,path=null;
@@ -85,12 +102,14 @@ async function showLibrary(){
   const presenting=view.present(true);
   const poll=async()=>{
    if(closed||busy)return;busy=true;
-   let action,error='';
+   let action,error='',feedback='';
    try{
     const raw=await view.evaluateJavaScript('window.takeAction()',false);if(closed||!raw)return;
     action=JSON.parse(String(raw));
     if(action.type==='refresh'){pending=null;refresh()}
     else if(action.type==='cancelLaunch')pending=null;
+    else if(action.type==='backup'){pending=null;const b=Backups.create(local);feedback=b.count?'Backup verified: '+b.count+' checkpoint files.':'No local save files to back up.'}
+    else if(action.type==='restore'){pending={operation:'restore'}}
     else if(action.type==='launchAfterClose'||action.type==='standalone'){
      const g=games.find(x=>x.script===action.script);
      if(!g||action.type==='standalone'&&!g.standalone)error='Cartridge unavailable.';
@@ -101,7 +120,7 @@ async function showLibrary(){
      else{saveRegistry(next);pending=null;refresh()}
     }
    }catch(e){error=String(e.message||e)}
-   finally{try{if(!closed&&action)await view.evaluateJavaScript('window.receive('+JSON.stringify(snapshot(pending))+','+JSON.stringify(action.type)+','+JSON.stringify(error)+')',false)}catch(_){}busy=false}
+   finally{try{if(!closed&&action)await view.evaluateJavaScript('window.receive('+JSON.stringify(snapshot(pending))+','+JSON.stringify(action.type)+','+JSON.stringify(error||feedback)+')',false)}catch(_){}busy=false}
   };
   timer=Timer.schedule(250,true,()=>{poll()});
   try{await presenting}finally{closed=true;if(timer)timer.invalidate()}
@@ -115,7 +134,7 @@ else{
  try{
   const requested=typeof args!=='undefined'&&args.queryParameters?.arcadeCart;
   let keep=true;if(requested&&games.some(g=>g.script===requested))keep=await runCartridge({key:requested,standalone:false});
-  while(keep){refresh();const request=await showLibrary();if(!request)break;keep=await runCartridge(request)}
+  while(keep){refresh();const request=await showLibrary();if(!request)break;if(request.operation==='restore'){await restoreBackup();continue}keep=await runCartridge(request)}
  }catch(e){await notice('Pocket Arcade V2',String(e.message||e))}
  Script.complete()
 }

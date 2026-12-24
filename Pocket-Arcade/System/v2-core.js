@@ -17,7 +17,7 @@ const rows=[
  ['pocket-chess','Pocket Chess','3D chess strategy','puzzle','Pocket-Chess','pocketChess.js','pocket-chess-v1-'],
  ['pocket-museum','Pocket Museum','Achievement gallery','game','Museum','pocketMuseum.js','pocket-museum-profile-v1-']
 ];
-const builtins=rows.map(([id,title,genre,icon,folder,entry,savePrefix])=>({id,title,genre,icon,folder,entry,savePrefix,kind:id==='pocket-museum'?'museum':'game'}));
+const builtins=rows.map(([id,title,genre,icon,folder,entry,savePrefix])=>({id,title,genre,icon,folder,entry,savePrefix,developer:'Adel Sliman',kind:id==='pocket-museum'?'museum':'game'}));
 const clean=(v,n=80)=>typeof v==='string'?v.trim().slice(0,n):'';
 const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
 const aliases=s=>norm(s).replace(/v\d+(?:\d+)?$/,'');
@@ -28,7 +28,7 @@ function manifest(m){
  if(!m||m.schema!==1||!manifestID(m.id)||!clean(m.title,40)||!safePart(m.entry)||!/^.+\.js$/i.test(m.entry)||!['game','museum'].includes(m.kind||'game'))return null;
  const known=builtins.find(b=>b.id===m.id);
  if((m.kind||'game')==='museum'&&m.id!=='pocket-museum'||known&&known.kind!==(m.kind||'game'))return null;
- return {id:m.id,title:clean(m.title,40),genre:clean(m.genre,40)||'Homebrew game',icon:ICONS.includes(m.icon)?m.icon:'game',entry:m.entry,kind:m.kind||'game',version:clean(m.version,24)||'1.0',saveMode:known?'legacy-local':'cartridge-managed'};
+ return {id:m.id,title:clean(m.title,40),genre:clean(m.genre,40)||'Homebrew game',icon:ICONS.includes(m.icon)?m.icon:'game',entry:m.entry,kind:m.kind||'game',version:clean(m.version,24)||'Unspecified',developer:clean(m.developer,60)||(known?'Adel Sliman':'Unspecified'),saveMode:known?'legacy-local':'cartridge-managed'};
 }
 function ready(fm,p){return !fm.isFileStoredIniCloud?.(p)||!!fm.isFileDownloaded?.(p)}
 function existsFile(fm,p){return fm.fileExists(p)&&!fm.isDirectory(p)}
@@ -73,8 +73,15 @@ function discoverStandalone(self,managers){
  }}catch(_){}
  return [...found.values()].sort((a,b)=>a.name.localeCompare(b.name));
 }
-function emptyRegistry(){return {version:2,manual:[],hidden:[],last:null}}
-function validRegistry(r){return !!r&&r.version===2&&Array.isArray(r.manual)&&r.manual.every(e=>e&&typeof e.script==='string')&&Array.isArray(r.hidden)&&r.hidden.every(s=>typeof s==='string')&&(r.last===null||typeof r.last==='string')}
+function emptyRegistry(){return {version:2,manual:[],hidden:[],last:null,favorites:[],trust:{}}}
+function upgradeRegistry(r){return {...r,favorites:Array.isArray(r.favorites)?r.favorites:[],trust:r.trust&&typeof r.trust==='object'&&!Array.isArray(r.trust)?r.trust:{}}}
+function trustRecord(t){return !!t&&typeof t.location==='string'&&typeof t.entryPath==='string'&&/^[a-f0-9]{64}$/.test(t.digest)}
+function matchesTrust(r,g,digest){const t=r.trust?.[g.script];return trustRecord(t)&&t.location===g.location&&t.entryPath===g.entryPath&&t.digest===digest}
+function approve(r,g,digest){if(g.mode!=='folder'||!(/^[a-f0-9]{64}$/.test(digest)))return false;r.trust={...(r.trust||{}),[g.script]:{location:g.location,entryPath:g.entryPath,digest}};return true}
+function prioritize(games,r){return [...games].sort((a,b)=>(a.kind==='museum')-(b.kind==='museum')||Number((r.favorites||[]).includes(b.script))-Number((r.favorites||[]).includes(a.script))||a.title.localeCompare(b.title))}
+function widgetOrder(games,r){return [...games].sort((a,b)=>Number(b.script===r.last)-Number(a.script===r.last))}
+
+function validRegistry(r){return !!r&&r.version===2&&Array.isArray(r.manual)&&r.manual.every(e=>e&&typeof e.script==='string')&&Array.isArray(r.hidden)&&r.hidden.every(s=>typeof s==='string')&&(r.last===null||typeof r.last==='string')&&(r.favorites===undefined||Array.isArray(r.favorites)&&r.favorites.every(x=>typeof x==='string'))&&(r.trust===undefined||r.trust&&typeof r.trust==='object'&&!Array.isArray(r.trust)&&Object.values(r.trust).every(trustRecord))}
 function importV1(r){const out=emptyRegistry();if(r&&r.version===1){out.manual=Array.isArray(r.manual)?r.manual.filter(e=>e&&typeof e.script==='string'):[];out.hidden=Array.isArray(r.hidden)?r.hidden.filter(x=>typeof x==='string').map(x=>builtinByName(x)?.id?'cart:'+builtinByName(x).id:'script:'+x):[];out.last=typeof r.last==='string'?(builtinByName(r.last)?'cart:'+builtinByName(r.last).id:'script:'+r.last):null}return out}
 function catalog(folders,scripts,r,self){
  const result=new Map(),byId=new Map(folders.map(f=>[f.id,f]));
@@ -88,9 +95,9 @@ function catalog(folders,scripts,r,self){
  for(const f of folders)if(!result.has('cart:'+f.id))result.set('cart:'+f.id,{...f,script:'cart:'+f.id,standalone:null,installed:true,mode:'folder'});
  for(const s of scripts){if(builtinByName(s.name))continue;const m=manual.get(s.name),tag=m||s.tag;if(tag)result.set('script:'+s.name,{script:'script:'+s.name,title:clean(tag.title,40)||s.name,genre:clean(tag.genre,40)||'Homebrew game',icon:ICONS.includes(tag.icon)?tag.icon:'game',kind:'game',standalone:s.name,mode:'standalone',installed:true})}
  for(const m of manual.values())if(!builtinByName(m.script)&&!result.has('script:'+m.script))result.set('script:'+m.script,{script:'script:'+m.script,title:clean(m.title,40)||m.script,genre:clean(m.genre,40)||'Homebrew game',icon:ICONS.includes(m.icon)?m.icon:'game',kind:'game',standalone:m.script,mode:'standalone',installed:null});
- return [...result.values()].filter(g=>!(r.hidden||[]).includes(g.script)).sort((a,b)=>(a.kind==='museum')-(b.kind==='museum')||a.title.localeCompare(b.title));
+ return prioritize([...result.values()].filter(g=>!(r.hidden||[]).includes(g.script)),r);
 }
-function publicGame(g){const {script,title,genre,icon,kind,standalone,installed,mode,location,downloaded}=g;return {script,title,genre,icon,kind,standalone,installed,mode,location,downloaded}}
+function publicGame(g,r={}){const {script,title,genre,icon,kind,standalone,installed,mode,location,downloaded,version,developer}=g;return {script,title,genre,icon,kind,standalone,installed,mode,location,downloaded,version,developer,favorite:(r.favorites||[]).includes(script),approval:!!r.trust?.[script]}}
 function changeRegistry(r,a,games,self){
  if(!a||typeof a.type!=='string')return false;
  if(a.type==='add'){const e=a.entry||{},script=clean(e.script,100);if(!script||norm(script)===norm(self)||/^pocketarcade(?:v\d+)?$/.test(norm(script)))return false;
@@ -98,7 +105,9 @@ function changeRegistry(r,a,games,self){
   r.manual=r.manual.filter(x=>x.script!==script);r.manual.push({script,title:clean(e.title,40)||script,genre:clean(e.genre,40)||'Homebrew game',icon:ICONS.includes(e.icon)?e.icon:'game'});r.hidden=r.hidden.filter(x=>x!==key);return true}
  const g=games.find(x=>x.script===a.script);if(!g)return false;
  if(a.type==='remove'){r.hidden=[...new Set([...r.hidden,g.script])];if(r.last===g.script)r.last=null;return true}
- if(a.type==='launch'){r.last=g.script;return true}return false;
+ if(a.type==='launch'){r.last=g.script;return true}
+ if(a.type==='favorite'){const f=r.favorites||[];r.favorites=f.includes(g.script)?f.filter(x=>x!==g.script):[...f,g.script];return true}
+ if(a.type==='forgetTrust'){if(!r.trust?.[g.script])return false;delete r.trust[g.script];return true}return false;
 }
 function legacyPaths(fm,id){const b=builtins.find(x=>x.id===id);return b?[0,1].map(n=>fm.joinPath(fm.documentsDirectory(),b.savePrefix+n+'.json')):[]}
 function migrationPlan(fm,id){const b=builtins.find(x=>x.id===id);if(!b)return null;const root=fm.joinPath(fm.joinPath(fm.joinPath(fm.documentsDirectory(),'Pocket-Arcade'),'Saves'),id);
@@ -110,5 +119,5 @@ async function hosted(source,title){
  const fn=new AsyncFunction('Script',source);
  await fn(scriptShim);
 }
-return {builtins,manifest,folderDiscovery,discoverStandalone,builtinByName,emptyRegistry,validRegistry,importV1,catalog,publicGame,changeRegistry,legacyPaths,migrationPlan,hosted,ready};
+return {builtins,manifest,folderDiscovery,discoverStandalone,builtinByName,emptyRegistry,validRegistry,upgradeRegistry,matchesTrust,approve,prioritize,widgetOrder,importV1,catalog,publicGame,changeRegistry,legacyPaths,migrationPlan,hosted,ready};
 })();

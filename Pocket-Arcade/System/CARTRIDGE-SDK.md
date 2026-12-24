@@ -1,0 +1,46 @@
+# Pocket Arcade V2 — Cartridge SDK (Alpha 2)
+
+A cartridge is a self-contained Scriptable JavaScript game and manifest. There is no required external package or shared runtime API.
+
+Install in either the local or iCloud Scriptable documents directory:
+
+```text
+Pocket-Arcade/Games/My-Game/
+  cartridge.json
+  myGame.js
+```
+
+```json
+{
+  "schema": 1,
+  "id": "my-game",
+  "title": "My Game",
+  "genre": "Puzzle",
+  "icon": "puzzle",
+  "entry": "myGame.js",
+  "kind": "game",
+  "version": "1.0.0",
+  "developer": "Your name"
+}
+```
+
+Use a unique lowercase kebab-case ID, a title of up to 40 characters, and a single .js entry filename without directories. Icons: game, dungeon, runner, space, puzzle, pet. Developer and version are optional display metadata, not proof of identity or automatic update checks. Do not reuse an official cartridge ID. Local installations take precedence when duplicate IDs are discovered.
+
+## Minimal entry
+
+```js
+const view = new WebView();
+await view.loadHTML('<html><body><h1>My Game</h1></body></html>');
+await view.present();
+Script.complete();
+```
+
+Folder cartridges are hosted inside the launcher during app runs. The user taps Done on the launcher to begin the queued game, and Done on the game to return. The host intercepts Script.complete so that it does not end the entire launcher. Keep each entry compatible with ordinary standalone Scriptable execution too. Avoid reopening the launcher recursively. Keep HTML local where possible and release timers or other resources when your game ends.
+
+Use your own stable, namespaced save filenames. Do not write other cartridges' saves or the V2 registry. Official game saves still use their original native paths, and community-managed saves are not included in Alpha 2 backups. If using checkpoint pairs, write and verify the inactive slot before relying on it. WebView storage may depend on the origin; native files are preferable for durable saves.
+
+## Trust and lifecycle
+
+Discovery never runs an entry. The user must explicitly select a cartridge and approve its first run. Remembered trust fingerprints the exact entry source with SHA-256 and ties it to its path and storage location. An edited or replaced entry requires reapproval; approval can be forgotten in the cartridge menu. This is not a sandbox, signature verification, or validation of code loaded by the entry at runtime. Prefer self-contained files and review all dependencies before trusting a cartridge. The launcher does not automatically download new code.
+
+Test standalone and folder-hosted runs, two consecutive launches, cancellation, game exit and save continuity on an actual iPhone. Include your manifest and entry in a contribution; include any required assets and their licenses. Do not assume a widget can present an interactive WebView.
