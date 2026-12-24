@@ -1,4 +1,4 @@
-# Pocket Arcade 2.0 — Alpha 3
+# Pocket Arcade 2.0 — Alpha 4
 
 This is a **separate experimental launcher**. The original Pocket Arcade script and individual games remain unchanged. The goal is a gradual, backwards-compatible transition to an organized cartridge library.
 
@@ -56,6 +56,18 @@ The store writes into local Scriptable documents only. It may update an official
 
 Community catalogs must be raw public GitHub JSON URLs explicitly registered in Sources. Entries must have unique IDs, cannot use official IDs, and must point to a pinned 40-character commit in the same repository. Official IDs take precedence. No network request occurs in widgets, discovery, or ordinary game launches. Manual store refresh is required for notifications. Catalog checksums detect mismatch, not malicious publishers or signatures; trust and review source code.
 
+## Migration Assistant (Alpha 4)
+
+From Menu → System / saves → Migration assistant, scan both local and iCloud Scriptable documents for the 12 known official game names and Museum. Unknown scripts, the V1/V2 launchers, and unrelated files are not eligible. Scan is read-only. The list identifies widget-capable and WebView-storage-using code heuristically; Scriptable does not expose a list of which standalone widgets/shortcuts are actively in use.
+
+**Copy missing** backs up official native save checkpoints and creates verified local cartridge folders for unique recognized standalone scripts where no folder exists. Duplicate standalone names or versions require selecting a specific original using Copy. Existing folder entries are never overwritten. Scripts not downloaded from iCloud must be downloaded in Files first. Failed staging copies are retained in Migration-Staging; originals are untouched.
+
+**Test folder** queues the hosted cartridge. Tap Done to run, confirm trust if needed, verify progress in the game and tap Done to return to the migration screen. A successful hosted return records the exact entry source fingerprint and location in the V2 registry. Changes invalidate that verification. A successful return alone does not prove progress was preserved.
+
+**Archive** becomes enabled only after the exact folder build successfully returns; if the folder contains a different build, the confirmation explicitly identifies that. Tap Done and confirm you tested progress and no longer need that standalone widget, V1 launcher shortcut or automation. The original script moves (same storage location) into Pocket-Arcade/Migration-Archive with verified metadata, after a native save backup. It is not deleted. **Restore** copies it back under its original filename only if that name is unoccupied, keeping the archive. The folder cartridge remains active; you can run standalone explicitly. Archive and restore are individual operations, intentionally not a bulk destructive action.
+
+Use D-pad up/down to select rows, left/right or L/R to choose actions, A/Start to activate, B to cancel/back. SELECT opens Migration from System / saves. Individual game widgets require their standalone scripts; do not archive them unless you are sure they are unused. Any community or unknown script must be managed manually. Backups do not capture WebView-only storage; verify game progress before archive, especially Rift Hopper. Centralized save path migration is deferred until each game's native and WebView storage can be validated; no game or active save has been changed.
+
 ## Saves and migration
 
 Alpha 2 deliberately does **not** move any existing save files. The original twelve games and museum continue using their legacy local document checkpoint names. Folder-hosted cartridges receive the same Scriptable file manager globals and retain their code's existing save paths. The separate V2 registry imports V1 manual shortcuts, hidden entries and last selection on first launch without writing to the V1 registry. V2 has its own revision-based registry checkpoints. The migration planner describes the proposed per-cartridge central paths but performs no writes.
@@ -72,13 +84,14 @@ The V2 branch is intentionally independent of the Issue #6 prototype. Review the
 
 ```sh
 node build-v2.cjs
+node tests/alpha4.cjs
 node tests/alpha3.cjs
 node tests/alpha2.cjs
 node tests/v2.cjs
 node tests/native-v2.cjs
 ```
 
-Tests cover manifests, discovery, deduplication, legacy aliases, registry migration, non-destructive save planning, trusted hosted execution in a mock, the existing handheld UI, direct widget launch routing and local HTML startup. Alpha 1 passed Adel’s initial on-device launch and save continuity testing. Alpha 2 passed eight device tests. Alpha 3 still needs physical iPhone testing. See [Cartridge SDK](System/CARTRIDGE-SDK.md) for contributor guidance. The tests also cover SHA-256, remembered approval, favorites, resume, and safe backup recovery.
+Tests cover manifests, discovery, deduplication, legacy aliases, registry migration, non-destructive save planning, trusted hosted execution in a mock, the existing handheld UI, direct widget launch routing and local HTML startup. Alpha 1 passed Adel’s initial on-device launch and save continuity testing. Alpha 2 passed eight device tests. Alpha 3 and its controller hotfix passed Adel’s device tests. Alpha 4 still needs physical iPhone testing. See [Cartridge SDK](System/CARTRIDGE-SDK.md) for contributor guidance. The tests also cover SHA-256, remembered approval, favorites, resume, and safe backup recovery.
 
 ### Refreshing the official catalog
 

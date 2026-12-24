@@ -53,9 +53,9 @@ function arcadeURL(key){return 'scriptable:///run?scriptName='+encodeURIComponen
 function runURL(name){return 'scriptable:///run?scriptName='+encodeURIComponent(name)}
 async function notice(title,message){const a=new Alert();a.title=title;a.message=message;a.addAction('OK');await a.presentAlert()}
 let record,problem=null;try{record=loadRegistry()}catch(e){problem=String(e.message||e)}
-let scripts=[],games=[],warnings=[],folders=[],storeEntries=[],storeRows=[],storeStatus="Open the store to check for cartridges.";
+let scripts=[],games=[],warnings=[],folders=[],storeEntries=[],storeRows=[],migrationRows=[],migrationStatus="Scan standalone scripts when ready.",storeStatus="Open the store to check for cartridges.";
 function refresh(){const m=managers(),d=V2.folderDiscovery(m);folders=d.folders;scripts=V2.discoverStandalone(self,m);games=V2.catalog(d.folders,scripts,record.state,self);warnings=d.warnings}
-function snapshot(pending){return {games:games.map(g=>V2.publicGame(g,record.state)),scripts:scripts.map(s=>s.name),last:record.state.last,queuedLaunch:pending?.key||pending?.operation||null,warnings,store:storeRows.map(({id,title,genre,icon,kind,version,developer,official,state,detail,removable,source,hidden})=>({id,title,genre,icon,kind,version,developer,official,state,detail,removable,source,hidden})),storeStatus,sources:sourceList()}}
+function snapshot(pending,openPage=null){return {openPage,migration:migrationRows.map(Migration.publicRow),migrationStatus,games:games.map(g=>V2.publicGame(g,record.state)),scripts:scripts.map(s=>s.name),last:record.state.last,queuedLaunch:pending?.key||pending?.operation||null,warnings,store:storeRows.map(({id,title,genre,icon,kind,version,developer,official,state,detail,removable,source,hidden})=>({id,title,genre,icon,kind,version,developer,official,state,detail,removable,source,hidden})),storeStatus,sources:sourceList()}}
 function sourceList(){return (Array.isArray(record?.state?.sources)?record.state.sources:[]).filter(Store.sourceOK).filter(x=>x!==Store.OFFICIAL&&x!==Store.MAIN).slice(0,8)}
 function storeRefreshRows(){storeRows=Store.find(storeEntries,folders,local).map(e=>({...e,hidden:record.state.hidden.includes('cart:'+e.id)}))}
 async function loadStore(){
@@ -89,6 +89,35 @@ async function storeAction(a){
  }else throw Error('Unknown store action.');
  saveRegistry(next);refresh();storeRefreshRows();
 }
+function scanMigration(){refresh();migrationRows=Migration.scan(managers(),folders,record.state,self,local)}
+function migrationRow(key){return migrationRows.find(r=>r.key===key)}
+function noteVerified(g,source){if(!V2.builtins.some(b=>b.id===g.id))return;const previous=record.state.migrationVerified?.[g.id];if(Migration.matches(previous,g,source))return;const next=JSON.parse(JSON.stringify(record.state));next.migrationVerified={...(next.migrationVerified||{}),[g.id]:Migration.verification(g,source)};saveRegistry(next)}
+function backupForMigration(){return Backups.create(local)}
+function migrationCopy(key){
+ scanMigration();const rows=key?migrationRows.filter(r=>r.key===key&&(r.canCopy||r.canChoose)):migrationRows.filter(r=>r.canCopy);
+ if(!rows.length)throw Error('No eligible scripts to copy. Existing folders and duplicate copies are protected.');
+ const backup=backupForMigration(),results=[];let count=0;
+ for(const candidate of rows){try{Migration.copy(local,candidate,folders);count++}catch(e){results.push(candidate.title+': '+String(e.message||e))}}
+ scanMigration();migrationStatus=count+' copied; originals retained. '+(backup.count?'Save backup verified ('+backup.count+' files).':'No native checkpoints found.')+(results.length?' '+results.join(' · '):'');return migrationStatus
+}
+async function migrationAfterClose(request){
+ try{
+  scanMigration();const row=migrationRow(request.migrationKey);if(!row)throw Error('Script no longer available. Scan again.');
+  if(request.operation==='migrationArchive'){
+   if(!row.canArchive)throw Error('Test this exact folder build first.');
+   const a=new Alert();a.title='Archive '+row.file+'?';a.message='Confirm you tested the folder cartridge and its saved progress. '+(row.same?'The source matches.':'The folder contains a DIFFERENT build. You are choosing that build instead.')+' The original will be stored in Pocket-Arcade/Migration-Archive in '+row.label+'. V1 shortcuts and individual widgets or automations that point to this script can stop working. '+(row.widget?'Widget code detected; keep the original if you use its widget. ':'')+(row.webStorage?'WebView storage detected; verify progress manually before proceeding. ':'')+'Native saves stay in place.';
+   a.addAction('Archive original');a.addCancelAction('Keep original');if(await a.presentAlert()!==0){migrationStatus='Canceled · original retained.';return}
+   scanMigration();const current=migrationRow(request.migrationKey);if(!current||current.digest!==row.digest||current.folderDigest!==row.folderDigest||!current.canArchive)throw Error('Contents changed; scan again.');
+   const backup=backupForMigration();Migration.archive(current,record.state,folders);
+   const next=JSON.parse(JSON.stringify(record.state));if(!managers().some(({fm})=>fm.fileExists(fm.joinPath(fm.documentsDirectory(),row.file))))next.manual=next.manual.filter(m=>m.script!==row.file.slice(0,-3));saveRegistry(next);
+   migrationStatus='Original archived. '+(backup.count?'Native backup verified.':'Native saves untouched.')+' Restore it here if needed.';
+  }else if(request.operation==='migrationRestore'){
+   if(!row.canRestore)throw Error('Original filename occupied or archive invalid.');
+   const a=new Alert();a.title='Restore '+row.file+'?';a.message='Restores the script into '+row.label+' without replacing an existing file. The archive and all save data remain.';a.addAction('Restore original');a.addCancelAction('Cancel');if(await a.presentAlert()!==0){migrationStatus='Restore canceled.';return}
+   scanMigration();const current=migrationRow(request.migrationKey);if(!current||current.digest!==row.digest||!current.canRestore)throw Error('Archive or destination changed.');Migration.restore(current);migrationStatus='Original restored. Archive retained.';
+  }
+ }catch(e){migrationStatus=String(e.message||e);await notice('Migration stopped',migrationStatus)}finally{scanMigration()}
+}
 function markLaunch(g){const next=JSON.parse(JSON.stringify(record.state));if(V2.changeRegistry(next,{type:'launch',script:g.script},games,self))saveRegistry(next)}
 async function runCartridge(request){
  refresh();const g=games.find(x=>x.script===request.key);if(!g){await notice('Cartridge unavailable','Refresh the library and check the installation.');return true}
@@ -111,6 +140,7 @@ async function runCartridge(request){
   }
   markLaunch(g);
   await V2.hosted(source,g.title);
+  noteVerified(g,source);
  }catch(e){await notice('Cartridge could not run',String(e.message||e)+'\n\nIf installed as a separate script, try Run standalone. Existing saves were not migrated.')}
  return true;
 }
@@ -124,10 +154,10 @@ async function restoreBackup(){
   const done=Backups.restoreMissing(local,b);await notice('Restore complete',done.length+' missing checkpoints restored. Existing data retained.');
  }catch(e){await notice('Restore stopped',String(e.message||e))}
 }
-async function showLibrary(){
+async function showLibrary(openPage=null){
  let pending=null,closed=false,busy=false,timer=null,path=null,inFlight=null;
  const view=new WebView();
- const encoded=JSON.stringify(snapshot(null)).replace(/</g,'\\u003c');
+ const encoded=JSON.stringify(snapshot(null,openPage)).replace(/</g,'\\u003c');
  const html=PAGE.replace('__V2_BOOT__',()=>encoded);
  try{
   try{path=local.joinPath(local.temporaryDirectory(),'pocket-arcade-v2-'+Date.now()+'.html');local.writeString(path,html);await view.loadFile(path)}
@@ -143,6 +173,14 @@ async function showLibrary(){
     else if(action.type==='cancelLaunch')pending=null;
     else if(action.type==='backup'){pending=null;const b=Backups.create(local);feedback=b.count?'Backup verified: '+b.count+' checkpoint files.':'No local save files to back up.'}
     else if(action.type==='restore'){pending={operation:'restore'}}
+    else if(action.type==='migrationScan'){pending=null;scanMigration();migrationStatus=migrationRows.length+' scripts / archives found. No files changed.';feedback=migrationStatus}
+    else if(action.type==='migrationCopy'||action.type==='migrationCopyAll'){pending=null;feedback=migrationCopy(action.type==='migrationCopy'?action.key:null)}
+    else if(['migrationTest','migrationArchive','migrationRestore'].includes(action.type)){
+     pending=null;scanMigration();const row=migrationRow(action.key);if(!row)throw Error('Scan the migration list first.');
+     if(action.type==='migrationTest'&&row.canTest)pending={key:'cart:'+row.id,standalone:false,migrationTest:true};
+     else if(action.type==='migrationArchive'&&row.canArchive||action.type==='migrationRestore'&&row.canRestore)pending={operation:action.type,migrationKey:row.key};
+     else throw Error('That migration action is not available.');feedback='Tap Done to continue. No files changed yet.';
+    }
     else if(['storeRefresh','storeInstall','storeUninstall','storeReveal','sourceAdd','sourceRemove'].includes(action.type)){pending=null;await storeAction(action);feedback=storeStatus}
     else if(action.type==='launchAfterClose'||action.type==='standalone'){
      const g=games.find(x=>x.script===action.script);
@@ -168,7 +206,7 @@ else{
  try{
   const requested=typeof args!=='undefined'&&args.queryParameters?.arcadeCart;
   let keep=true;if(requested&&games.some(g=>g.script===requested))keep=await runCartridge({key:requested,standalone:false});
-  while(keep){refresh();const request=await showLibrary();if(!request)break;if(request.operation==='restore'){await restoreBackup();continue}keep=await runCartridge(request)}
+  let openPage=null;while(keep){refresh();if(openPage==='migration')scanMigration();const request=await showLibrary(openPage);openPage=null;if(!request)break;if(request.operation==='restore'){await restoreBackup();continue}if(['migrationArchive','migrationRestore'].includes(request.operation)){await migrationAfterClose(request);openPage='migration';continue}keep=await runCartridge(request);if(request.migrationTest){migrationStatus='Folder test ended. Confirm your saved progress before archiving.';openPage='migration'}}
  }catch(e){await notice('Pocket Arcade V2',String(e.message||e))}
  Script.complete()
 }
