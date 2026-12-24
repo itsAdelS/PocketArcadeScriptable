@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "schema": 1,
+      "id": "pocket-casino",
+      "title": "Pocket Casino",
+      "genre": "Offline casino games",
+      "icon": "game",
+      "entry": "pocketCasino.js",
+      "kind": "game",
+      "version": "1.0.0",
+      "developer": "Adel Sliman",
+      "description": "Offline Blackjack, Roulette and Slots with fictional chips and original lounge music.",
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/a723c74276c78794e401762928d54fb26eda8456/Pocket-Arcade/Games/Pocket-Casino/pocketCasino.js",
+      "blob": "937a5f96fabe51e28e708868b3a7305a31fabeec",
+      "bytes": 299094
+    }
+  ]
+}
