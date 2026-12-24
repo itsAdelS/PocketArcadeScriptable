@@ -5,6 +5,10 @@ else if(type==='ship'){r(-3,-14,6,24,col);r(-9,-1,18,11,col);r(-2,-10,4,9,dark);
 else if(type==='fish'){r(-10,-4,20,9,col);r(-6,-8,11,15,col);r(10,-7,5,14,col);r(-8,-2,3,3,dark);r(-2,1,7,2,light);if(extra?.legendary){r(-5,-12,3,4,light);r(0,-14,3,6,light);r(5,-12,3,4,light)}}
 else if(type==='car'){r(-13,-4,26,11,col);r(-8,-10,16,8,col);r(-6,-8,12,5,'#76939d');r(-10,6,6,5,dark);r(5,6,6,5,dark);r(11,-2,4,4,light)}
 else if(type==='familiar'){r(-10,-7,20,15,col);r(-10,-13,6,7,col);r(4,-13,6,7,col);r(-6,-3,3,4,light);r(3,-3,3,4,light);r(-4,8,3,4,col);r(4,8,3,4,col)}
+else if(type==='cards'){r(-13,-9,15,21,'#c7bb9c');r(-8,-14,16,22,light);r(-5,-11,3,4,col);r(0,-5,4,8,'#ad554e');r(-2,-3,8,4,'#ad554e')}
+else if(type==='chip'){r(-11,-11,22,22,dark);r(-8,-8,16,16,col);r(-5,-5,10,10,dark);r(-2,-3,4,6,light)}
+else if(type==='kaiju'){r(-10,-9,17,16,col);r(-4,-17,14,12,col);r(7,-10,6,6,col);r(3,-14,2,2,light);r(-15,1,8,5,col);r(-7,7,5,6,col);r(2,7,5,6,col);r(-11,-12,4,5,dark)}
+else if(type==='forge'){r(-14,-5,28,6,col);r(-8,1,16,6,col);r(-4,7,8,7,col);r(-11,14,22,3,dark);r(3,-16,11,6,light);r(7,-10,3,8,'#b78a5e')}
 else if(type==='note'){r(2,-13,4,23,col);r(6,-13,7,5,col);r(-5,4,10,8,col);r(-6,6,2,4,light)}
 else if(type==='pin'){r(-12,-14,24,29,col);r(-9,-11,18,22,dark);r(-7,-8,5,5,col);r(2,-6,5,5,col);r(-2,-2,4,4,light);r(-7,7,5,2,col);r(2,7,5,2,col)}
 else if(type==='sub'){r(-13,-4,27,11,col);r(-9,-8,17,17,col);r(2,-5,8,8,dark);r(4,-3,4,4,light);r(-17,-2,5,5,col);r(14,-1,4,4,light)}

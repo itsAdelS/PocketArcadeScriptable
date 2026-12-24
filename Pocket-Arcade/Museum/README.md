@@ -1,6 +1,8 @@
-# Pocket Museum V2 — The Original Twelve
+# Pocket Museum 2.1 — Arcade Collection
 
-A walkable pixel-art gallery celebrating all twelve Pocket Arcade cartridges. The redesigned museum has a central entrance atrium, three themed wings and a Hall of Records. Inspect your personal records, collectibles, trophies and adventures, or use the directory to jump directly to an exhibit.
+Four themed wings, sixteen read-only game adapters and eighteen trophy conditions. The Arcade Annex adds Solitaire (wins, daily deals), Casino (virtual rounds and mode records), Kaiju (campaign and latest species), and Forge (reputation, quality, and retained creations). The Original Twelve award remains independent of the four new titles. Existing visitor profile and save paths are unchanged.
+
+A walkable pixel-art gallery with a central entrance atrium, four themed wings and a Hall of Records. Inspect your personal records, collectibles, trophies and adventures, or use the directory to jump directly to an exhibit.
 
 ## Visit the museum
 
@@ -25,14 +27,18 @@ A walkable pixel-art gallery celebrating all twelve Pocket Arcade cartridges. Th
 | Clubhouse | Pocket Pinball | Table records, scores, combos and unlock count |
 | Clubhouse | Pocket Pool | CPU record, potting statistics, ladder and trick records; owned/equipped cues, tables and ball sets |
 | Clubhouse | Pocket Chess | Local club rating, CPU record, ladder, daily clears; owned/equipped piece materials and board finishes |
+| Arcade Annex | Pocket Solitaire | Wins by mode, best times, daily clears |
+| Arcade Annex | Pocket Casino | Virtual balance and win/round records |
+| Arcade Annex | Pocket Kaiju | Best score, destruction, campaign clears, last recorded species |
+| Arcade Annex | Pocket Forge | Crafted gear, reputation, quality and collection |
 
 ## Hall of Records
 
-Thirteen museum milestones are calculated from the connected game saves: connecting the collection and completing the wings, collecting all fish/vehicles/familiars, discovering the full abyss journal, completing the Dead Signal campaign, and clearing the Pool and Chess ladders. A connected cartridge means a valid save is available; it does not mean the game is completed. Exhibits include starter cosmetics when present in the save. Trophies are a live view, not a separate permanent achievement history; a game save reset may remove its displays or milestone status.
+Eighteen museum milestones are calculated from the connected game saves: connecting the collection and completing the wings, collecting all fish/vehicles/familiars, discovering the full abyss journal, completing the Dead Signal campaign, and clearing the Pool and Chess ladders. A connected cartridge means a valid save is available; it does not mean the game is completed. Exhibits include starter cosmetics when present in the save. Trophies are a live view, not a separate permanent achievement history; a game save reset may remove its displays or milestone status.
 
 ## Widgets
 
-Small widgets show connection, exhibit and trophy totals. Medium widgets add the visitor and wing completion. Large widgets show the three wings with four cartridge-status indicators apiece. Tap any widget to enter the museum in Scriptable.
+Small widgets show connection, exhibit and trophy totals. Medium widgets add the visitor and wing completion. Large widgets show the four wings with four cartridge-status indicators apiece. Tap any widget to enter the museum in Scriptable.
 
 ## Privacy and persistence
 
@@ -48,4 +54,4 @@ node tests/startup.cjs
 node tests/widget.cjs
 ```
 
-Source files are in src/. Automated tests cover twelve read-only adapters, old profile compatibility, corrupt-copy recovery, trophy conditions, collision reachability in each room, navigation, input cancellation, startup and save acknowledgement, and widget layouts. Physical iPhone layout and render verification remains pending.
+Source files are in src/. Automated tests cover sixteen read-only adapters, old profile compatibility, corrupt-copy recovery, trophy conditions, collision reachability in each room, navigation, input cancellation, startup and save acknowledgement, and widget layouts. Physical iPhone layout and render verification remains pending.
