@@ -1,0 +1,17 @@
+# Pocket Kaiju 1.0 — device test
+Original isometric destruction/growth arcade. Start tiny, crush smaller city targets automatically on approach, absorb energy to gain tiers and unlock bigger buildings. Smash in an area or fire a directional beam. Destroy enough targets to summon the district guardian. Defeat three guardians; choose mutations between districts. Procedural fictional cities and hovering fictional guardian enemies. Original geometric pixel-style art, no external assets or music.
+
+## Controls
+Touch joystick with independent pointer IDs, Smash and Beam; release/cancel/lost-capture cleanup and pause on blur. Directional beam follows movement. Keyboard arrows/WASD, Space and X. Standard Gamepad API mapping (left stick, D-pad, A smash, X/right shoulder beam, Start pause; menu D-pad and A). iOS controller support depends on the WebView exposing the Gamepad API and requires physical testing.
+
+## Verification on device
+- Launch directly and twice from Pocket Arcade. Check safe-area layout and the pause screen.
+- Move diagonally, hold two controls at once, lift/cancel the movement finger and ensure movement stops. Check your MCON controller.
+- Crush small objects, grow, unlock bigger objects, use Smash and Beam and verify a guardian spawns.
+- Defeat guardians, select a mutation, advance through all three districts. Check sprite changes.
+- Close with Done after allowing 2 seconds for the checkpoint, relaunch, and continue. Check high score and game-over screen.
+- Play offline, landscape and small screens. Verify other games retain saves.
+
+The game has no added sound in V1; visual effects are present. Native dual checkpoints `pocket-kaiju-v1-0.json` and `pocket-kaiju-v1-1.json` save every 1.2 seconds. Stable V2 launcher unchanged; use dedicated test catalog.
+
+Build `node build.cjs`; engine regression tests `node test.cjs`.
