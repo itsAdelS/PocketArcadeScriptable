@@ -1,0 +1,46 @@
+# Pocket Arcade V2 changelog
+
+## 2.0.0 — Stable release (2026-12-24)
+
+- Promoted RC1 after all 21 reported physical iPhone tests passed.
+- Version labels and documentation updated; no new game, save, or launcher behavior changes.
+- V1 launcher remains available for standalone and individual widget users.
+
+## 2.0.0-rc.1 — Release candidate (2026-12-24)
+
+- Feature freeze; no game or active save changes.
+- Preview/copy diagnostics with explicit consent and redacted discovery categories.
+- Official catalog prioritizes main, then the development branch, with bundled fallback; existing official store marker identities are unchanged.
+- Updated installation and migration guide, contributor guide and release checks.
+- Verified all 13 pinned entries against Git blob checksums, byte counts, manifests and hosted-source syntax. All eight launcher/release checks and 17 existing gameplay regression suites pass in Node. Actual Scriptable/WebView, hardware input, fresh-install and save continuity checks remain release gates.
+
+## 2.0.0-beta.1
+
+- First-boot setup, search, genre/favorites filters, persistent sort and launch preferences.
+- System information, native save overview, store descriptions and download size, offline mode, expanded gamepad navigation.
+- Ten reported device tests passed.
+
+## Alpha 4
+
+- Migration Assistant: verified standalone copying, per-build test gating, individual archival, restore without overwrite, and native backups.
+- Eight reported device tests passed.
+
+## Alpha 3 / 3.1
+
+- Cartridge store, verified pinned downloads, archive-preserving updates, community catalogs and publishing tooling.
+- Squirtle store/source navigation hotfix.
+- Eight reported device tests and controller fix verified.
+
+## Alpha 2
+
+- Remembered source approval, favorites, Continue Playing, metadata, verified backups and missing-only recovery.
+- Eight reported device tests passed.
+
+## Alpha 1
+
+- Separate V2 launcher with folder discovery, backwards-compatible standalone execution, hosted return and dynamic widgets.
+- Initial device tests passed.
+
+## Legacy V1
+
+The original launcher and standalone scripts remain in the repository. V2 does not require centralized save migration and preserves the existing native checkpoint layout. Individual game widgets may still require standalone scripts.

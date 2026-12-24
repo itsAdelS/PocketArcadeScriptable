@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "pocket-museum",
+  "title": "Pocket Museum",
+  "genre": "Achievement gallery",
+  "icon": "game",
+  "entry": "pocketMuseum.js",
+  "kind": "museum",
+  "version": "2.0"
+}

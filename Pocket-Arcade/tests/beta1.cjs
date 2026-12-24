@@ -1,0 +1,13 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const f=n=>fs.readFileSync(path.join(__dirname,'../System',n),'utf8');
+const {Beta,V2}=vm.runInNewContext(['v2-core.js','v2-backup.js','v2-beta.js'].map(f).join('\n')+'\n({Beta,V2})');
+const s=V2.emptyRegistry();
+assert.equal(Beta.prefs(s).launch,'folder');assert.equal(Beta.prefs(s).sort,'favorites');
+assert(Beta.settings(s,{launch:'standalone',sort:'genre',offline:true}));
+assert(!Beta.settings(s,{launch:'unknown'}));assert(!Beta.settings(s,{sort:'bogus'}));assert(!Beta.settings(s,{offline:'true'}));assert(!Beta.settings(s,{unrecognized:1}));assert.equal(Beta.prefs(s).offline,true);assert(V2.validRegistry(s));
+const g={id:'pocket-pool',mode:'folder',standalone:'Pocket Pool'};
+assert(Beta.shouldStandalone(s,g,[{name:'Pocket Pool'}]));assert(!Beta.shouldStandalone(s,g,[]));assert(!Beta.shouldStandalone(s,g,[{name:'Pocket Pool'}],{migrationTest:true}));assert(Beta.shouldStandalone(s,g,[],{standalone:true}));
+const files=new Map([['/docs/pocket-pool-v1-0.json',100],['/docs/pocket-pool-v1-1.json',200],['/docs/Pocket-Arcade/Games/Pocket-Pool/pocketPool.js',8000]]),local={documentsDirectory:()=>'/docs',joinPath:(a,b)=>a+'/'+b,fileExists:p=>files.has(p),isDirectory:()=>false,fileSize:p=>files.get(p),readString(){throw Error('read-only overview should not inspect contents')},writeString(){throw Error('never write')}};
+const info=Beta.inspect(local,[{fm:local,entryPath:'/docs/Pocket-Arcade/Games/Pocket-Pool/pocketPool.js'}],[{kind:'game'},{kind:'museum'}]);
+assert.equal(info.version,Beta.VERSION);assert.equal(info.games,1);assert.equal(info.museum,true);assert.equal(info.bytes,8000);assert.equal(info.saves.find(x=>x.id==='pocket-pool').count,2);assert.equal(info.saves.find(x=>x.id==='pocket-pool').bytes,300);assert.equal(info.saves.length,13);assert(Beta.description(g).includes('8-ball'));
+console.log('PASS validated persistent settings, launch preference/folder-test override, read-only per-cartridge save and storage summary');

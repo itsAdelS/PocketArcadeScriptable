@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "pocket-pursuit",
+  "title": "Pocket Pursuit",
+  "genre": "Isometric driving",
+  "icon": "runner",
+  "entry": "pocketPursuit.js",
+  "kind": "game",
+  "version": "legacy"
+}

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "pocket-depths",
+  "title": "Pocket Depths",
+  "genre": "Dice roguelike",
+  "icon": "dungeon",
+  "entry": "pocketDepths.js",
+  "kind": "game",
+  "version": "legacy"
+}

@@ -1,0 +1,122 @@
+# Pocket Arcade 2.0 — Stable release
+
+This is a **backwards-compatible launcher**. The original Pocket Arcade script and individual games remain unchanged. The goal is a gradual, backwards-compatible transition to an organized cartridge library.
+
+## Install V2 on iPhone
+
+1. Install Scriptable. Open [pocketArcadeV2.js](pocketArcadeV2.js), select Raw, and copy the entire script into a new Scriptable script named **Pocket Arcade V2**. If upgrading from the beta or release candidate, replace only that script's contents. Leave V1 and individual game scripts installed until you verify their folder counterparts.
+2. Run Pocket Arcade V2. First-time users can install from the Cartridge Store or use the Migration Assistant. Existing users skip setup. The store automatically creates the local game folders and manifests; the GitHub ZIP is optional.
+3. Select a folder cartridge and press A/Start. Tap Scriptable's Done button when the launch is queued. Choose Trust this version, Run once, or Cancel. Changed code requires new trust. Close the game with Done to return.
+4. For existing standalone games, Menu → Run standalone is available when installed. Configure a Scriptable widget targeting Pocket Arcade V2 if desired.
+
+The launcher does not automatically execute downloaded or discovered third-party code. Hosted games execute with normal Scriptable privileges and are not sandboxed. Only run code you trust. The release candidate passed all 21 reported iPhone device checks; the stable build promotes that tested behavior with version and documentation changes only.
+
+## Diagnostics and release verification
+
+Menu → System / Saves → Diagnostics generates a report from the current library. Inspect the preview and use Copy report to put the exact report on your clipboard. Nothing is transmitted automatically. It lists official installed cartridge IDs, recognized version formats, storage type, settings and category counts for discovery warnings. Custom entries and sources are counted rather than named. Raw errors, paths, source URLs, trust fingerprints, device identifiers and save contents are omitted. Include the report and reproduction steps in a GitHub issue only if you choose to share it.
+
+The official store checks the main-branch catalog first, then the V2 development branch, then the bundled catalog. The internal official installation-source identity remains compatible with prior alpha/beta markers. No migration of save content or game source changes in V2.0.
+
+## Beta 1 system polish
+
+First-time V2 users see a setup screen with three choices: browse the store, migrate existing official games, or open the library. Existing V2 registries bypass setup; System / Settings offers the guide again. Setup does not automatically copy, archive or delete anything.
+
+The library includes title/genre search, a genre cycle, favorites filter, and sorting (favorites first, A–Z, Z–A, genre, last played first). Search and filters are session-only; sorting is retained across restarts. Continue Playing remains available even when a filter is active.
+
+System / Settings stores the choice of folder-first or standalone-preferred launch, and Offline Mode. Standalone-preferred only applies if the corresponding standalone script actually exists; Test Folder in Migration Assistant always executes the folder cartridge. Offline Mode disables store network requests/downloads, showing the bundled official catalog. Locally installed games still work; a specific cartridge may depend on network resources. The catalog connection indicator reports the last catalog check, not the device's internet status. Different-build counts compare pinned content rather than semantic versions. The store includes descriptions, published download sizes and installed version where known.
+
+System / System info reads the installed entry file sizes (not total app disk usage), official/native save checkpoint metadata and local backup count. Save overview displays both known checkpoint slots per official cartridge. No save content is modified, migrated, or decoded for this overview. Community and WebView-only data are not included.
+
+The Squirtle gamepad now supports action focus on setup, filters, cartridge options, system menu, settings and info/save pages. Up/down and left/right navigate actions; A/Start activates, B returns. Save overview up/down selects a save row. Text entry and native dropdowns use the iOS keyboard/touch. Existing store and migration control mappings remain intact.
+
+## Folder layout
+
+```text
+Scriptable/
+  pocketArcadeV2.js (installed Scriptable script)
+  Pocket-Arcade/
+    Games/
+      Rift-Hopper/
+        cartridge.json
+        riftHopper.js
+      ...
+    Museum/
+      cartridge.json
+      pocketMuseum.js
+```
+
+The source and build tooling are in `System/`, `build-v2.cjs`, and `tests/`. Only the generated launcher and installed cartridge folders are needed on-device. Existing official game folders without a manifest are also recognized by their known entry names.
+
+### Cartridge manifest (schema 1)
+
+```json
+{
+  "schema": 1,
+  "id": "example-game",
+  "title": "Example Game",
+  "genre": "Adventure",
+  "icon": "dungeon",
+  "entry": "exampleGame.js",
+  "kind": "game",
+  "version": "1.0",
+  "developer": "Example Developer"
+}
+```
+
+Use a unique lowercase kebab-case ID; entry is a single .js filename in the same folder, not a path. Only the explicitly declared entry is eligible to run; source modules, tests, and build scripts are not discovered as cartridges. Supported icons: game, dungeon, runner, space, puzzle, pet. Museum is a special facility, excluded from game counts. If IDs collide, local wins over iCloud and the launcher reports the duplicate. Missing or un-downloaded manifests and missing entry files are reported rather than executed.
+
+## Cartridge Store (Alpha 3.1)
+
+Open Cartridge Store from the library. Its official catalog contains twelve games and the museum. Check for updates fetches the main catalog, falls back to the V2 development branch, then to the bundled catalog if offline. The catalog lists pinned GitHub commit URLs, UTF-8 byte counts and Git blob checksums. A differing installed entry is shown as a different build available, not necessarily a newer semantic version. Downloads require an explicit install/update confirmation; they never execute automatically. First launch still requires approval of the downloaded source.
+
+The store writes into local Scriptable documents only. It may update an official local folder with a matching manifest and entry, retaining old entry and manifest in `Pocket-Arcade/Store-Archive`. Existing standalone scripts and iCloud or noncanonical folder installs remain untouched. Store-managed installations can be archived (not permanently deleted); native saves are retained. Community cartridges should keep saves outside their installation directory. Removing a community source only unregisters its catalog; scripts already installed remain. Re-add its source to manage them again. If an update fails, the previous files are restored where possible; interrupted transactions can be recovered from Store-Archive in Files. Archive folders can grow and are not automatically purged.
+
+Community catalogs must be raw public GitHub JSON URLs explicitly registered in Sources. Entries must have unique IDs, cannot use official IDs, and must point to a pinned 40-character commit in the same repository. Official IDs take precedence. No network request occurs in widgets, discovery, or ordinary game launches. Manual store refresh is required for notifications. Catalog checksums detect mismatch, not malicious publishers or signatures; trust and review source code.
+
+## Migration Assistant (Alpha 4)
+
+From Menu → System / saves → Migration assistant, scan both local and iCloud Scriptable documents for the 12 known official game names and Museum. Unknown scripts, the V1/V2 launchers, and unrelated files are not eligible. Scan is read-only. The list identifies widget-capable and WebView-storage-using code heuristically; Scriptable does not expose a list of which standalone widgets/shortcuts are actively in use.
+
+**Copy missing** backs up official native save checkpoints and creates verified local cartridge folders for unique recognized standalone scripts where no folder exists. Duplicate standalone names or versions require selecting a specific original using Copy. Existing folder entries are never overwritten. Scripts not downloaded from iCloud must be downloaded in Files first. Failed staging copies are retained in Migration-Staging; originals are untouched.
+
+**Test folder** queues the hosted cartridge. Tap Done to run, confirm trust if needed, verify progress in the game and tap Done to return to the migration screen. A successful hosted return records the exact entry source fingerprint and location in the V2 registry. Changes invalidate that verification. A successful return alone does not prove progress was preserved.
+
+**Archive** becomes enabled only after the exact folder build successfully returns; if the folder contains a different build, the confirmation explicitly identifies that. Tap Done and confirm you tested progress and no longer need that standalone widget, V1 launcher shortcut or automation. The original script moves (same storage location) into Pocket-Arcade/Migration-Archive with verified metadata, after a native save backup. It is not deleted. **Restore** copies it back under its original filename only if that name is unoccupied, keeping the archive. The folder cartridge remains active; you can run standalone explicitly. Archive and restore are individual operations, intentionally not a bulk destructive action.
+
+Use D-pad up/down to select rows, left/right or L/R to choose actions, A/Start to activate, B to cancel/back. SELECT opens Migration from System / saves. Individual game widgets require their standalone scripts; do not archive them unless you are sure they are unused. Any community or unknown script must be managed manually. Backups do not capture WebView-only storage; verify game progress before archive, especially Rift Hopper. Centralized save path migration is deferred until each game's native and WebView storage can be validated; no game or active save has been changed.
+
+## Saves and migration
+
+Alpha 2 deliberately does **not** move any existing save files. The original twelve games and museum continue using their legacy local document checkpoint names. Folder-hosted cartridges receive the same Scriptable file manager globals and retain their code's existing save paths. The separate V2 registry imports V1 manual shortcuts, hidden entries and last selection on first launch without writing to the V1 registry. V2 has its own revision-based registry checkpoints. The migration planner describes the proposed per-cartridge central paths but performs no writes.
+
+Use System / Saves to create and verify a timestamped local JSON backup of the official games and museum’s native checkpoint files. Recovery only restores valid checkpoint files when **both** slots for that cartridge are missing. Existing saves are never overwritten. Malformed checkpoints are preserved in the snapshot but not restored. Backups do not include WebView-only storage, community saves, or the launcher registry; copy them off-device for protection against device loss.
+
+Before centralization, verify all twelve games and the museum in both modes. Then update standalone and hosted games to use a common save resolver, validate both revision slots, back up and verify the new records, switch authority per cartridge and retain a rollback path. Do not allow two independent writers. Rift Hopper legacy WebView-only storage may still depend on its origin, though its native museum checkpoint is preserved.
+
+## Future contributor integration
+
+The V2 branch is intentionally independent of the Issue #6 prototype. Review the contributor's PR when available, preserve the source and credit, and compare their return control, execution lifecycle, and save-path approach before adoption. The current two-step Done flow is an alpha fallback rather than the final UX.
+
+## Development
+
+```sh
+node build-v2.cjs
+node tests/rc1.cjs
+node tests/release-check.cjs
+node tests/beta1.cjs
+node tests/alpha4.cjs
+node tests/alpha3.cjs
+node tests/alpha2.cjs
+node tests/v2.cjs
+node tests/native-v2.cjs
+```
+
+Tests cover manifests, discovery, deduplication, legacy aliases, registry migration, non-destructive save planning, trusted hosted execution in a mock, the existing handheld UI, direct widget launch routing and local HTML startup. Alpha 1 passed Adel’s initial on-device launch and save continuity testing. Alpha 2 passed eight device tests. Alpha 3 and its controller hotfix passed Adel’s device tests. Alpha 4 passed all eight reported device tests. Beta 1 passed all ten reported device tests. RC1 passed all 21 reported device tests. The stable promotion reruns the automated release checks. See [Cartridge SDK](System/CARTRIDGE-SDK.md) for contributor guidance. The tests also cover SHA-256, remembered approval, favorites, resume, and safe backup recovery.
+
+### Refreshing the official catalog
+
+After game changes are committed to Git, run `node Pocket-Arcade/generate-store-catalog.cjs <full-game-commit-sha>` in the repository, then rebuild and commit the catalog and launcher. This avoids self-referential commit URLs. The generator currently expects the original twelve games and museum; expand that list and V2 built-ins deliberately when adding official cartridges.
+
+### Store controller navigation (Alpha 3.1)
+
+From the library, open Menu and press SELECT to enter the store. Up/down selects a cartridge; left/right or L/R cycles the highlighted available action. A or START activates it (install/update/archive require confirmation); B cancels confirmation or goes back; SELECT enters Sources. Installed playable cartridges can launch with Play. In Sources, up/down selects a source, A confirms removal, START adds a typed URL, and B returns to Store. Text entry uses the iOS keyboard.

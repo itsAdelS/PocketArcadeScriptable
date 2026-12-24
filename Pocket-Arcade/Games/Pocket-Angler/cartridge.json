@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "pocket-angler",
+  "title": "Pocket Angler",
+  "genre": "Cozy fishing",
+  "icon": "pet",
+  "entry": "pocketAngler.js",
+  "kind": "game",
+  "version": "1.1"
+}

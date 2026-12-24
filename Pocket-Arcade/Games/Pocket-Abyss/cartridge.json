@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "pocket-abyss",
+  "title": "Pocket Abyss",
+  "genre": "Underwater exploration",
+  "icon": "game",
+  "entry": "pocketAbyss.js",
+  "kind": "game",
+  "version": "legacy"
+}

@@ -1,0 +1,10 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const f=n=>fs.readFileSync(path.join(__dirname,'../System',n),'utf8');
+const {V2,Beta}=vm.runInNewContext(f('v2-core.js')+'\n'+f('v2-beta.js')+'\n({V2,Beta})');
+const state=V2.emptyRegistry(),privateText='PRIVATE-NEVER-IN-REPORT';
+state.trust={'cart:pocket-pool':{digest:privateText,entryPath:privateText}};state.sources=['https://example.com/'+privateText];
+const folders=[{id:'pocket-pool',version:'1.5',location:'On My iPhone',downloaded:true,entryPath:privateText},{id:'rift-hopper',version:privateText,location:privateText,entryPath:privateText},{id:privateText,version:privateText,location:privateText}];
+const games=[{id:'pocket-pool',script:'cart:pocket-pool',mode:'folder'},{id:'rift-hopper',script:'cart:rift-hopper',mode:'folder'},{script:'script:'+privateText,title:privateText,mode:'standalone'}];
+const report=Beta.diagnostics({state,games,folders,warnings:[privateText+': invalid manifest','iCloud: '+privateText,privateText+': duplicate folder ignored (iCloud)'],networkStatus:privateText,sourceCount:1});
+assert(report.includes('2.0.0'));assert(report.includes('pocket-pool: folder · 1.5 · local'));assert(report.includes('rift-hopper: folder · unknown · other storage'));assert(report.includes('Invalid manifest: 1'));assert(report.includes('Duplicate folder: 1'));assert(report.includes('Other discovery warning: 1'));assert(!report.includes(privateText));assert(!report.includes('https://'));
+console.log('PASS diagnostic privacy allowlist, official version inventory, warning categories and redaction');
