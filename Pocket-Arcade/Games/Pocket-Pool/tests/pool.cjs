@@ -22,6 +22,22 @@ test('off-center side and corner arrivals fall into all six pockets at multiple 
   settled(m);assert(b.sunk,'pocket '+shot.p+' speed '+speed);assert(!m.shot.rails.includes(1),'phantom rail');
  }
 });
+test('uniform smaller holes; stationary and gently rolling lip balls fall, fast grazes bounce',()=>{
+ assert(E.pockets.every(p=>p.radius===23));assert.equal(new Set(E.pockets.map(p=>p.radius)).size,1);
+ // A supported ball center can be just outside the visible hole while the ball overhangs.
+ for(const pocket of E.pockets){
+  const x=pocket.x===0?23:pocket.x===E.W?E.W-23:pocket.x+23;
+  const y=pocket.y===0?11:E.H-11;
+  for(const speed of [0,35,700]){
+   const m=E.newMatch('practice'),b={n:1,x,y,vx:0,vy:pocket.y===0?-speed:speed,sunk:false};
+   m.balls=[{n:0,x:190,y:225,vx:0,vy:0,sunk:false},b];
+   m.phase='moving';m.shot={first:1,potted:[],eligible:[1],rails:[],afterRail:false,seconds:0};
+   E.step(m);
+   if(speed<100){assert(b.sunk,'lip must drop at rest or slow speed');assert(!m.shot.rails.includes(1))}
+   else {assert(!b.sunk,'fast graze outside normal opening must bounce');assert(m.shot.rails.includes(1))}
+  }
+ }
+});
 test('ordinary cushion and outside-mouth shots still bounce, no automatic pot',()=>{
  for(const x of [410,490,150,750]){
   const m=E.newMatch('practice');const b={n:1,x,y:75,vx:0,vy:-400,sunk:false};m.balls=[{n:0,x:190,y:225,vx:0,vy:0,sunk:false},b];m.phase='moving';m.shot={first:1,potted:[],eligible:[1],rails:[],afterRail:false,seconds:0};
@@ -46,5 +62,16 @@ test('rewards and stats are idempotent and ladder unlocks only next rung',()=>{l
 test('trick mode clears or fails based on shot limit',()=>{let m=E.newMatch('trick',1,0);m.shots=m.limit;makeShot(m,{potted:[1,2]});assert.equal(m.winner,0);m=E.newMatch('trick',1,0);m.shots=m.limit;makeShot(m,{potted:[]});assert.equal(m.winner,1)});
 test('mid-shot checkpoint reproduces results',()=>{let a=E.newMatch('cpu',1,0,rng(4));E.shoot(a,0,1);for(let i=0;i<100;i++)E.step(a);let b=JSON.parse(JSON.stringify(a));settled(a);settled(b);assert.deepEqual(a,b)});
 test('all CPU levels produce finite legal plans and handle ball in hand',()=>{for(let d=0;d<4;d++){let m=E.newMatch('cpu',d);for(let k=0;k<10;k++){if(m.phase==='over')break;if(m.phase==='place'){E.cpuPlace(m);assert.equal(m.phase,'aim')}let p=E.cpuPlan(m,rng(d*100+k));assert(Number.isFinite(p.angle)&&p.power>=0&&p.power<=1);assert(E.shoot(m,p.angle,p.power));settled(m);assert(E.validMatch(m));for(let b of E.live(m))assert(Number.isFinite(b.x)&&Number.isFinite(b.y))}}});
+test('expert has a measurable aim/power spread with no change to player shots',()=>{
+ const widths=[];
+ for(let d=0;d<4;d++){
+  const m=E.newMatch('cpu',d);m.breakShot=false;m.balls=[{n:0,x:450,y:230,vx:0,vy:0,sunk:false},{n:1,x:450,y:90,vx:0,vy:0,sunk:false}];
+  // Keep candidate choice fixed while sweeping final shot error.
+  const seq=v=>{let n=0;return ()=>n++===0?0:v};
+  const a=E.cpuPlan(m,seq(0)),b=E.cpuPlan(m,seq(.9999));
+  widths.push(Math.abs(b.angle-a.angle));assert(Math.abs(b.power-a.power)>0);
+ }
+ assert(widths[3]>.03);assert(widths.every((v,i)=>!i||v<widths[i-1]));
+});
 test('seeded complete AI-vs-AI matches across difficulties',()=>{let random=rng(7);for(let d=0;d<4;d++){let m=E.newMatch('cpu',d,0,random);for(let i=0;i<180&&m.phase!=='over';i++){if(m.phase==='place')E.cpuPlace(m);let p=E.cpuPlan(m,random);assert(E.shoot(m,p.angle,p.power));settled(m)}assert.equal(m.phase,'over',E.difficulties[d]+' did not finish');assert([0,1].includes(m.winner))}});
 console.log(passed+' pool regression tests passed.');

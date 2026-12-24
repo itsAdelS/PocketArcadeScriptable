@@ -1,20 +1,25 @@
 function createPool(){
 'use strict';
-const W=900,H=450,R=11,POCKET=30,MINX=R,MAXX=W-R,MINY=R,MAXY=H-R,DT=1/120;
-// The playable mouth is deliberately forgiving, with a slightly wider corner opening.
-const pockets=[{x:0,y:0},{x:W/2,y:0},{x:W,y:0},{x:0,y:H},{x:W/2,y:H},{x:W,y:H}].map(p=>({...p,radius:p.x===W/2?POCKET-2:POCKET+2}));
-const mouthAt=b=>pockets.find(p=>Math.hypot(p.x-b.x,p.y-b.y)<=p.radius);
+const W=900,H=450,R=11,POCKET=23,MINX=R,MAXX=W-R,MINY=R,MAXY=H-R,DT=1/120;
+// Uniform visible mouths; a ball with its center at the lip is unsupported and drops.
+const pockets=[{x:0,y:0},{x:W/2,y:0},{x:W,y:0},{x:0,y:H},{x:W/2,y:H},{x:W,y:H}].map(p=>({...p,radius:POCKET}));
+const DROP_RADIUS=POCKET+2,LIP_RADIUS=POCKET+4,LIP_SPEED=100;
+// Slow or stopped balls that overhang the inner rim settle into the pocket rather than
+// remaining perched on a phantom cushion. Fast grazing balls need to enter the opening.
+const captureRadius=speed=>DROP_RADIUS+(LIP_RADIUS-DROP_RADIUS)*Math.max(0,1-speed/LIP_SPEED);
+const mouthAt=b=>pockets.find(p=>Math.hypot(p.x-b.x,p.y-b.y)<=captureRadius(Math.hypot(b.vx,b.vy)));
 // Earliest contact along a unit ray, shared by the physics and both preview lines.
 // A real cushion blocks trajectories outside the pocket mouth; there is no magnetic steering.
-function traceBoundary(b,dx,dy){
+function traceBoundary(b,dx,dy,speed=Infinity){
  let length=Infinity,axis=null,pocket=null;
  const consider=(t,a)=>{if(t>=-1e-7&&t<length){length=Math.max(0,t);axis=a}};
  if(dx>1e-9)consider((MAXX-b.x)/dx,'x');else if(dx < -1e-9)consider((MINX-b.x)/dx,'x');
  if(dy>1e-9)consider((MAXY-b.y)/dy,'y');else if(dy < -1e-9)consider((MINY-b.y)/dy,'y');
  for(const p of pockets){
   const x=p.x-b.x,y=p.y-b.y,along=x*dx+y*dy,rad=x*x+y*y-along*along;
-  if(rad>p.radius*p.radius)continue;
-  const root=Math.sqrt(Math.max(0,p.radius*p.radius-rad)),entry=along-root,exit=along+root;
+  const radius=captureRadius(speed);
+  if(rad>radius*radius)continue;
+  const root=Math.sqrt(Math.max(0,radius*radius-rad)),entry=along-root,exit=along+root;
   if(exit<0)continue;
   const t=Math.max(0,entry);
   if(t<=length+1e-7){length=t;axis=null;pocket=p}
@@ -42,7 +47,7 @@ function newMatch(mode='cpu',difficulty=1,stage=0,random=Math.random){
 }
 const cue=m=>m.balls.find(b=>b.n===0),live=m=>m.balls.filter(b=>!b.sunk),remaining=(m,g)=>m.balls.filter(b=>!b.sunk&&group(b.n)===g).length;
 function legalTargets(m){const g=m.groups[m.turn];return live(m).filter(b=>b.n!==0&&(m.breakShot?true:!g?b.n!==8:remaining(m,g)?group(b.n)===g:b.n===8))}
-function positionOK(m,x,y){return Number.isFinite(x)&&Number.isFinite(y)&&x>=R+2&&x<=W-R-2&&y>=R+2&&y<=H-R-2&&!pockets.some(p=>dist(p,{x,y})<p.radius+R)&&!m.balls.some(b=>b.n!==0&&!b.sunk&&dist(b,{x,y})<2*R+.5)}
+function positionOK(m,x,y){return Number.isFinite(x)&&Number.isFinite(y)&&x>=R+2&&x<=W-R-2&&y>=R+2&&y<=H-R-2&&!pockets.some(p=>dist(p,{x,y})<LIP_RADIUS+R)&&!m.balls.some(b=>b.n!==0&&!b.sunk&&dist(b,{x,y})<2*R+.5)}
 function place(m,x,y){if(m.phase!=='place'||!positionOK(m,x,y))return false;const b=cue(m);b.x=x;b.y=y;b.sunk=false;b.vx=b.vy=0;return true}
 function findSpot(m,preferred={x:W*.25,y:H*.5}){if(positionOK(m,preferred.x,preferred.y))return preferred;for(let step=18;step<Math.max(W,H);step+=18)for(let a=0;a<Math.PI*2;a+=Math.PI/8){let p={x:preferred.x+Math.cos(a)*step,y:preferred.y+Math.sin(a)*step};if(positionOK(m,p.x,p.y))return p}return {x:W*.25,y:H*.5}}
 function confirmPlace(m){let b=cue(m);if(m.phase!=='place'||!positionOK(m,b.x,b.y)||b.sunk)return false;m.phase='aim';return true}
@@ -83,7 +88,7 @@ function step(m,dt=DT){
   b.x=clamp(b.x,MINX,MAXX);b.y=clamp(b.y,MINY,MAXY);
   const speed=Math.hypot(b.vx,b.vy),travel=speed*dt;
   if(speed>0){
-   const dx=b.vx/speed,dy=b.vy/speed,hit=traceBoundary(b,dx,dy),advance=Math.min(travel,hit.length);
+   const dx=b.vx/speed,dy=b.vy/speed,hit=traceBoundary(b,dx,dy,speed),advance=Math.min(travel,hit.length);
    b.x+=dx*advance;b.y+=dy*advance;
    if(hit.length<=travel&&hit.pocket){sink(m,b,events);continue}
    const next=Math.max(0,speed-(36+speed*.54)*dt);
@@ -115,12 +120,12 @@ function cpuPlan(m,random=Math.random){
  let candidates=[];for(const t of targets)for(const p of pockets){let direct=ghostShot(m,t,[p]);if(direct)candidates.push(direct);if(d>=2)for(const route of bankRoutes(t,p)){let s=ghostShot(m,t,route,34);if(s)candidates.push(s)}}
  candidates.sort((a,b)=>b.score-a.score);let shot=candidates.length?candidates[Math.min(candidates.length-1,Math.floor(random()*[4,2,1,1][d]))]:null;
  if(!shot){let sorted=targets.slice().sort((a,b)=>dist(a,cue(m))-dist(b,cue(m))),t=sorted.find(t=>clearLine(m,b,t,[0,t.n]))||sorted[0];if(!t)return {angle:0,power:.55};shot={angle:Math.atan2(t.y-b.y,t.x-b.x),power:clamp(dist(b,t)/650+.35,.45,1)}}
- return {angle:shot.angle+(random()-.5)*[.17,.065,.022,.006][d],power:clamp(shot.power+(random()-.5)*[.18,.09,.04,.012][d],.2,1)}
+ return {angle:shot.angle+(random()-.5)*[.19,.095,.055,.034][d],power:clamp(shot.power+(random()-.5)*[.20,.13,.09,.065][d],.2,1)}
 }
 function cpuPlace(m){const targets=legalTargets(m);let best=null;for(const t of targets)for(const p of pockets){const dx=p.x-t.x,dy=p.y-t.y,d=Math.hypot(dx,dy);if(!d)continue;let pos={x:t.x-dx/d*85,y:t.y-dy/d*85};if(positionOK(m,pos.x,pos.y)&&clearLine(m,pos,t,[0,t.n])){let score=-d;if(!best||score>best.score)best={...pos,score}}}const p=best||findSpot(m);place(m,p.x,p.y);confirmPlace(m)}
 function award(s){let m=s.match;if(!m||m.phase!=='over'||m.credited)return 0;m.credited=true;let n=0;s.stats.shots+=m.shots;s.stats.potted+=m.potted;s.stats.bestRun=Math.max(s.stats.bestRun,m.bestRun);
  if(m.mode==='cpu'||m.mode==='ladder'){if(m.winner===0){s.stats.wins++;s.stats.streak++;n=70+40*m.difficulty;if(m.mode==='ladder'&&m.stage===s.stats.ladder){s.stats.ladder=Math.min(4,s.stats.ladder+1);n+=45}}else{s.stats.losses++;s.stats.streak=0;n=15}}
  else if(m.mode==='local'){s.stats.local++;n=35}else if(m.mode==='trick'&&m.winner===0){s.stats.tricks++;n=45}else if(m.mode==='practice'&&m.winner===0)n=10;
  s.credits+=n;return n}
-return {W,H,R,POCKET,DT,pockets,traceBoundary,difficulties,colors,catalog,trickLayouts,initial,validState,validMatch,buy,newMatch,cue,live,remaining,legalTargets,positionOK,place,confirmPlace,ready,shoot,step,resolve,cpuPlan,cpuPlace,award,group,other,findSpot,dist};
+return {W,H,R,POCKET,DROP_RADIUS,LIP_RADIUS,LIP_SPEED,DT,pockets,traceBoundary,difficulties,colors,catalog,trickLayouts,initial,validState,validMatch,buy,newMatch,cue,live,remaining,legalTargets,positionOK,place,confirmPlace,ready,shoot,step,resolve,cpuPlan,cpuPlace,award,group,other,findSpot,dist};
 }
