@@ -17,16 +17,24 @@ const gr=gestures.run,gi=gestures.ids;
 function pointer(target,type,id,x,y){const e={pointerId:id,clientX:x,clientY:y,preventDefault(){}};for(const f of (target?gi[target].listeners[type]:gestures.events[type])||[])f(e)}
 gr('start("practice",1)');const initialAngle=gr('state.match.angle');
 pointer('table','pointerdown',1,200,100);assert.equal(gr('state.match.angle'),initialAngle);
-pointer('table','pointermove',1,260,130);pointer(null,'pointerup',1,260,130);
-let angle=gr('state.match.angle');assert(Math.abs(angle-initialAngle-.3)<1e-9);
+pointer('table','pointermove',1,260,130);pointer(null,'pointerup',1,415,130);
+let angle=gr('state.match.angle');assert(Math.abs(angle-initialAngle-.168)<1e-9);
 pointer('table','pointerdown',2,30,440);assert.equal(gr('state.match.angle'),angle,'new touch must not snap angle');
-pointer('table','pointermove',2,60,440);pointer(null,'pointercancel',2,60,440);assert(Math.abs(gr('state.match.angle')-angle-.15)<1e-9);assert.equal(gr('aimPointer'),null);
+pointer('table','pointermove',2,60,440);pointer(null,'pointercancel',2,60,440);assert(Math.abs(gr('state.match.angle')-angle-.084)<1e-9);assert.equal(gr('aimPointer'),null);
 gi.power.getBoundingClientRect=()=>({height:142});
+// Even a distant release, cancelled touch, or stray finger cannot rotate the cue.
+const stable=gr('state.match.angle');
+pointer('table','pointerdown',11,100,100);pointer(null,'pointerup',11,400,400);
+assert.equal(gr('state.match.angle'),stable);
+pointer('table','pointerdown',12,100,100);pointer('table','pointermove',99,400,100);
+pointer(null,'lostpointercapture',12,400,100);assert.equal(gr('state.match.angle'),stable);
+gi.aimR.click();assert(Math.abs(gr('state.match.angle')-stable-.0025)<1e-9);
+gi.aimL.click();assert(Math.abs(gr('state.match.angle')-stable)<1e-9);
 let previous=gr('state.match.power'),shots=gr('state.match.shots');
 pointer('power','pointerdown',3,20,200);pointer(null,'pointerup',3,20,200);assert.equal(gr('state.match.shots'),shots);assert.equal(gr('state.match.power'),previous);
 pointer('power','pointerdown',4,20,200);pointer('power','pointermove',4,20,256);assert(Math.abs(gr('state.match.power')-.5)<1e-9);pointer(null,'pointercancel',4,20,256);assert.equal(gr('state.match.power'),previous);assert.equal(gr('state.match.shots'),shots);
 pointer('power','pointerdown',5,20,200);pointer('power','pointermove',5,20,270);pointer('power','pointermove',5,20,200);pointer(null,'pointerup',5,20,200);assert.equal(gr('state.match.shots'),shots);
-pointer('power','pointerdown',6,20,200);pointer('power','pointermove',6,20,256);pointer(null,'pointerup',6,20,256);assert.equal(gr('state.match.phase'),'moving');assert.equal(gr('state.match.shots'),shots+1);assert(Math.abs(gr('state.match.power')-.5)<1e-9);pointer(null,'lostpointercapture',6,20,256);assert.equal(gr('state.match.shots'),shots+1);assert.equal(gr('powerPointer'),null);
+pointer('power','pointerdown',6,20,200);pointer('power','pointermove',6,20,256);pointer(null,'pointerup',6,145,330);assert.equal(gr('state.match.phase'),'moving');assert.equal(gr('state.match.shots'),shots+1);assert(Math.abs(gr('state.match.angle')-stable)<1e-9);assert(Math.abs(gr('state.match.power')-.5)<1e-9);pointer(null,'lostpointercapture',6,20,256);assert.equal(gr('state.match.shots'),shots+1);assert.equal(gr('powerPointer'),null);
 console.log('PASS re-grab aiming, relative swipes, pull power, no-fire taps, cancel, retract and release exactly once');
 gr('state.match=E.newMatch("practice");state.match.balls=[{n:0,x:100,y:225,vx:0,vy:0,sunk:false},{n:1,x:400,y:225,vx:0,vy:0,sunk:false}];state.match.angle=0;state.match.power=.05');
 let weak=gr('shotGuide(state.match)');assert.equal(weak.hit,null);assert(weak.length<278);
@@ -34,3 +42,9 @@ gr('state.match.power=.25');let medium=gr('shotGuide(state.match)');assert.equal
 gr('state.match.power=.95');let strong=gr('shotGuide(state.match)');assert.equal(strong.hit.n,1);assert(strong.length>=medium.length);assert(strong.objectLength>medium.objectLength);
 gr('state.match.balls[1].x=400;state.match.balls.push({n:2,x:500,y:225,vx:0,vy:0,sunk:false})');assert(gr('shotGuide(state.match).objectLength')<=78.00001);
 console.log('PASS power-sensitive cue and object-ball guide respects reach and obstacles');
+
+// Preview geometry must end at the actual pocket mouth instead of a phantom cushion.
+gr('state.match.balls=[{n:0,x:470,y:125,vx:0,vy:0,sunk:false},{n:1,x:700,y:200,vx:0,vy:0,sunk:false}];state.match.angle=-Math.PI/2;state.match.power=.9');
+const guide=gr('shotGuide(state.match)'), boundary=gr('E.traceBoundary(E.cue(state.match),0,-1)');
+assert(boundary.pocket);assert.equal(boundary.pocket.x,450);assert(Math.abs(guide.length-boundary.length)<1e-6);
+console.log('PASS preview terminates at the same off-center pocket mouth as physics');

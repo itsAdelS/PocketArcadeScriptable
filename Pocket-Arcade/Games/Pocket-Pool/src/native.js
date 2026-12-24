@@ -28,7 +28,7 @@ else{
     const raw=await v.evaluateJavaScript('JSON.stringify({boot:window.__poolBoot||null,save:typeof window.getSave==="function"?window.getSave():"",width:innerWidth,height:innerHeight})',false);
     if(closed||!raw)return;
     const result=JSON.parse(String(raw));
-    if(!logged){console.log('Pocket Pool V1.2 WebView: '+JSON.stringify({boot:result.boot,width:result.width,height:result.height}));logged=true}
+    if(!logged){console.log('Pocket Pool V1.4 WebView: '+JSON.stringify({boot:result.boot,width:result.width,height:result.height}));logged=true}
     if(!result.save||result.save===lastSaved)return;
     const a=JSON.parse(result.save);
     if(a?.type==='save'&&E.validState(a.state)){

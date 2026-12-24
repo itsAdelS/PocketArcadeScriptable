@@ -40,13 +40,17 @@ The game includes synthesized cue, ball, cushion and pocket sounds, career recor
 3. Update the [Pocket Arcade launcher](../../pocketArcade.js) for automatic cartridge recognition, or press SELECT in an older launcher and register the exact script name.
 4. A Home Screen widget can be configured to run Pocket Pool when tapped.
 
+## V1.4 aiming and pocket physics
+
+Aim stays fixed when lifting a finger, re-grabbing, or releasing the power control. Swipe sensitivity is lower and the fine-aim buttons step by about 0.14 degrees. Release fires at the last displayed power. Wider visible pocket mouths now use swept center collision checks rather than the old tiny capture circles and solid-cushion clamp. The cue and object ball guides use the same pocket boundaries. Ordinary cushions still bounce, and scratches still count. Existing saved games, unlockables and museum records remain compatible.
+
 ## V1.3 controls update
 
 Relative, re-grabbable swipe aiming, vertical pull-and-release shooting, and a power-sensitive guide. Existing saves and the verified V1.2 startup path remain unchanged.
 
 ## V1.2 startup compatibility fix
 
-Loads the self-contained game as a temporary local HTML file (with an in-memory fallback), embeds the validated checkpoint before launch, and uses short save polls only after presentation. The opening layout avoids full-viewport flex sizing. The first poll logs WebView readiness and dimensions in the Scriptable console. Existing saves are compatible and are not reset. If a black screen persists, check the Scriptable log for the line beginning Pocket Pool V1.2 WebView.
+Loads the self-contained game as a temporary local HTML file (with an in-memory fallback), embeds the validated checkpoint before launch, and uses short save polls only after presentation. The opening layout avoids full-viewport flex sizing. The first poll logs WebView readiness and dimensions in the Scriptable console. Existing saves are compatible and are not reset. If a black screen persists, check the Scriptable log for the line beginning Pocket Pool V1.4 WebView.
 
 ## Development
 
