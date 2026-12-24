@@ -48,7 +48,7 @@ The source and build tooling are in `System/`, `build-v2.cjs`, and `tests/`. Onl
 
 Use a unique lowercase kebab-case ID; entry is a single .js filename in the same folder, not a path. Only the explicitly declared entry is eligible to run; source modules, tests, and build scripts are not discovered as cartridges. Supported icons: game, dungeon, runner, space, puzzle, pet. Museum is a special facility, excluded from game counts. If IDs collide, local wins over iCloud and the launcher reports the duplicate. Missing or un-downloaded manifests and missing entry files are reported rather than executed.
 
-## Cartridge Store (Alpha 3)
+## Cartridge Store (Alpha 3.1)
 
 Open Cartridge Store from the library. Its official catalog contains twelve games and the museum. Check for updates fetches the V2 branch catalog, falls back to main, then to the bundled catalog if offline. The catalog lists pinned GitHub commit URLs, UTF-8 byte counts and Git blob checksums. A differing installed entry is shown as a different build available, not necessarily a newer semantic version. Downloads require an explicit install/update confirmation; they never execute automatically. First launch still requires approval of the downloaded source.
 
@@ -83,3 +83,7 @@ Tests cover manifests, discovery, deduplication, legacy aliases, registry migrat
 ### Refreshing the official catalog
 
 After game changes are committed to Git, run `node Pocket-Arcade/generate-store-catalog.cjs <full-game-commit-sha>` in the repository, then rebuild and commit the catalog and launcher. This avoids self-referential commit URLs. The generator currently expects the original twelve games and museum; expand that list and V2 built-ins deliberately when adding official cartridges.
+
+### Store controller navigation (Alpha 3.1)
+
+From the library, open Menu and press SELECT to enter the store. Up/down selects a cartridge; left/right or L/R cycles the highlighted available action. A or START activates it (install/update/archive require confirmation); B cancels confirmation or goes back; SELECT enters Sources. Installed playable cartridges can launch with Play. In Sources, up/down selects a source, A confirms removal, START adds a typed URL, and B returns to Store. Text entry uses the iOS keyboard.
