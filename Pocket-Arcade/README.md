@@ -13,9 +13,9 @@ handheld console with its own growing library of games.
 No accounts. No advertisements. No microtransactions.
 Just games.
 
-## Pocket Arcade V2 — release candidate 1
+## Pocket Arcade V2.0
 
-**Firmware 2.0.0-rc.1 is a preview awaiting final iPhone verification.** The original V1 launcher remains available and your old scripts and saves stay in place.
+**Firmware 2.0.0 is the stable V2 release.** The original V1 launcher remains available and your old scripts and saves stay in place.
 
 ### Install V2 (one script)
 

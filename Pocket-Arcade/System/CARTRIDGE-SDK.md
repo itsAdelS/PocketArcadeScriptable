@@ -1,4 +1,4 @@
-# Pocket Arcade V2 — Cartridge SDK (V2 RC1)
+# Pocket Arcade V2 — Cartridge SDK (V2.0)
 
 A cartridge is a self-contained Scriptable JavaScript game and manifest. There is no required external package or shared runtime API.
 

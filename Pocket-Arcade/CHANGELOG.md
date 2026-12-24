@@ -1,5 +1,11 @@
 # Pocket Arcade V2 changelog
 
+## 2.0.0 — Stable release (2026-12-24)
+
+- Promoted RC1 after all 21 reported physical iPhone tests passed.
+- Version labels and documentation updated; no new game, save, or launcher behavior changes.
+- V1 launcher remains available for standalone and individual widget users.
+
 ## 2.0.0-rc.1 — Release candidate (2026-12-24)
 
 - Feature freeze; no game or active save changes.

@@ -1,21 +1,21 @@
-# Pocket Arcade 2.0 — Release Candidate 1
+# Pocket Arcade 2.0 — Stable release
 
-This is a **separate experimental launcher**. The original Pocket Arcade script and individual games remain unchanged. The goal is a gradual, backwards-compatible transition to an organized cartridge library.
+This is a **backwards-compatible launcher**. The original Pocket Arcade script and individual games remain unchanged. The goal is a gradual, backwards-compatible transition to an organized cartridge library.
 
-## Install the release candidate on iPhone
+## Install V2 on iPhone
 
-1. Install Scriptable. Open [pocketArcadeV2.js](pocketArcadeV2.js), select Raw, and copy the entire script into a new Scriptable script named **Pocket Arcade V2**. If upgrading from the beta, replace only that script's contents. Leave V1 and individual game scripts installed until you verify their folder counterparts.
+1. Install Scriptable. Open [pocketArcadeV2.js](pocketArcadeV2.js), select Raw, and copy the entire script into a new Scriptable script named **Pocket Arcade V2**. If upgrading from the beta or release candidate, replace only that script's contents. Leave V1 and individual game scripts installed until you verify their folder counterparts.
 2. Run Pocket Arcade V2. First-time users can install from the Cartridge Store or use the Migration Assistant. Existing users skip setup. The store automatically creates the local game folders and manifests; the GitHub ZIP is optional.
 3. Select a folder cartridge and press A/Start. Tap Scriptable's Done button when the launch is queued. Choose Trust this version, Run once, or Cancel. Changed code requires new trust. Close the game with Done to return.
 4. For existing standalone games, Menu → Run standalone is available when installed. Configure a Scriptable widget targeting Pocket Arcade V2 if desired.
 
-The launcher does not automatically execute downloaded or discovered third-party code. Hosted games execute with normal Scriptable privileges and are not sandboxed. Only run code you trust. The release candidate remains subject to physical device verification.
+The launcher does not automatically execute downloaded or discovered third-party code. Hosted games execute with normal Scriptable privileges and are not sandboxed. Only run code you trust. The release candidate passed all 21 reported iPhone device checks; the stable build promotes that tested behavior with version and documentation changes only.
 
 ## Diagnostics and release verification
 
 Menu → System / Saves → Diagnostics generates a report from the current library. Inspect the preview and use Copy report to put the exact report on your clipboard. Nothing is transmitted automatically. It lists official installed cartridge IDs, recognized version formats, storage type, settings and category counts for discovery warnings. Custom entries and sources are counted rather than named. Raw errors, paths, source URLs, trust fingerprints, device identifiers and save contents are omitted. Include the report and reproduction steps in a GitHub issue only if you choose to share it.
 
-The official store checks the main-branch catalog first, then the V2 development branch, then the bundled catalog. The internal official installation-source identity remains compatible with prior alpha/beta markers. No migration of save content or game source changes in RC1.
+The official store checks the main-branch catalog first, then the V2 development branch, then the bundled catalog. The internal official installation-source identity remains compatible with prior alpha/beta markers. No migration of save content or game source changes in V2.0.
 
 ## Beta 1 system polish
 
@@ -111,7 +111,7 @@ node tests/v2.cjs
 node tests/native-v2.cjs
 ```
 
-Tests cover manifests, discovery, deduplication, legacy aliases, registry migration, non-destructive save planning, trusted hosted execution in a mock, the existing handheld UI, direct widget launch routing and local HTML startup. Alpha 1 passed Adel’s initial on-device launch and save continuity testing. Alpha 2 passed eight device tests. Alpha 3 and its controller hotfix passed Adel’s device tests. Alpha 4 passed all eight reported device tests. Beta 1 passed all ten reported device tests. RC1 needs final physical iPhone testing. See [Cartridge SDK](System/CARTRIDGE-SDK.md) for contributor guidance. The tests also cover SHA-256, remembered approval, favorites, resume, and safe backup recovery.
+Tests cover manifests, discovery, deduplication, legacy aliases, registry migration, non-destructive save planning, trusted hosted execution in a mock, the existing handheld UI, direct widget launch routing and local HTML startup. Alpha 1 passed Adel’s initial on-device launch and save continuity testing. Alpha 2 passed eight device tests. Alpha 3 and its controller hotfix passed Adel’s device tests. Alpha 4 passed all eight reported device tests. Beta 1 passed all ten reported device tests. RC1 passed all 21 reported device tests. The stable promotion reruns the automated release checks. See [Cartridge SDK](System/CARTRIDGE-SDK.md) for contributor guidance. The tests also cover SHA-256, remembered approval, favorites, resume, and safe backup recovery.
 
 ### Refreshing the official catalog
 

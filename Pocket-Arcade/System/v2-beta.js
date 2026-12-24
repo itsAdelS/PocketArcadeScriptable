@@ -1,6 +1,6 @@
 // Beta-only presentation/preferences. Existing registry and save formats are unchanged.
 const Beta=(()=>{
-const VERSION='2.0.0-rc.1';
+const VERSION='2.0.0';
 const descriptions={
  'rift-hopper':'Leap past hazards and chase your best distance.',
  'pocket-depths':'Roll dice, navigate dungeon floors and survive encounters.',
