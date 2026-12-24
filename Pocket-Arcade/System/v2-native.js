@@ -53,9 +53,42 @@ function arcadeURL(key){return 'scriptable:///run?scriptName='+encodeURIComponen
 function runURL(name){return 'scriptable:///run?scriptName='+encodeURIComponent(name)}
 async function notice(title,message){const a=new Alert();a.title=title;a.message=message;a.addAction('OK');await a.presentAlert()}
 let record,problem=null;try{record=loadRegistry()}catch(e){problem=String(e.message||e)}
-let scripts=[],games=[],warnings=[];
-function refresh(){const m=managers(),d=V2.folderDiscovery(m);scripts=V2.discoverStandalone(self,m);games=V2.catalog(d.folders,scripts,record.state,self);warnings=d.warnings}
-function snapshot(pending){return {games:games.map(g=>V2.publicGame(g,record.state)),scripts:scripts.map(s=>s.name),last:record.state.last,queuedLaunch:pending?.key||pending?.operation||null,warnings}}
+let scripts=[],games=[],warnings=[],folders=[],storeEntries=[],storeRows=[],storeStatus="Open the store to check for cartridges.";
+function refresh(){const m=managers(),d=V2.folderDiscovery(m);folders=d.folders;scripts=V2.discoverStandalone(self,m);games=V2.catalog(d.folders,scripts,record.state,self);warnings=d.warnings}
+function snapshot(pending){return {games:games.map(g=>V2.publicGame(g,record.state)),scripts:scripts.map(s=>s.name),last:record.state.last,queuedLaunch:pending?.key||pending?.operation||null,warnings,store:storeRows.map(({id,title,genre,icon,kind,version,developer,official,state,detail,removable,source,hidden})=>({id,title,genre,icon,kind,version,developer,official,state,detail,removable,source,hidden})),storeStatus,sources:sourceList()}}
+function sourceList(){return (Array.isArray(record?.state?.sources)?record.state.sources:[]).filter(Store.sourceOK).filter(x=>x!==Store.OFFICIAL&&x!==Store.MAIN).slice(0,8)}
+function storeRefreshRows(){storeRows=Store.find(storeEntries,folders,local).map(e=>({...e,hidden:record.state.hidden.includes('cart:'+e.id)}))}
+async function loadStore(){
+ let official=Store.parse(STORE_CATALOG,Store.OFFICIAL,true),notes=[];
+ try{official=Store.parse(JSON.parse(await Store.fetchText(Store.OFFICIAL,200000)),Store.OFFICIAL,true)}
+ catch(_){try{official=Store.parse(JSON.parse(await Store.fetchText(Store.MAIN,200000)),Store.MAIN,true)}catch(_){notes.push('Offline official catalog (bundled)')}}
+ const seen=new Set(official.map(e=>e.id)),all=[...official];
+ for(const url of sourceList())try{const list=Store.parse(JSON.parse(await Store.fetchText(url,200000)),url);for(const e of list){if(seen.has(e.id)){notes.push('Duplicate '+e.id+' ignored');continue}seen.add(e.id);all.push(e)}}catch(_){notes.push('Unavailable source: '+url.split('/').slice(3,5).join('/'))}
+ storeEntries=all;refresh();storeRefreshRows();storeStatus=notes.length?notes.join(' · '):'Catalog checked · '+all.length+' available';
+}
+async function storeAction(a){
+ if(a.type==='storeRefresh'){await loadStore();return}
+ if(a.type==='sourceAdd'||a.type==='sourceRemove'){
+  const url=String(a.url||'').trim(),sources=sourceList();if(a.type==='sourceAdd'){if(!Store.sourceOK(url)||url===Store.OFFICIAL||url===Store.MAIN||sources.includes(url)||sources.length>=8)throw Error('Use a unique raw GitHub catalog JSON URL (max 8).');sources.push(url)}
+  else if(!sources.includes(url))throw Error('Source not registered.');
+  const next=JSON.parse(JSON.stringify(record.state));next.sources=sources.filter(x=>a.type!=='sourceRemove'||x!==url);saveRegistry(next);await loadStore();return
+ }
+ refresh();storeRefreshRows();const e=storeRows.find(x=>x.id===a.id);if(!e)throw Error('Refresh the store first.');
+ const existing=folders.find(x=>x.id===e.id);const next=JSON.parse(JSON.stringify(record.state)),key='cart:'+e.id;
+ if(a.type==='storeReveal'){if(!e.hidden||!existing)throw Error('No hidden cartridge to show.');next.hidden=next.hidden.filter(x=>x!==key);storeStatus=e.title+' restored to library.';}else if(a.type==='storeUninstall'){
+  if(!e.removable)throw Error('Only store-managed cartridges can be removed.');
+  Store.uninstall(local,e);delete next.trust[key];if(next.last===key)next.last=null;
+  storeStatus=e.title+' archived. Native saves retained.';
+ }else if(a.type==='storeInstall'){
+  if(!['install','update'].includes(e.state))throw Error('This cartridge is not eligible for store installation.');
+  const expected=e.state==='update'?Store.gitBlob(local.readString(existing.entryPath)).blob:null;
+  const code=await Store.fetchText(e.url,5*1024*1024);Store.verify(e,code);
+  // Recheck discovery after the network wait to avoid replacing a new installation.
+  refresh();storeRefreshRows();const current=storeRows.find(x=>x.id===e.id);if(!current||current.state!==e.state)throw Error('Installation changed; refresh the store.');
+  Store.install(local,e,code,{expected});delete next.trust[key];next.hidden=next.hidden.filter(x=>x!==key);storeStatus=e.title+' '+(expected?'updated':'installed')+' · approve before first run.';
+ }else throw Error('Unknown store action.');
+ saveRegistry(next);refresh();storeRefreshRows();
+}
 function markLaunch(g){const next=JSON.parse(JSON.stringify(record.state));if(V2.changeRegistry(next,{type:'launch',script:g.script},games,self))saveRegistry(next)}
 async function runCartridge(request){
  refresh();const g=games.find(x=>x.script===request.key);if(!g){await notice('Cartridge unavailable','Refresh the library and check the installation.');return true}
@@ -92,7 +125,7 @@ async function restoreBackup(){
  }catch(e){await notice('Restore stopped',String(e.message||e))}
 }
 async function showLibrary(){
- let pending=null,closed=false,busy=false,timer=null,path=null;
+ let pending=null,closed=false,busy=false,timer=null,path=null,inFlight=null;
  const view=new WebView();
  const encoded=JSON.stringify(snapshot(null)).replace(/</g,'\\u003c');
  const html=PAGE.replace('__V2_BOOT__',()=>encoded);
@@ -110,6 +143,7 @@ async function showLibrary(){
     else if(action.type==='cancelLaunch')pending=null;
     else if(action.type==='backup'){pending=null;const b=Backups.create(local);feedback=b.count?'Backup verified: '+b.count+' checkpoint files.':'No local save files to back up.'}
     else if(action.type==='restore'){pending={operation:'restore'}}
+    else if(['storeRefresh','storeInstall','storeUninstall','storeReveal','sourceAdd','sourceRemove'].includes(action.type)){pending=null;await storeAction(action);feedback=storeStatus}
     else if(action.type==='launchAfterClose'||action.type==='standalone'){
      const g=games.find(x=>x.script===action.script);
      if(!g||action.type==='standalone'&&!g.standalone)error='Cartridge unavailable.';
@@ -122,8 +156,8 @@ async function showLibrary(){
    }catch(e){error=String(e.message||e)}
    finally{try{if(!closed&&action)await view.evaluateJavaScript('window.receive('+JSON.stringify(snapshot(pending))+','+JSON.stringify(action.type)+','+JSON.stringify(error||feedback)+')',false)}catch(_){}busy=false}
   };
-  timer=Timer.schedule(250,true,()=>{poll()});
-  try{await presenting}finally{closed=true;if(timer)timer.invalidate()}
+  timer=Timer.schedule(250,true,()=>{if(!busy)inFlight=poll()});
+  try{await presenting}finally{closed=true;if(timer)timer.invalidate();if(inFlight)await inFlight}
  }finally{closed=true;if(timer)timer.invalidate();if(path)try{if(local.fileExists(path))local.remove(path)}catch(_){}}
  return pending;
 }

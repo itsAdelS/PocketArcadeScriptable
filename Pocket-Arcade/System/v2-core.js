@@ -53,7 +53,7 @@ function folderDiscovery(managers){
     const entry=fm.joinPath(dir,meta.entry);
     if(!existsFile(fm,entry)){warnings.push(folder+': missing entry');return}
     if(found.has(meta.id)){warnings.push(meta.id+': duplicate folder ignored ('+label+')');return}
-    found.set(meta.id,{...meta,entryPath:entry,fm,location:label,downloaded:ready(fm,entry)});
+    found.set(meta.id,{...meta,entryPath:entry,directory:dir,fm,location:label,downloaded:ready(fm,entry)});
    };
    if(fm.fileExists(games)&&fm.isDirectory(games))for(const f of fm.listContents(games).sort())if(safePart(f))scan(f,fm.joinPath(games,f),'game');
    scan('Museum',fm.joinPath(root,'Museum'),'museum');

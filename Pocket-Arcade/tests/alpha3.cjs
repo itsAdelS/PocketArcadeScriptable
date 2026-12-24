@@ -1,0 +1,29 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto'),path=require('node:path');
+const f=n=>fs.readFileSync(path.join(__dirname,'../System',n),'utf8');
+const {Store,V2}=vm.runInNewContext(f('v2-core.js')+'\n'+f('v2-store.js')+'\n({Store,V2})');
+const repo='https://raw.githubusercontent.com/example/dev',url=repo+'/main/catalog.json',pin=repo+'/'+('a'.repeat(40))+'/game.js';
+const src='// example 🕹️\nconst value=1;\n',next=src.replace('1','2');
+const make=s=>({schema:1,id:'example-game',title:'Example',entry:'game.js',kind:'game',version:'1',url:pin,...Store.gitBlob(s)});
+for(const s of ['',src,'é😀\n','x'.repeat(1200000)])assert.equal(Store.gitBlob(s).blob,crypto.createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex'));
+const official=Store.parse(JSON.parse(f('store-catalog.json')),Store.OFFICIAL,true);assert.equal(official.length,13);
+assert(Store.sourceOK(url));for(const u of ['http://raw.githubusercontent.com/example/dev/main/catalog.json','https://evil.test/catalog.json',repo+'/../catalog.json',repo+'/main//catalog.json',repo+'/main/catalog.json?x=1'])assert(!Store.sourceOK(u));
+const e=Store.parse({schema:1,entries:[make(src)]},url)[0];
+for(const corrupt of [{...make(src),url:pin.replace('example/dev','other/dev')},{...make(src),url:repo+'/main/game.js'},{...make(src),id:'pocket-pool'},{...make(src),entry:'../game.js'}])assert.throws(()=>Store.parse({schema:1,entries:[corrupt]},url));
+assert.throws(()=>Store.verify(e,next));
+class FM {
+ constructor(){this.files=new Map([['/docs/pocket-pool-v1-0.json','SAVE'],['/docs/unrelated.js','OTHER']]);this.dirs=new Set(['/docs']);this.failOnce=null}
+ documentsDirectory(){return '/docs'} joinPath(a,b){return a+'/'+b} fileExists(p){return this.files.has(p)||this.dirs.has(p)} isDirectory(p){return this.dirs.has(p)}
+ listContents(p){return [...this.dirs,...this.files.keys()].filter(x=>x.startsWith(p+'/')&&x.lastIndexOf('/')===p.length).map(x=>x.split('/').pop())}
+ createDirectory(p){if(this.files.has(p))throw Error('file');for(let i=1;i<=p.split('/').length;i++){const x=p.split('/').slice(0,i).join('/');if(x)this.dirs.add(x)}}
+ fileSize(p){return Buffer.byteLength(this.readString(p))} readString(p){if(!this.files.has(p))throw Error('missing');return this.files.get(p)} writeString(p,s){this.files.set(p,s)}
+ move(a,b){if(this.failOnce===b){this.failOnce=null;throw Error('simulated failure')}if(this.fileExists(b))throw Error('exists');if(this.files.has(a)){this.files.set(b,this.files.get(a));this.files.delete(a)}else if(this.dirs.has(a)){for(const [p,s] of [...this.files])if(p.startsWith(a+'/')){this.files.set(b+p.slice(a.length),s);this.files.delete(p)}for(const p of [...this.dirs])if(p===a||p.startsWith(a+'/')){this.dirs.add(b+p.slice(a.length));this.dirs.delete(p)}}else throw Error('missing')}
+ remove(p){this.files.delete(p);this.dirs.delete(p)}
+}
+const fm=new FM(),folders=()=>V2.folderDiscovery([{fm,label:'On My iPhone'}]).folders,status=(entry=e)=>Store.find([entry],folders(),fm)[0];
+assert.equal(status().state,'install');assert.throws(()=>Store.install(fm,e,next));assert.equal(status().state,'install');const d=Store.install(fm,e,src);assert.equal(status().state,'current');assert(status().removable);
+const updated=Store.parse({schema:1,entries:[{...make(next),version:'2'}]},url)[0];assert.equal(status(updated).state,'update');
+assert.throws(()=>Store.install(fm,updated,next,{expected:'bad'}));assert.equal(fm.readString(d+'/game.js'),src);
+fm.failOnce=d+'/cartridge.json';assert.throws(()=>Store.install(fm,updated,next,{expected:e.blob}));assert.equal(fm.readString(d+'/game.js'),src);assert.equal(status().state,'current');
+Store.install(fm,updated,next,{expected:e.blob});assert.equal(status(updated).state,'current');assert.equal(fm.readString(d+'/game.js'),next);assert([...fm.files.values()].includes(src));
+const archived=Store.uninstall(fm,updated);assert(!fm.fileExists(d));assert.equal(fm.readString(archived+'/cartridge/game.js'),next);assert.equal(status(updated).state,'install');assert.equal(fm.readString('/docs/pocket-pool-v1-0.json'),'SAVE');assert.equal(fm.readString('/docs/unrelated.js'),'OTHER');Store.install(fm,updated,next);assert.equal(status(updated).state,'current');
+console.log('PASS pinned official catalog (13), Git blob integrity, community isolation, install, update, failed update rollback, archival removal and reinstall, existing saves untouched');

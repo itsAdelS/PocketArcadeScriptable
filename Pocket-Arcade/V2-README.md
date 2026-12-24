@@ -1,4 +1,4 @@
-# Pocket Arcade 2.0 — Alpha 2
+# Pocket Arcade 2.0 — Alpha 3
 
 This is a **separate experimental launcher**. The original Pocket Arcade script and individual games remain unchanged. The goal is a gradual, backwards-compatible transition to an organized cartridge library.
 
@@ -48,6 +48,14 @@ The source and build tooling are in `System/`, `build-v2.cjs`, and `tests/`. Onl
 
 Use a unique lowercase kebab-case ID; entry is a single .js filename in the same folder, not a path. Only the explicitly declared entry is eligible to run; source modules, tests, and build scripts are not discovered as cartridges. Supported icons: game, dungeon, runner, space, puzzle, pet. Museum is a special facility, excluded from game counts. If IDs collide, local wins over iCloud and the launcher reports the duplicate. Missing or un-downloaded manifests and missing entry files are reported rather than executed.
 
+## Cartridge Store (Alpha 3)
+
+Open Cartridge Store from the library. Its official catalog contains twelve games and the museum. Check for updates fetches the V2 branch catalog, falls back to main, then to the bundled catalog if offline. The catalog lists pinned GitHub commit URLs, UTF-8 byte counts and Git blob checksums. A differing installed entry is shown as a different build available, not necessarily a newer semantic version. Downloads require an explicit install/update confirmation; they never execute automatically. First launch still requires approval of the downloaded source.
+
+The store writes into local Scriptable documents only. It may update an official local folder with a matching manifest and entry, retaining old entry and manifest in `Pocket-Arcade/Store-Archive`. Existing standalone scripts and iCloud or noncanonical folder installs remain untouched. Store-managed installations can be archived (not permanently deleted); native saves are retained. Community cartridges should keep saves outside their installation directory. Removing a community source only unregisters its catalog; scripts already installed remain. Re-add its source to manage them again. If an update fails, the previous files are restored where possible; interrupted transactions can be recovered from Store-Archive in Files. Archive folders can grow and are not automatically purged.
+
+Community catalogs must be raw public GitHub JSON URLs explicitly registered in Sources. Entries must have unique IDs, cannot use official IDs, and must point to a pinned 40-character commit in the same repository. Official IDs take precedence. No network request occurs in widgets, discovery, or ordinary game launches. Manual store refresh is required for notifications. Catalog checksums detect mismatch, not malicious publishers or signatures; trust and review source code.
+
 ## Saves and migration
 
 Alpha 2 deliberately does **not** move any existing save files. The original twelve games and museum continue using their legacy local document checkpoint names. Folder-hosted cartridges receive the same Scriptable file manager globals and retain their code's existing save paths. The separate V2 registry imports V1 manual shortcuts, hidden entries and last selection on first launch without writing to the V1 registry. V2 has its own revision-based registry checkpoints. The migration planner describes the proposed per-cartridge central paths but performs no writes.
@@ -64,9 +72,14 @@ The V2 branch is intentionally independent of the Issue #6 prototype. Review the
 
 ```sh
 node build-v2.cjs
+node tests/alpha3.cjs
 node tests/alpha2.cjs
 node tests/v2.cjs
 node tests/native-v2.cjs
 ```
 
-Tests cover manifests, discovery, deduplication, legacy aliases, registry migration, non-destructive save planning, trusted hosted execution in a mock, the existing handheld UI, direct widget launch routing and local HTML startup. Alpha 1 passed Adel’s initial on-device launch and save continuity testing. Alpha 2 still needs physical iPhone testing. See [Cartridge SDK](System/CARTRIDGE-SDK.md) for contributor guidance. The tests also cover SHA-256, remembered approval, favorites, resume, and safe backup recovery.
+Tests cover manifests, discovery, deduplication, legacy aliases, registry migration, non-destructive save planning, trusted hosted execution in a mock, the existing handheld UI, direct widget launch routing and local HTML startup. Alpha 1 passed Adel’s initial on-device launch and save continuity testing. Alpha 2 passed eight device tests. Alpha 3 still needs physical iPhone testing. See [Cartridge SDK](System/CARTRIDGE-SDK.md) for contributor guidance. The tests also cover SHA-256, remembered approval, favorites, resume, and safe backup recovery.
+
+### Refreshing the official catalog
+
+After game changes are committed to Git, run `node Pocket-Arcade/generate-store-catalog.cjs <full-game-commit-sha>` in the repository, then rebuild and commit the catalog and launcher. This avoids self-referential commit URLs. The generator currently expects the original twelve games and museum; expand that list and V2 built-ins deliberately when adding official cartridges.

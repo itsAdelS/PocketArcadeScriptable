@@ -47,5 +47,13 @@ ids.favorite.onclick();assert.equal(JSON.parse(box.window.takeAction()).type,'fa
 box.window.receive({games:gameModels,scripts:[],last:'cart:rift-hopper',queuedLaunch:null,warnings:[]},'favorite','');ids.systemOpen.onclick();ids.backup.onclick();assert.equal(JSON.parse(box.window.takeAction()).type,'backup');
 box.window.receive({games:gameModels,scripts:[],last:'cart:rift-hopper',queuedLaunch:null,warnings:[]},'backup','Backup verified: 1 checkpoint');assert.match(ids.systemStatus.textContent,/Backup verified/);
 ids.restore.onclick();assert.equal(JSON.parse(box.window.takeAction()).type,'restore');
+box.window.receive({games:gameModels,scripts:[],last:'cart:rift-hopper',queuedLaunch:null,warnings:[],store:[]},'restore','');
+ids.storeOpen.onclick();assert.equal(JSON.parse(box.window.takeAction()).type,'storeRefresh');
+const store=[{id:'demo',title:'Demo',version:'1',developer:'Dev',source:'https://raw.githubusercontent.com/a/b/main/catalog.json',state:'install',detail:'Not installed',official:false}];
+box.window.receive({games:gameModels,scripts:[],last:null,warnings:[],store,sources:[]},'storeRefresh','');
+assert.equal(ids.storeList.children.length,1);ids.storeInstall.onclick();assert.equal(box.window.takeAction(),'');ids.storeInstall.onclick();assert.equal(JSON.parse(box.window.takeAction()).type,'storeInstall');
+store[0].state='current';store[0].removable=true;box.window.receive({games:gameModels,scripts:[],last:null,warnings:[],store},'storeInstall','Installed');
+ids.storeUninstall.onclick();assert.equal(box.window.takeAction(),'');ids.storeUninstall.onclick();assert.equal(JSON.parse(box.window.takeAction()).type,'storeUninstall');
+console.log('PASS store list, explicit two-tap install and archive actions');
 console.log('PASS original handheld UI, embedded model, queued launch, no URL redirect, resume, favorites and backup actions');
 (async()=>{globalThis.testHost=[];await V2.hosted('testHost.push(Script.name()); await Promise.resolve(); Script.complete(); testHost.push("returned")','Test');assert.deepEqual(globalThis.testHost,['Test','returned']);delete globalThis.testHost;console.log('PASS async host lifecycle and Script.complete interception (mock only)')})().catch(e=>{console.error(e);process.exitCode=1});
