@@ -2,18 +2,18 @@
 try{
 const E=createMuseum(),$=id=>document.getElementById(id),canvas=$('hall'),c=canvas.getContext('2d');
 // ART
-let profile=E.initial(),exhibits=E.games.map(g=>E.exhibit(g,{state:null,status:'missing'})),room='atrium',player={x:180,y:348,walk:0},input={},pointers=new Map(),last=0,modal='',selected='',draft=null,queue=[],serial=0;
-const short={hopper:'RIFT HOPPER',depths:'POCKET DEPTHS',star:'STAR DRIFT',angler:'POCKET ANGLER',pursuit:'POCKET PURSUIT',grimoire:'GRIMOIRE',beat:'POCKET BEAT',pinball:'POCKET PINBALL',abyss:'POCKET ABYSS',dead:'DEAD SIGNAL',pool:'POCKET POOL',chess:'POCKET CHESS'};
-const names={atrium:'Entrance Atrium',action:'Action Arcade',adventure:'Adventure & Discovery',club:'Clubhouse'};
+let profile=E.initial(),exhibits=E.games.map(g=>E.exhibit(g,{state:null,status:'missing'})),room='atrium',player={x:180,y:378,walk:0},input={},pointers=new Map(),last=0,modal='',selected='',draft=null,queue=[],serial=0;
+const short={hopper:'RIFT HOPPER',depths:'POCKET DEPTHS',star:'STAR DRIFT',angler:'POCKET ANGLER',pursuit:'POCKET PURSUIT',grimoire:'GRIMOIRE',beat:'POCKET BEAT',pinball:'POCKET PINBALL',abyss:'POCKET ABYSS',dead:'DEAD SIGNAL',pool:'POCKET POOL',chess:'POCKET CHESS',solitaire:'SOLITAIRE',casino:'POCKET CASINO',kaiju:'POCKET KAIJU',forge:'POCKET FORGE'};
+const names={atrium:'Entrance Atrium',action:'Action Arcade',adventure:'Adventure & Discovery',club:'Clubhouse',annex:'Arcade Annex'};
 const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const find=id=>exhibits.find(g=>g.id===id);
 function layout(id=room){
- if(id==='atrium')return [...E.wings.map((w,i)=>({id:w.id,type:'door',x:64+i*116,y:62,w:100,h:100,color:w.color})),{id:'awards',type:'trophy',x:180,y:194,w:116,h:96,color:'#e2c188'}];
+ if(id==='atrium')return [...E.wings.map((w,i)=>({id:w.id,type:'door',x:i%2?271:89,y:i<2?46:152,w:118,h:96,color:w.color})),{id:'awards',type:'trophy',x:180,y:270,w:116,h:96,color:'#e2c188'}];
  const w=E.wings.find(x=>x.id===id);return [...w.games.map((g,i)=>({id:g,type:'exhibit',x:i%2?271:89,y:i<2?62:205,w:132,h:105,color:find(g)?.color||w.color})),{id:'atrium',type:'exit',x:180,y:357,w:116,h:26,color:'#d8c093'}];
 }
 let spots=layout();
 function reset(){input={};pointers.clear();for(const k of ['up','down','left','right'])$(k).classList.remove('held')}
-function enter(id){if(!names[id])return;close();room=id;spots=layout();player={x:180,y:id==='atrium'?348:338,walk:0};last=0;reset();update();draw()}
+function enter(id){if(!names[id])return;close();room=id;spots=layout();player={x:180,y:id==='atrium'?378:338,walk:0};last=0;reset();update();draw()}
 function activate(s){if(!s)return;if(s.type==='exhibit')openExhibit(s.id);else if(s.type==='trophy')awards();else enter(s.id)}
 function blocked(x,y,id=room){if(x<19||x>341||y<41||y>381)return true;return (id===room?spots:layout(id)).some(s=>x>s.x-s.w/2-7&&x<s.x+s.w/2+7&&y>s.y-9&&y<s.y+s.h+8)}
 function distance(s){let dx=Math.max(0,Math.abs(player.x-s.x)-s.w/2),dy=Math.max(0,s.y-player.y,player.y-(s.y+s.h));return Math.hypot(dx,dy)}
@@ -35,7 +35,7 @@ function frameCase(s,g){const x=s.x-s.w/2,y=s.y,ready=g.status==='ready',accent=
 }
 function portal(s){const x=s.x-s.w/2,y=s.y,w=E.wings.find(w=>w.id===s.id),count=w.games.filter(id=>find(id)?.status==='ready').length;rect(c,x+4,y+5,s.w,s.h,'#1c2b23');rect(c,x,y,s.w,s.h,'#273c30');rect(c,x+3,y+3,s.w-6,s.h-6,s.color);rect(c,x+7,y+7,s.w-14,s.h-14,'#23342a');rect(c,x+12,y+11,s.w-24,53,'#152c25');rect(c,x+18,y+16,s.w-36,40,'#405b4a');rect(c,x+24,y+20,s.w-48,32,'#1c392d');rect(c,s.x-7,y+31,14,4,s.color);rect(c,s.x-4,y+27,8,12,s.color);
  for(let i=0;i<4;i++)rect(c,x+17+i*17,y+58,12,4,w.games[i]&&find(w.games[i])?.status==='ready'?s.color:'#47564c');
- text(c,s.id==='action'?'ACTION ARCADE':s.id==='adventure'?'ADVENTURE':'CLUBHOUSE',s.x,y+76,8,'#f5e3bd');text(c,count+'/4 CONNECTED',s.x,y+88,7,s.color)
+ text(c,s.id==='action'?'ACTION ARCADE':s.id==='adventure'?'ADVENTURE':s.id==='club'?'CLUBHOUSE':'ARCADE ANNEX',s.x,y+76,8,'#f5e3bd');text(c,count+'/4 CONNECTED',s.x,y+88,7,s.color)
 }
 function trophyCase(s){const x=s.x-s.w/2,y=s.y,earned=E.milestones(exhibits).filter(m=>m.earned).length,all=E.milestones(exhibits).length;rect(c,x+4,y+5,s.w,s.h,'#213027');rect(c,x,y,s.w,s.h,'#b09a6c');rect(c,x+4,y+4,s.w-8,s.h-8,'#3a4938');rect(c,x+12,y+9,s.w-24,57,'#263d30');rect(c,x+17,y+56,s.w-34,5,'#766647');sprite(c,'trophy',s.x,y+35,'#e3bd72',1.5);text(c,'HALL OF RECORDS',s.x,y+77,9,'#f1d49a');text(c,earned+' / '+all+' TROPHIES',s.x,y+89,8,'#cfc3a3')}
 function draw(){floor();for(const s of spots){if(s.type==='exhibit')frameCase(s,find(s.id));else if(s.type==='door')portal(s);else if(s.type==='trophy')trophyCase(s);else{rect(c,s.x-s.w/2,s.y,s.w,s.h,'#1d3026');rect(c,s.x-s.w/2+3,s.y+3,s.w-6,s.h-6,'#7f795d');text(c,'← ATRIUM',s.x,s.y+12,10,'#f3d49d')}}

@@ -13,9 +13,9 @@ handheld console with its own growing library of games.
 No accounts. No advertisements. No microtransactions.
 Just games.
 
-## Pocket Arcade V2.0
+## Pocket Arcade V2.1
 
-**Firmware 2.0.0 is the stable V2 release.** The original V1 launcher remains available and your old scripts and saves stay in place.
+**Firmware 2.1.0 expands the library to sixteen official games.** The original V1 launcher remains available and your old scripts and saves stay in place.
 
 ### Install V2 (one script)
 
@@ -49,13 +49,17 @@ For bug reports, open Menu → System / Saves → Diagnostics, review the report
 | [Dead Signal](Games/Dead-Signal/README.MD) | Twin-stick survival shooter |
 | [Pocket Pool](Games/Pocket-Pool/README.MD) | 8-ball billiards |
 | [Pocket Chess](Games/Pocket-Chess/README.MD) | 3D chess strategy |
+| Pocket Solitaire | Klondike and Spider |
+| Pocket Casino | Offline virtual-credit casino |
+| Pocket Kaiju | Isometric destruction |
+| Pocket Forge | Blacksmith crafting |
 
 Each game can be launched independently through Scriptable
 or accessed through the Pocket Arcade cartridge launcher.
 
 ## 🏛️ Pocket Museum
 
-[Visit the Pocket Museum](Museum/README.md), a walkable four-room gallery celebrating all twelve original cartridges, with three themed wings, thirteen record-based trophies, and individual exhibits for every game. It reads local saves without modifying them. Install the museum and register it in the launcher (or update the launcher for automatic recognition). The updated Rift Hopper mirrors its best score for the museum.
+[Visit the Pocket Museum](Museum/README.md), a walkable five-room gallery celebrating all sixteen cartridges, with four themed wings, eighteen record-based trophies, and individual exhibits for every game. It reads local saves without modifying them. Install the museum and register it in the launcher (or update the launcher for automatic recognition). The updated Rift Hopper mirrors its best score for the museum.
 
 ## 📲 Standalone games and legacy V1 installation
 

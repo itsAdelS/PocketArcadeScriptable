@@ -15,6 +15,10 @@ const rows=[
  ['dead-signal','Dead Signal','Twin-stick survival','game','Dead-Signal','deadSignal.js','dead-signal-v1-'],
  ['pocket-pool','Pocket Pool','8-ball billiards','game','Pocket-Pool','pocketPool.js','pocket-pool-v1-'],
  ['pocket-chess','Pocket Chess','3D chess strategy','puzzle','Pocket-Chess','pocketChess.js','pocket-chess-v1-'],
+ ['pocket-solitaire','Pocket Solitaire','Card puzzle','puzzle','Pocket-Solitaire','pocketSolitaire.js','pocket-solitaire-v1-'],
+ ['pocket-casino','Pocket Casino','Offline casino','game','Pocket-Casino','pocketCasino.js','pocket-casino-v1-'],
+ ['pocket-kaiju','Pocket Kaiju','Isometric destruction','game','Pocket-Kaiju','pocketKaiju.js','pocket-kaiju-v1-'],
+ ['pocket-forge','Pocket Forge','Blacksmith crafting','game','Pocket-Forge','pocketForge.js','pocket-forge-v1-'],
  ['pocket-museum','Pocket Museum','Achievement gallery','game','Museum','pocketMuseum.js','pocket-museum-profile-v1-']
 ];
 const builtins=rows.map(([id,title,genre,icon,folder,entry,savePrefix])=>({id,title,genre,icon,folder,entry,savePrefix,developer:'Adel Sliman',kind:id==='pocket-museum'?'museum':'game'}));

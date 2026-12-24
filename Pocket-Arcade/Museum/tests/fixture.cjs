@@ -3,4 +3,8 @@ fixture.dead={best:18500,highest:4,fastest:383,run:{stage:3,wave:3,kills:82,diff
 fixture.pool={version:1,credits:320,unlocked:{cue:['maple','obsidian'],table:['green','blue'],balls:['classic','neon']},equipped:{cue:'obsidian',table:'blue',balls:'neon'},stats:{wins:8,losses:3,local:2,potted:53,bestRun:5,streak:2,ladder:4,tricks:2}};
 fixture.chess={version:1,credits:170,rating:935,unlocked:{set:['wood','glass'],board:['walnut','marble']},equipped:{set:'glass',board:'marble'},stats:{wins:5,losses:1,draws:2,local:3,ladder:4,daily:2}};
 
+fixture.solitaire={schema:1,stats:{klondike1:{wins:3,best:75}},dailyWins:{'klondike1:1':true}};
+fixture.casino={schema:1,balance:900,stats:{blackjack:{rounds:10,wins:4},roulette:{rounds:5,wins:1},slots:{rounds:3,wins:1}}};
+fixture.kaiju={schema:1,best:5000,kills:88,clears:1,run:{stage:4,score:2000,species:'ironback'}};
+fixture.forge={schema:1,gold:100,rep:20,crafted:7,best:97,gallery:[{id:1,material:4,shape:4,quality:97,grade:5}]};
 module.exports=fixture;

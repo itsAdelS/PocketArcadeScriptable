@@ -1,6 +1,6 @@
 // Catalogs are data only. Downloads are never evaluated here.
 const Store=(()=>{
-const ROOT='https://raw.githubusercontent.com/',REPO='itsAdelS/PocketArcadeScriptable',OFFICIAL=ROOT+REPO+'/feature/pocket-arcade-v2/Pocket-Arcade/System/store-catalog.json',MAIN=ROOT+REPO+'/main/Pocket-Arcade/System/store-catalog.json';
+const ROOT='https://raw.githubusercontent.com/',REPO='itsAdelS/PocketArcadeScriptable',OFFICIAL=ROOT+REPO+'/feature/pocket-arcade-v2/Pocket-Arcade/System/store-catalog.json',MAIN=ROOT+REPO+'/main/Pocket-Arcade/System/store-catalog-v21.json',PREVIEW=ROOT+REPO+'/feature/pocket-arcade-v21/Pocket-Arcade/System/store-catalog-v21.json';
 const MAX=5*1024*1024, sourcePattern=/^https:\/\/raw\.githubusercontent\.com\/([A-Za-z0-9_-]+\/[A-Za-z0-9_.-]+)\/[A-Za-z0-9_.\/-]+\.json$/;
 function repo(url){const m=sourcePattern.exec(url);return m&&!url.slice(ROOT.length).split('/').some(x=>x==='..'||x==='.'||!x)&&m[1]||null}
 function sourceOK(url){return typeof url==='string'&&url.length<=400&&!!repo(url)}
@@ -19,15 +19,19 @@ function parse(doc,source,official=false){
 }
 function verify(e,s){if(typeof s!=='string'||s.length>MAX)throw Error('Download is missing or too large.');const g=gitBlob(s);if(g.bytes!==e.bytes||g.blob!==e.blob)throw Error('Download failed integrity verification. Nothing installed.');return s}
 function root(fm){return fm.joinPath(fm.documentsDirectory(),'Pocket-Arcade')}
-function dir(fm,e){return e.kind==='museum'?fm.joinPath(root(fm),'Museum'):fm.joinPath(fm.joinPath(root(fm),'Games'),e.official?V2.builtins.find(b=>b.id===e.id).folder:'Store-'+e.id)}
+const promotions=['pocket-solitaire','pocket-casino','pocket-kaiju','pocket-forge'];
+function testSource(id){if(!promotions.includes(id))return null;return ROOT+REPO+'/feature/'+id+'/Pocket-Arcade/Games/'+V2.builtins.find(b=>b.id===id).folder+'/test-catalog.json'}
+function promotedSource(url){return promotions.some(id=>testSource(id)===url)}
+function isPromotion(e,mark){return e.official&&mark?.schema===1&&mark.id===e.id&&testSource(e.id)!==null&&mark.source===testSource(e.id)}
+function dir(fm,e){if(e.kind==='museum')return fm.joinPath(root(fm),'Museum');const games=fm.joinPath(root(fm),'Games'),alternate=fm.joinPath(games,'Store-'+e.id);if(!e.official)return alternate;const canonical=fm.joinPath(games,V2.builtins.find(b=>b.id===e.id).folder);if(!fm.fileExists(canonical)&&promotions.includes(e.id)){const mark=marker(fm,alternate);if(isPromotion(e,mark)||mark?.id===e.id&&mark.source===OFFICIAL)return alternate}return canonical}
 function marker(fm,d){try{return JSON.parse(fm.readString(fm.joinPath(d,'store-install.json')))}catch(_){return null}}
-function find(entries,folders,fm){return entries.map(e=>{const g=folders.find(g=>g.id===e.id),d=dir(fm,e);let state='install',detail='Not installed';if(g){const local=g.fm===fm&&g.directory===d&&g.entry===e.entry;const mark=local&&marker(fm,d);if(!local||!e.official&&mark?.source!==e.source||mark&&mark.source!==e.source){state='manual';detail='Installed outside this store source'}else if(g.downloaded===false){state='manual';detail='Download installed file first'}else{try{const same=gitBlob(fm.readString(g.entryPath)).blob===e.blob;state=same?'current':'update';detail=same?'Installed · current':'Different build available'}catch(_){state='manual';detail='Installed file unreadable'}}}else if(fm.fileExists(d)){state='manual';detail='Folder already exists; inspect in Files'}return {...e,state,detail,removable:!!(g&&g.fm===fm&&g.directory===d&&marker(fm,d)?.source===e.source)}})}
+function find(entries,folders,fm){return entries.map(e=>{const g=folders.find(g=>g.id===e.id),d=dir(fm,e);let state='install',detail='Not installed';if(g){const local=g.fm===fm&&g.directory===d&&g.entry===e.entry;const mark=local&&marker(fm,d);if(!local||!e.official&&mark?.source!==e.source||mark&&mark.source!==e.source&&!isPromotion(e,mark)){state='manual';detail='Installed outside this store source'}else if(g.downloaded===false){state='manual';detail='Download installed file first'}else{try{const actual=gitBlob(fm.readString(g.entryPath)).blob,same=actual===e.blob;if(isPromotion(e,mark)){state=mark.blob===actual?'update':'manual';detail=state==='update'?'Ready to adopt official build':'Test cartridge was locally edited'}else{state=same?'current':'update';detail=same?'Installed · current':'Different build available'}}catch(_){state='manual';detail='Installed file unreadable'}}}else if(fm.fileExists(d)){state='manual';detail='Folder already exists; inspect in Files'}return {...e,state,detail,removable:!!(g&&g.fm===fm&&g.directory===d&&marker(fm,d)?.source===e.source)}})}
 function metadata(e){const {schema,id,title,genre,icon,entry,kind,version,developer}=e;return {schema,id,title,genre,icon,entry,kind,version,developer}}
 function mkdir(fm,p){if(!fm.fileExists(p))fm.createDirectory(p,true)}
 function archive(fm,e){const base=fm.joinPath(root(fm),'Store-Archive');mkdir(fm,base);let n=0,p;do{p=fm.joinPath(base,e.id+'-'+Date.now()+'-'+n++)}while(fm.fileExists(p));mkdir(fm,p);return p}
 function install(fm,e,source,{expected=null}={}){
  verify(e,source);const d=dir(fm,e),exists=fm.fileExists(d),entry=fm.joinPath(d,e.entry),manifest=fm.joinPath(d,'cartridge.json'),tag=fm.joinPath(d,'store-install.json');
- if(exists){if(!expected||!fm.isDirectory(d)||!fm.fileExists(entry)||fm.isDirectory(entry)||gitBlob(fm.readString(entry)).blob!==expected)throw Error('Installed cartridge changed; refresh first.');const m=V2.manifest(JSON.parse(fm.readString(manifest)));if(!m||m.id!==e.id||m.entry!==e.entry)throw Error('Installed manifest does not match.');const mark=marker(fm,d);if(mark&&mark.source!==e.source||!e.official&&!mark)throw Error('Different installation source.')}
+ if(exists){if(!expected||!fm.isDirectory(d)||!fm.fileExists(entry)||fm.isDirectory(entry)||gitBlob(fm.readString(entry)).blob!==expected)throw Error('Installed cartridge changed; refresh first.');const m=V2.manifest(JSON.parse(fm.readString(manifest)));if(!m||m.id!==e.id||m.entry!==e.entry)throw Error('Installed manifest does not match.');const mark=marker(fm,d);if(mark&&mark.source!==e.source&&!(isPromotion(e,mark)&&mark.blob===expected)||!e.official&&!mark)throw Error('Different installation source.')}
  else if(expected)throw Error('Installed cartridge disappeared.');
  const a=archive(fm,e),stage=fm.joinPath(a,'staged');mkdir(fm,stage);const names=[e.entry,'cartridge.json','store-install.json'];const values=[source,JSON.stringify(metadata(e),null,2),JSON.stringify({schema:1,id:e.id,source:e.source,blob:e.blob})];
  for(let i=0;i<names.length;i++){const p=fm.joinPath(stage,names[i]);fm.writeString(p,values[i]);if(fm.readString(p)!==values[i])throw Error('Staging verification failed.')}
@@ -37,5 +41,5 @@ function install(fm,e,source,{expected=null}={}){
 }
 function uninstall(fm,e){const d=dir(fm,e),tag=marker(fm,d);if(!tag||tag.id!==e.id||tag.source!==e.source)throw Error('Only store-managed cartridges can be removed.');const a=archive(fm,e);fm.move(d,fm.joinPath(a,'cartridge'));return a}
 async function fetchText(url,max){const r=new Request(url);r.timeoutInterval=25;const s=await r.loadString();if(r.response?.statusCode!==200||typeof s!=='string'||s.length>max)throw Error('Download unavailable or oversized.');return s}
-return {OFFICIAL,MAIN,sourceOK,parse,gitBlob,verify,find,install,uninstall,fetchText,dir,marker};
+return {OFFICIAL,MAIN,PREVIEW,promotedSource,sourceOK,parse,gitBlob,verify,find,install,uninstall,fetchText,dir,marker};
 })();
