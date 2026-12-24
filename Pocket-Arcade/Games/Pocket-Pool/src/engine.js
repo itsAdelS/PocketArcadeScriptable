@@ -1,7 +1,31 @@
 function createPool(){
 'use strict';
-const W=900,H=450,R=11,POCKET=19,MINX=R,MAXX=W-R,MINY=R,MAXY=H-R,DT=1/120;
-const pockets=[{x:0,y:0},{x:W/2,y:0},{x:W,y:0},{x:0,y:H},{x:W/2,y:H},{x:W,y:H}];
+const W=900,H=450,R=11,POCKET=23,MINX=R,MAXX=W-R,MINY=R,MAXY=H-R,DT=1/120;
+// Uniform visible mouths; a ball with its center at the lip is unsupported and drops.
+const pockets=[{x:0,y:0},{x:W/2,y:0},{x:W,y:0},{x:0,y:H},{x:W/2,y:H},{x:W,y:H}].map(p=>({...p,radius:POCKET}));
+const DROP_RADIUS=POCKET+2,LIP_RADIUS=POCKET+4,LIP_SPEED=100;
+// Slow or stopped balls that overhang the inner rim settle into the pocket rather than
+// remaining perched on a phantom cushion. Fast grazing balls need to enter the opening.
+const captureRadius=speed=>DROP_RADIUS+(LIP_RADIUS-DROP_RADIUS)*Math.max(0,1-speed/LIP_SPEED);
+const mouthAt=b=>pockets.find(p=>Math.hypot(p.x-b.x,p.y-b.y)<=captureRadius(Math.hypot(b.vx,b.vy)));
+// Earliest contact along a unit ray, shared by the physics and both preview lines.
+// A real cushion blocks trajectories outside the pocket mouth; there is no magnetic steering.
+function traceBoundary(b,dx,dy,speed=Infinity){
+ let length=Infinity,axis=null,pocket=null;
+ const consider=(t,a)=>{if(t>=-1e-7&&t<length){length=Math.max(0,t);axis=a}};
+ if(dx>1e-9)consider((MAXX-b.x)/dx,'x');else if(dx < -1e-9)consider((MINX-b.x)/dx,'x');
+ if(dy>1e-9)consider((MAXY-b.y)/dy,'y');else if(dy < -1e-9)consider((MINY-b.y)/dy,'y');
+ for(const p of pockets){
+  const x=p.x-b.x,y=p.y-b.y,along=x*dx+y*dy,rad=x*x+y*y-along*along;
+  const radius=captureRadius(speed);
+  if(rad>radius*radius)continue;
+  const root=Math.sqrt(Math.max(0,radius*radius-rad)),entry=along-root,exit=along+root;
+  if(exit<0)continue;
+  const t=Math.max(0,entry);
+  if(t<=length+1e-7){length=t;axis=null;pocket=p}
+ }
+ return {length,axis,pocket};
+}
 const difficulties=['Easy','Normal','Hard','Expert'],colors=['#f5f1db','#e3ba41','#3d6fc9','#ce4944','#8055a6','#e58c35','#3c8a65','#87433d','#202423'];
 const catalog={cue:[['maple','Classic Maple',0,'#d5aa71'],['obsidian','Obsidian',120,'#353d43'],['crimson','Crimson',220,'#cc4e49'],['royal','Royal Gold',350,'#dfbd60'],['neon','Neon',500,'#7ff0c7']],table:[['green','Classic Green',0,'#28654c'],['blue','Royal Blue',150,'#30528a'],['burgundy','Burgundy',250,'#823b48'],['midnight','Midnight',400,'#303e4b'],['gold','Golden Oak',550,'#78633c']],balls:[['classic','Classic',0,'classic'],['pastel','Pastel',160,'pastel'],['metal','Metallic',280,'metal'],['neon','Neon',420,'neon'],['monochrome','Monochrome',550,'mono']]};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),ball=(n,x,y)=>({n,x,y,vx:0,vy:0,sunk:false}),group=n=>n>=1&&n<=7?'solids':n>=9&&n<=15?'stripes':null,other=g=>g==='solids'?'stripes':'solids';
@@ -23,7 +47,7 @@ function newMatch(mode='cpu',difficulty=1,stage=0,random=Math.random){
 }
 const cue=m=>m.balls.find(b=>b.n===0),live=m=>m.balls.filter(b=>!b.sunk),remaining=(m,g)=>m.balls.filter(b=>!b.sunk&&group(b.n)===g).length;
 function legalTargets(m){const g=m.groups[m.turn];return live(m).filter(b=>b.n!==0&&(m.breakShot?true:!g?b.n!==8:remaining(m,g)?group(b.n)===g:b.n===8))}
-function positionOK(m,x,y){return Number.isFinite(x)&&Number.isFinite(y)&&x>=R+2&&x<=W-R-2&&y>=R+2&&y<=H-R-2&&!pockets.some(p=>dist(p,{x,y})<POCKET+R)&&!m.balls.some(b=>b.n!==0&&!b.sunk&&dist(b,{x,y})<2*R+.5)}
+function positionOK(m,x,y){return Number.isFinite(x)&&Number.isFinite(y)&&x>=R+2&&x<=W-R-2&&y>=R+2&&y<=H-R-2&&!pockets.some(p=>dist(p,{x,y})<LIP_RADIUS+R)&&!m.balls.some(b=>b.n!==0&&!b.sunk&&dist(b,{x,y})<2*R+.5)}
 function place(m,x,y){if(m.phase!=='place'||!positionOK(m,x,y))return false;const b=cue(m);b.x=x;b.y=y;b.sunk=false;b.vx=b.vy=0;return true}
 function findSpot(m,preferred={x:W*.25,y:H*.5}){if(positionOK(m,preferred.x,preferred.y))return preferred;for(let step=18;step<Math.max(W,H);step+=18)for(let a=0;a<Math.PI*2;a+=Math.PI/8){let p={x:preferred.x+Math.cos(a)*step,y:preferred.y+Math.sin(a)*step};if(positionOK(m,p.x,p.y))return p}return {x:W*.25,y:H*.5}}
 function confirmPlace(m){let b=cue(m);if(m.phase!=='place'||!positionOK(m,b.x,b.y)||b.sunk)return false;m.phase='aim';return true}
@@ -59,17 +83,30 @@ function step(m,dt=DT){
  let active=live(m);
  // Sub-step every fixed tick; top velocity travels < 11 world units per tick.
  for(const b of active){
-  b.x+=b.vx*dt;b.y+=b.vy*dt;
-  const speed=Math.hypot(b.vx,b.vy),next=Math.max(0,speed-(36+speed*.54)*dt);if(speed>0){b.vx*=next/speed;b.vy*=next/speed}if(next<4)b.vx=b.vy=0;
-  if(pockets.some(p=>dist(p,b)<POCKET)){sink(m,b,events);continue}
-  if(b.x<MINX||b.x>MAXX){b.x=clamp(b.x,MINX,MAXX);b.vx*=-.83;rail(m,b,events)}
-  if(b.y<MINY||b.y>MAXY){b.y=clamp(b.y,MINY,MAXY);b.vy*=-.83;rail(m,b,events)}
+  if(mouthAt(b)){sink(m,b,events);continue}
+  // Sweep the center to the first mouth or cushion contact, so fast balls cannot skip a pocket.
+  b.x=clamp(b.x,MINX,MAXX);b.y=clamp(b.y,MINY,MAXY);
+  const speed=Math.hypot(b.vx,b.vy),travel=speed*dt;
+  if(speed>0){
+   const dx=b.vx/speed,dy=b.vy/speed,hit=traceBoundary(b,dx,dy,speed),advance=Math.min(travel,hit.length);
+   b.x+=dx*advance;b.y+=dy*advance;
+   if(hit.length<=travel&&hit.pocket){sink(m,b,events);continue}
+   const next=Math.max(0,speed-(36+speed*.54)*dt);
+   b.vx=dx*next;b.vy=dy*next;
+   if(hit.length<=travel&&hit.axis){if(hit.axis==='x')b.vx*=-.83;else b.vy*=-.83;rail(m,b,events)}
+   if(next<4)b.vx=b.vy=0;
+  }
  }
  active=live(m);
  for(let pass=0;pass<3;pass++)for(let i=0;i<active.length;i++)for(let j=i+1;j<active.length;j++){
   let a=active[i],b=active[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=2*R)continue;if(d<1e-6){dx=1;dy=0;d=1}
   const nx=dx/d,ny=dy/d,over=(2*R-d)/2+.01;a.x-=nx*over;a.y-=ny*over;b.x+=nx*over;b.y+=ny*over;
   const rel=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(rel>0){if(s.first===null&&(a.n===0||b.n===0))s.first=a.n===0?b.n:a.n;const impulse=rel*.97;a.vx-=impulse*nx;a.vy-=impulse*ny;b.vx+=impulse*nx;b.vy+=impulse*ny;if(rel>25)events.push({type:'hit',speed:rel})}
+ }
+ for(const b of live(m)){
+  if(mouthAt(b)){sink(m,b,events);continue}
+  if(b.x<MINX||b.x>MAXX){if((b.x<MINX&&b.vx<0)||(b.x>MAXX&&b.vx>0)){b.vx*=-.83;rail(m,b,events)}b.x=clamp(b.x,MINX,MAXX)}
+  if(b.y<MINY||b.y>MAXY){if((b.y<MINY&&b.vy<0)||(b.y>MAXY&&b.vy>0)){b.vy*=-.83;rail(m,b,events)}b.y=clamp(b.y,MINY,MAXY)}
  }
  if(s.seconds>18||!live(m).some(b=>Math.hypot(b.vx,b.vy)>4)){for(const b of live(m))b.vx=b.vy=0;resolve(m);events.push({type:'settle'})}
  return events;
@@ -83,12 +120,12 @@ function cpuPlan(m,random=Math.random){
  let candidates=[];for(const t of targets)for(const p of pockets){let direct=ghostShot(m,t,[p]);if(direct)candidates.push(direct);if(d>=2)for(const route of bankRoutes(t,p)){let s=ghostShot(m,t,route,34);if(s)candidates.push(s)}}
  candidates.sort((a,b)=>b.score-a.score);let shot=candidates.length?candidates[Math.min(candidates.length-1,Math.floor(random()*[4,2,1,1][d]))]:null;
  if(!shot){let sorted=targets.slice().sort((a,b)=>dist(a,cue(m))-dist(b,cue(m))),t=sorted.find(t=>clearLine(m,b,t,[0,t.n]))||sorted[0];if(!t)return {angle:0,power:.55};shot={angle:Math.atan2(t.y-b.y,t.x-b.x),power:clamp(dist(b,t)/650+.35,.45,1)}}
- return {angle:shot.angle+(random()-.5)*[.17,.065,.022,.006][d],power:clamp(shot.power+(random()-.5)*[.18,.09,.04,.012][d],.2,1)}
+ return {angle:shot.angle+(random()-.5)*[.19,.095,.055,.034][d],power:clamp(shot.power+(random()-.5)*[.20,.13,.09,.065][d],.2,1)}
 }
 function cpuPlace(m){const targets=legalTargets(m);let best=null;for(const t of targets)for(const p of pockets){const dx=p.x-t.x,dy=p.y-t.y,d=Math.hypot(dx,dy);if(!d)continue;let pos={x:t.x-dx/d*85,y:t.y-dy/d*85};if(positionOK(m,pos.x,pos.y)&&clearLine(m,pos,t,[0,t.n])){let score=-d;if(!best||score>best.score)best={...pos,score}}}const p=best||findSpot(m);place(m,p.x,p.y);confirmPlace(m)}
 function award(s){let m=s.match;if(!m||m.phase!=='over'||m.credited)return 0;m.credited=true;let n=0;s.stats.shots+=m.shots;s.stats.potted+=m.potted;s.stats.bestRun=Math.max(s.stats.bestRun,m.bestRun);
  if(m.mode==='cpu'||m.mode==='ladder'){if(m.winner===0){s.stats.wins++;s.stats.streak++;n=70+40*m.difficulty;if(m.mode==='ladder'&&m.stage===s.stats.ladder){s.stats.ladder=Math.min(4,s.stats.ladder+1);n+=45}}else{s.stats.losses++;s.stats.streak=0;n=15}}
  else if(m.mode==='local'){s.stats.local++;n=35}else if(m.mode==='trick'&&m.winner===0){s.stats.tricks++;n=45}else if(m.mode==='practice'&&m.winner===0)n=10;
  s.credits+=n;return n}
-return {W,H,R,POCKET,DT,pockets,difficulties,colors,catalog,trickLayouts,initial,validState,validMatch,buy,newMatch,cue,live,remaining,legalTargets,positionOK,place,confirmPlace,ready,shoot,step,resolve,cpuPlan,cpuPlace,award,group,other,findSpot,dist};
+return {W,H,R,POCKET,DROP_RADIUS,LIP_RADIUS,LIP_SPEED,DT,pockets,traceBoundary,difficulties,colors,catalog,trickLayouts,initial,validState,validMatch,buy,newMatch,cue,live,remaining,legalTargets,positionOK,place,confirmPlace,ready,shoot,step,resolve,cpuPlan,cpuPlace,award,group,other,findSpot,dist};
 }
