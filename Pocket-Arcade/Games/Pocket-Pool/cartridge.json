@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "pocket-pool",
+  "title": "Pocket Pool",
+  "genre": "8-ball billiards",
+  "icon": "game",
+  "entry": "pocketPool.js",
+  "kind": "game",
+  "version": "1.5"
+}

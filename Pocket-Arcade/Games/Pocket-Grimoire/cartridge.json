@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "pocket-grimoire",
+  "title": "Pocket Grimoire",
+  "genre": "Card battler",
+  "icon": "pet",
+  "entry": "pocketGrimoire.js",
+  "kind": "game",
+  "version": "legacy"
+}

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "dead-signal",
+  "title": "Dead Signal",
+  "genre": "Twin-stick survival",
+  "icon": "game",
+  "entry": "deadSignal.js",
+  "kind": "game",
+  "version": "legacy"
+}

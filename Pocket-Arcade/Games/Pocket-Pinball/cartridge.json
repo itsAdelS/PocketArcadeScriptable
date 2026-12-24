@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "pocket-pinball",
+  "title": "Pocket Pinball",
+  "genre": "Physics arcade",
+  "icon": "game",
+  "entry": "pocketPinball.js",
+  "kind": "game",
+  "version": "legacy"
+}

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "star-drift",
+  "title": "Star Drift",
+  "genre": "Space shooter",
+  "icon": "space",
+  "entry": "stardrift.js",
+  "kind": "game",
+  "version": "legacy"
+}

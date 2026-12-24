@@ -1,0 +1,43 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const dir=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(dir,f),'utf8');
+const core=read('System/v2-core.js'),V2=vm.runInThisContext(core+'\nV2');
+function fake(label='local'){
+ const files=new Map(),dirs=new Set(['/docs']),writes=[],reads=[],cloud=new Set();
+ const parent=p=>p.slice(0,p.lastIndexOf('/'))||'/';
+ const mkdir=p=>{if(!dirs.has(p)){dirs.add(p);mkdir(parent(p))}};
+ function put(p,s){mkdir(parent(p));files.set(p,s)}
+ return {files,dirs,writes,reads,cloud,put,mkdir,documentsDirectory:()=>'/docs',temporaryDirectory:()=>'/tmp',joinPath:(a,b)=>a+'/'+b,fileExists:p=>files.has(p)||dirs.has(p),isDirectory:p=>dirs.has(p),listContents:p=>[...new Set([...dirs,...files.keys()].filter(x=>x!==p&&parent(x)===p).map(x=>x.split('/').pop()))],fileSize:p=>Buffer.byteLength(files.get(p)||''),readString:p=>{reads.push(p);if(!files.has(p))throw Error('missing');return files.get(p)},writeString:(p,s)=>{writes.push(p);put(p,s)},remove:p=>files.delete(p),isFileStoredIniCloud:p=>cloud.has(p),isFileDownloaded:p=>!cloud.has(p),async downloadFileFromiCloud(p){cloud.delete(p)}}
+}
+const local=fake(),cloud=fake(),managers=[{fm:local,label:'local'},{fm:cloud,label:'cloud'}];
+for(const b of V2.builtins){const root='/docs/Pocket-Arcade/'+(b.kind==='museum'?'Museum':'Games/'+b.folder);local.put(root+'/'+b.entry,'throw Error("discovery must not execute this")');local.put(root+'/src/engine.js','helper');local.put(root+'/cartridge.json',JSON.stringify({...b,schema:1}));}
+const unknown='/docs/Pocket-Arcade/Games/Community-Test';
+cloud.put(unknown+'/cartridge.json',JSON.stringify({schema:1,id:'community-test',title:'Community Test',entry:'game.js'}));cloud.put(unknown+'/game.js','test');
+cloud.put('/docs/Pocket-Arcade/Games/Duplicate/cartridge.json',JSON.stringify({schema:1,id:'pocket-pool',title:'Duplicate',entry:'game.js'}));cloud.put('/docs/Pocket-Arcade/Games/Duplicate/game.js','duplicate');
+local.put('/docs/Pocket-Arcade/Games/Malicious/cartridge.json',JSON.stringify({schema:1,id:'bad',title:'Bad',entry:'../outside.js'}));
+local.put('/docs/Pocket-Arcade/Games/Unrelated/helper.js','ignore me');
+local.put('/docs/Pocket-Arcade/Games/Missing/cartridge.json',JSON.stringify({schema:1,id:'missing',title:'Missing',entry:'missing.js'}));
+local.put('/docs/Pocket Pool.js','a'.repeat(10000));
+local.put('/docs/Pocket Chess-v11.js','legacy');
+local.put('/docs/My Game.js','// @pocket-arcade {"title":"My Game","genre":"Homebrew"}\n'+'a'.repeat(7000));
+local.put('/docs/Other App.js','nothing');
+local.put('/docs/Pocket Arcade V2.js','self');
+const d=V2.folderDiscovery(managers),s=V2.discoverStandalone('Pocket Arcade V2',managers),r=V2.emptyRegistry();
+const games=V2.catalog(d.folders,s,r,'Pocket Arcade V2');
+assert.equal(d.folders.length,14);assert.equal(games.filter(x=>x.kind==='game').length,14);assert.equal(games.filter(x=>x.kind==='museum').length,1);
+assert.equal(games.find(x=>x.id==='pocket-pool').standalone,'Pocket Pool');assert.equal(games.find(x=>x.id==='pocket-pool').location,'local');
+assert(games.some(x=>x.title==='My Game'));assert(!games.some(x=>x.title==='Other App'));assert(d.warnings.some(x=>x.includes('duplicate')));assert(d.warnings.some(x=>x.includes('invalid')));assert(d.warnings.some(x=>x.includes('missing entry')));
+assert(!local.reads.some(x=>x.includes('/Games/')&&x.endsWith('.js')));assert.equal(local.writes.length,0);
+assert(!V2.manifest({schema:1,id:'bad',title:'Bad',entry:'../../x.js'}));assert(!V2.manifest({schema:1,id:'bad',title:'Bad',entry:'x.js',kind:'museum'}));
+assert(V2.changeRegistry(r,{type:'remove',script:'cart:pocket-pool'},games,'Pocket Arcade V2'));assert(!V2.catalog(d.folders,s,r,'Pocket Arcade V2').some(x=>x.id==='pocket-pool'));
+assert(V2.changeRegistry(r,{type:'add',entry:{script:'Pocket Pool'}},games,'Pocket Arcade V2'));assert(V2.catalog(d.folders,s,r,'Pocket Arcade V2').some(x=>x.id==='pocket-pool'));
+const old=V2.importV1({version:1,manual:[{script:'Custom'}],hidden:['Pocket Pool'],last:'Pocket Chess'});assert.deepEqual(old.hidden,['cart:pocket-pool']);assert.equal(old.last,'cart:pocket-chess');assert.equal(old.manual[0].script,'Custom');
+for(const b of V2.builtins){const plan=V2.migrationPlan(local,b.id);assert.equal(plan.active,'legacy-local');assert.equal(plan.writes,false);assert.deepEqual(plan.source,V2.legacyPaths(local,b.id));assert(plan.proposed.every(x=>x.includes('/Pocket-Arcade/Saves/')))}
+assert.equal(local.writes.length,0);
+console.log('PASS 12 official games + museum, community manifest, legacy names, duplicate priority, path validation, no auto execution, registry import and non-writing migration plans');
+class El{constructor(tag='div'){this.tagName=tag.toUpperCase();this.children=[];this.style={};this.classList={toggle(){}};this.events={}}append(...xs){this.children.push(...xs)}replaceChildren(){this.children=[]}setAttribute(){}scrollIntoView(){}}
+const ids={},doc={getElementById:k=>ids[k]??=new El(),createElement:tag=>new El(tag),addEventListener(){}};
+const page=read('System/v2-page.html').replace('__V2_BOOT__',JSON.stringify({games:games.map(V2.publicGame),scripts:s.map(x=>x.name),last:null,queuedLaunch:null,warnings:[]}));
+const box=vm.createContext({document:doc,window:{},console});vm.runInContext(page.match(/<script>([\s\S]*?)<\/script>/)[1],box);
+assert.equal(ids.games.children.length,15);ids.games.children[0].onclick({preventDefault(){}});let a=JSON.parse(box.window.takeAction());assert.equal(a.type,'launchAfterClose');assert.equal(box.window.takeAction(),'');box.window.receive({games:games.map(V2.publicGame),scripts:[],last:null,queuedLaunch:a.script,warnings:[]},'launchAfterClose','');assert.match(ids.status.textContent,/Tap Done/);
+console.log('PASS original handheld UI, embedded model, queued launch, no URL redirect');
+(async()=>{globalThis.testHost=[];await V2.hosted('testHost.push(Script.name()); await Promise.resolve(); Script.complete(); testHost.push("returned")','Test');assert.deepEqual(globalThis.testHost,['Test','returned']);delete globalThis.testHost;console.log('PASS async host lifecycle and Script.complete interception (mock only)')})().catch(e=>{console.error(e);process.exitCode=1});

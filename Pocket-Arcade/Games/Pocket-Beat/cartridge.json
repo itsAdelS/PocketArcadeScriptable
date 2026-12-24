@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "pocket-beat",
+  "title": "Pocket Beat",
+  "genre": "Rhythm arcade",
+  "icon": "game",
+  "entry": "pocketBeat.js",
+  "kind": "game",
+  "version": "legacy"
+}

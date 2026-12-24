@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "rift-hopper",
+  "title": "Rift Hopper",
+  "genre": "Endless runner",
+  "icon": "runner",
+  "entry": "riftHopper.js",
+  "kind": "game",
+  "version": "1.1"
+}

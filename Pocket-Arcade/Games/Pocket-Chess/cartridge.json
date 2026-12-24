@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "pocket-chess",
+  "title": "Pocket Chess",
+  "genre": "3D chess strategy",
+  "icon": "puzzle",
+  "entry": "pocketChess.js",
+  "kind": "game",
+  "version": "1.1"
+}
