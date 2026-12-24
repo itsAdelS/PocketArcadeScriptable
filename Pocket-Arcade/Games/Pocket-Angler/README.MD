@@ -68,6 +68,19 @@ compete against your own personal weight records.
 There are no energy systems, daily limits, or mandatory
 waiting periods between fishing sessions.
 
+## V1.1 — Legendary luck
+
+| Equipped rod | Luck | Willow Pond | Reedwater Creek / Moonlit Cove |
+|---|---:|---:|---:|
+| Willow Rod | 1× | 1% | 2% |
+| River Reed | 1.5× | 1.5% | 3% |
+| Moon Bamboo | 2× | 2% | 4% |
+| Silver Tide | 3× | 3% | 6% |
+
+After 30 consecutive casts without selecting a legendary at a location, the chance increases by 0.25 percentage points per additional cast. If 99 casts miss, cast 100 is guaranteed. A legendary selection resets that location's counter, even if the fish subsequently escapes or the cast is canceled. All three counters persist separately; existing saves begin with zero misses. The fishing screen displays the odds of the next cast when no encounter is active. Reeling difficulty and existing progress are unchanged.
+
+Regression test: `node tests/legendary.cjs`.
+
 ## Script Name
 
 Pocket Angler
