@@ -9,12 +9,12 @@
       "icon": "game",
       "entry": "pocketKaiju.js",
       "kind": "game",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "developer": "Adel Sliman",
-      "description": "Original isometric monster arcade: crush targets, grow, mutate, defeat guardians. Offline sound effects.",
-      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/be8902dc99aff4ace2d9df11880a9dfa03fa2975/Pocket-Arcade/Games/Pocket-Kaiju/pocketKaiju.js",
-      "blob": "9db7b6dc359f79438e851606c5959265bb66668f",
-      "bytes": 298488
+      "description": "Original isometric destruction arcade with six districts, three playable kaiju and evolving mutations.",
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/542c38722f13b1ac1f5c73a32f2bb6904a9f446d/Pocket-Arcade/Games/Pocket-Kaiju/pocketKaiju.js",
+      "blob": "238d39eff06a3a5353446e735fcd926aed5186d5",
+      "bytes": 303295
     }
   ]
 }
