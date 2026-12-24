@@ -1,4 +1,4 @@
-# Pocket Arcade 2.0 — Alpha 4
+# Pocket Arcade 2.0 — Beta 1
 
 This is a **separate experimental launcher**. The original Pocket Arcade script and individual games remain unchanged. The goal is a gradual, backwards-compatible transition to an organized cartridge library.
 
@@ -11,6 +11,18 @@ This is a **separate experimental launcher**. The original Pocket Arcade script 
 5. Configure a Scriptable widget for Pocket Arcade V2 if desired. Small, medium and large sizes use the dynamic library; individual shortcuts route through the launcher.
 
 Alpha 2 adds favorites, Continue Playing, cartridge details, and a System / Saves panel. Favorites and trust are saved in the V2 registry. The alpha does **not** automatically download or execute third-party code. A hosted cartridge runs trusted JavaScript with normal Scriptable privileges; it is not sandboxed. Only run files you trust. The hosted lifecycle, iCloud discovery, and widget URLs need physical iPhone verification; Node simulations are not a replacement for device testing.
+
+## Beta 1 system polish
+
+First-time V2 users see a setup screen with three choices: browse the store, migrate existing official games, or open the library. Existing V2 registries bypass setup; System / Settings offers the guide again. Setup does not automatically copy, archive or delete anything.
+
+The library includes title/genre search, a genre cycle, favorites filter, and sorting (favorites first, A–Z, Z–A, genre, last played first). Search and filters are session-only; sorting is retained across restarts. Continue Playing remains available even when a filter is active.
+
+System / Settings stores the choice of folder-first or standalone-preferred launch, and Offline Mode. Standalone-preferred only applies if the corresponding standalone script actually exists; Test Folder in Migration Assistant always executes the folder cartridge. Offline Mode disables store network requests/downloads, showing the bundled official catalog. Locally installed games still work; a specific cartridge may depend on network resources. The catalog connection indicator reports the last catalog check, not the device's internet status. Different-build counts compare pinned content rather than semantic versions. The store includes descriptions, published download sizes and installed version where known.
+
+System / System info reads the installed entry file sizes (not total app disk usage), official/native save checkpoint metadata and local backup count. Save overview displays both known checkpoint slots per official cartridge. No save content is modified, migrated, or decoded for this overview. Community and WebView-only data are not included.
+
+The Squirtle gamepad now supports action focus on setup, filters, cartridge options, system menu, settings and info/save pages. Up/down and left/right navigate actions; A/Start activates, B returns. Save overview up/down selects a save row. Text entry and native dropdowns use the iOS keyboard/touch. Existing store and migration control mappings remain intact.
 
 ## Folder layout
 
@@ -84,6 +96,7 @@ The V2 branch is intentionally independent of the Issue #6 prototype. Review the
 
 ```sh
 node build-v2.cjs
+node tests/beta1.cjs
 node tests/alpha4.cjs
 node tests/alpha3.cjs
 node tests/alpha2.cjs
@@ -91,7 +104,7 @@ node tests/v2.cjs
 node tests/native-v2.cjs
 ```
 
-Tests cover manifests, discovery, deduplication, legacy aliases, registry migration, non-destructive save planning, trusted hosted execution in a mock, the existing handheld UI, direct widget launch routing and local HTML startup. Alpha 1 passed Adel’s initial on-device launch and save continuity testing. Alpha 2 passed eight device tests. Alpha 3 and its controller hotfix passed Adel’s device tests. Alpha 4 still needs physical iPhone testing. See [Cartridge SDK](System/CARTRIDGE-SDK.md) for contributor guidance. The tests also cover SHA-256, remembered approval, favorites, resume, and safe backup recovery.
+Tests cover manifests, discovery, deduplication, legacy aliases, registry migration, non-destructive save planning, trusted hosted execution in a mock, the existing handheld UI, direct widget launch routing and local HTML startup. Alpha 1 passed Adel’s initial on-device launch and save continuity testing. Alpha 2 passed eight device tests. Alpha 3 and its controller hotfix passed Adel’s device tests. Alpha 4 passed all eight reported device tests. Beta 1 needs physical iPhone testing. See [Cartridge SDK](System/CARTRIDGE-SDK.md) for contributor guidance. The tests also cover SHA-256, remembered approval, favorites, resume, and safe backup recovery.
 
 ### Refreshing the official catalog
 

@@ -14,7 +14,7 @@ function parse(doc,source,official=false){
  for(const item of doc.entries){const m=V2.manifest(item);if(!m||ids.has(m.id)||official&&!V2.builtins.some(b=>b.id===m.id&&b.entry===m.entry&&b.kind===m.kind)||!official&&V2.builtins.some(b=>b.id===m.id)||!official&&m.kind!=='game')throw Error('Invalid or reserved cartridge ID.');
  const prefix=ROOT+owner+'/',p=typeof item.url==='string'&&item.url.startsWith(prefix)?item.url.slice(prefix.length):'';
  if(!/^[a-f0-9]{40}\/[A-Za-z0-9_.\/-]+\.js$/.test(p)||p.split('/').some(x=>!x||x==='.'||x==='..')||p.split('/').pop()!==m.entry||!Number.isSafeInteger(item.bytes)||item.bytes<1||item.bytes>MAX||!(/^[a-f0-9]{40}$/.test(item.blob)))throw Error('Invalid pinned download for '+m.id);
- ids.add(m.id);out.push({...m,schema:1,url:item.url,blob:item.blob,bytes:item.bytes,source:official?OFFICIAL:source,official});
+ ids.add(m.id);out.push({...m,description:typeof item.description==='string'?item.description.trim().slice(0,180):'',schema:1,url:item.url,blob:item.blob,bytes:item.bytes,source:official?OFFICIAL:source,official});
  }return out;
 }
 function verify(e,s){if(typeof s!=='string'||s.length>MAX)throw Error('Download is missing or too large.');const g=gitBlob(s);if(g.bytes!==e.bytes||g.blob!==e.blob)throw Error('Download failed integrity verification. Nothing installed.');return s}

@@ -46,25 +46,26 @@ const self=Script.name(),local=FileManager.local();
 const registryPaths=[0,1].map(i=>local.joinPath(local.documentsDirectory(),'pocket-arcade-registry-v2-'+i+'.json'));
 const v1Paths=[0,1].map(i=>local.joinPath(local.documentsDirectory(),'pocket-arcade-registry-v1-'+i+'.json'));
 function readRegistry(paths,validate){let exists=false,records=[];for(const p of paths)try{if(local.fileExists(p)){exists=true;const r=JSON.parse(local.readString(p));if(Number.isSafeInteger(r.rev)&&r.rev>=0&&validate(r.state))records.push(r)}}catch(_){}records.sort((a,b)=>b.rev-a.rev);return {record:records[0],exists}}
-function loadRegistry(){const v2=readRegistry(registryPaths,V2.validRegistry);if(v2.record)return {...v2.record,state:V2.upgradeRegistry(v2.record.state)};if(v2.exists)throw Error('V2 registry unreadable; files retained.');const v1=readRegistry(v1Paths,s=>s?.version===1&&Array.isArray(s.manual)&&Array.isArray(s.hidden));return {rev:0,state:V2.importV1(v1.record?.state)}}
+let firstBoot=false;
+function loadRegistry(){const v2=readRegistry(registryPaths,V2.validRegistry);if(v2.record)return {...v2.record,state:V2.upgradeRegistry(v2.record.state)};if(v2.exists)throw Error('V2 registry unreadable; files retained.');firstBoot=true;const v1=readRegistry(v1Paths,s=>s?.version===1&&Array.isArray(s.manual)&&Array.isArray(s.hidden));return {rev:0,state:V2.importV1(v1.record?.state)}}
 function saveRegistry(state){const next={rev:record.rev+1,state};local.writeString(registryPaths[next.rev%2],JSON.stringify(next));record=next}
 function managers(){const out=[{fm:local,label:'On My iPhone'}];try{out.push({fm:FileManager.iCloud(),label:'iCloud'})}catch(_){}return out}
 function arcadeURL(key){return 'scriptable:///run?scriptName='+encodeURIComponent(self)+'&arcadeCart='+encodeURIComponent(key)}
 function runURL(name){return 'scriptable:///run?scriptName='+encodeURIComponent(name)}
 async function notice(title,message){const a=new Alert();a.title=title;a.message=message;a.addAction('OK');await a.presentAlert()}
 let record,problem=null;try{record=loadRegistry()}catch(e){problem=String(e.message||e)}
-let scripts=[],games=[],warnings=[],folders=[],storeEntries=[],storeRows=[],migrationRows=[],migrationStatus="Scan standalone scripts when ready.",storeStatus="Open the store to check for cartridges.";
+let scripts=[],games=[],warnings=[],folders=[],storeEntries=[],storeRows=[],migrationRows=[],migrationStatus="Scan standalone scripts when ready.",storeStatus="Open the store to check for cartridges.",networkStatus=Beta.prefs(record?.state).offline?"Offline mode":"Not checked",systemInfo=null;
 function refresh(){const m=managers(),d=V2.folderDiscovery(m);folders=d.folders;scripts=V2.discoverStandalone(self,m);games=V2.catalog(d.folders,scripts,record.state,self);warnings=d.warnings}
-function snapshot(pending,openPage=null){return {openPage,migration:migrationRows.map(Migration.publicRow),migrationStatus,games:games.map(g=>V2.publicGame(g,record.state)),scripts:scripts.map(s=>s.name),last:record.state.last,queuedLaunch:pending?.key||pending?.operation||null,warnings,store:storeRows.map(({id,title,genre,icon,kind,version,developer,official,state,detail,removable,source,hidden})=>({id,title,genre,icon,kind,version,developer,official,state,detail,removable,source,hidden})),storeStatus,sources:sourceList()}}
+function snapshot(pending,openPage=null){return {openPage,settings:Beta.prefs(record.state),networkStatus,systemInfo,version:Beta.VERSION,migration:migrationRows.map(Migration.publicRow),migrationStatus,games:games.map(g=>V2.publicGame(g,record.state)),scripts:scripts.map(s=>s.name),last:record.state.last,queuedLaunch:pending?.key||pending?.operation||null,warnings,store:storeRows.map(({id,title,genre,icon,kind,version,developer,official,state,detail,removable,source,hidden,bytes,description})=>({id,title,genre,icon,kind,version,developer,official,state,detail,removable,source,hidden,bytes,description:Beta.description({id,description}),installedVersion:folders.find(g=>g.id===id)?.version||(games.some(g=>g.script==='cart:'+id&&g.mode==='standalone')?'Unknown (standalone)':null)})),storeStatus,sources:sourceList()}}
 function sourceList(){return (Array.isArray(record?.state?.sources)?record.state.sources:[]).filter(Store.sourceOK).filter(x=>x!==Store.OFFICIAL&&x!==Store.MAIN).slice(0,8)}
 function storeRefreshRows(){storeRows=Store.find(storeEntries,folders,local).map(e=>({...e,hidden:record.state.hidden.includes('cart:'+e.id)}))}
 async function loadStore(){
- let official=Store.parse(STORE_CATALOG,Store.OFFICIAL,true),notes=[];
- try{official=Store.parse(JSON.parse(await Store.fetchText(Store.OFFICIAL,200000)),Store.OFFICIAL,true)}
- catch(_){try{official=Store.parse(JSON.parse(await Store.fetchText(Store.MAIN,200000)),Store.MAIN,true)}catch(_){notes.push('Offline official catalog (bundled)')}}
+ let official=Store.parse(STORE_CATALOG,Store.OFFICIAL,true),notes=[],offline=Beta.prefs(record.state).offline;networkStatus=offline?'Offline mode':'Catalog unavailable';
+ if(offline)notes.push('Offline mode · bundled catalog');else try{official=Store.parse(JSON.parse(await Store.fetchText(Store.OFFICIAL,200000)),Store.OFFICIAL,true);networkStatus='Official catalog reached'}
+ catch(_){try{official=Store.parse(JSON.parse(await Store.fetchText(Store.MAIN,200000)),Store.MAIN,true);networkStatus='Official catalog reached'}catch(_){notes.push('Offline official catalog (bundled)')}}
  const seen=new Set(official.map(e=>e.id)),all=[...official];
- for(const url of sourceList())try{const list=Store.parse(JSON.parse(await Store.fetchText(url,200000)),url);for(const e of list){if(seen.has(e.id)){notes.push('Duplicate '+e.id+' ignored');continue}seen.add(e.id);all.push(e)}}catch(_){notes.push('Unavailable source: '+url.split('/').slice(3,5).join('/'))}
- storeEntries=all;refresh();storeRefreshRows();storeStatus=notes.length?notes.join(' · '):'Catalog checked · '+all.length+' available';
+ for(const url of offline?[]:sourceList())try{const list=Store.parse(JSON.parse(await Store.fetchText(url,200000)),url);for(const e of list){if(seen.has(e.id)){notes.push('Duplicate '+e.id+' ignored');continue}seen.add(e.id);all.push(e)}}catch(_){notes.push('Unavailable source: '+url.split('/').slice(3,5).join('/'))}
+ storeEntries=all;refresh();storeRefreshRows();storeStatus=(notes.length?notes.join(' · '):'Catalog checked · '+all.length+' available')+' · '+storeRows.filter(e=>e.state==='update').length+' different builds';
 }
 async function storeAction(a){
  if(a.type==='storeRefresh'){await loadStore();return}
@@ -80,6 +81,7 @@ async function storeAction(a){
   Store.uninstall(local,e);delete next.trust[key];if(next.last===key)next.last=null;
   storeStatus=e.title+' archived. Native saves retained.';
  }else if(a.type==='storeInstall'){
+  if(Beta.prefs(record.state).offline)throw Error('Disable offline mode before downloading a cartridge.');
   if(!['install','update'].includes(e.state))throw Error('This cartridge is not eligible for store installation.');
   const expected=e.state==='update'?Store.gitBlob(local.readString(existing.entryPath)).blob:null;
   const code=await Store.fetchText(e.url,5*1024*1024);Store.verify(e,code);
@@ -121,7 +123,7 @@ async function migrationAfterClose(request){
 function markLaunch(g){const next=JSON.parse(JSON.stringify(record.state));if(V2.changeRegistry(next,{type:'launch',script:g.script},games,self))saveRegistry(next)}
 async function runCartridge(request){
  refresh();const g=games.find(x=>x.script===request.key);if(!g){await notice('Cartridge unavailable','Refresh the library and check the installation.');return true}
- if(request.standalone||g.mode==='standalone'){
+ if(Beta.shouldStandalone(record.state,g,scripts,request)){
   if(!g.standalone){await notice('No standalone script','Install the game separately in Scriptable.');return true}
   try{markLaunch(g);Safari.open(runURL(g.standalone));return false}catch(e){await notice('Could not launch',String(e.message||e));return true}
  }
@@ -170,6 +172,9 @@ async function showLibrary(openPage=null){
     const raw=await view.evaluateJavaScript('window.takeAction()',false);if(closed||!raw)return;
     action=JSON.parse(String(raw));
     if(action.type==='refresh'){pending=null;refresh()}
+    else if(action.type==='systemInspect'){pending=null;refresh();systemInfo=Beta.inspect(local,folders,games)}
+    else if(action.type==='settings'){pending=null;const next=JSON.parse(JSON.stringify(record.state));if(!Beta.settings(next,action.patch))throw Error('Invalid settings.');saveRegistry(next);if(Beta.prefs(next).offline)networkStatus='Offline mode';else if(networkStatus==='Offline mode')networkStatus='Not checked';feedback='Settings saved.'}
+    else if(action.type==='onboard'){pending=null;const next=JSON.parse(JSON.stringify(record.state));next.onboarded=true;saveRegistry(next);firstBoot=false;feedback='Setup complete.'}
     else if(action.type==='cancelLaunch')pending=null;
     else if(action.type==='backup'){pending=null;const b=Backups.create(local);feedback=b.count?'Backup verified: '+b.count+' checkpoint files.':'No local save files to back up.'}
     else if(action.type==='restore'){pending={operation:'restore'}}
@@ -206,7 +211,7 @@ else{
  try{
   const requested=typeof args!=='undefined'&&args.queryParameters?.arcadeCart;
   let keep=true;if(requested&&games.some(g=>g.script===requested))keep=await runCartridge({key:requested,standalone:false});
-  let openPage=null;while(keep){refresh();if(openPage==='migration')scanMigration();const request=await showLibrary(openPage);openPage=null;if(!request)break;if(request.operation==='restore'){await restoreBackup();continue}if(['migrationArchive','migrationRestore'].includes(request.operation)){await migrationAfterClose(request);openPage='migration';continue}keep=await runCartridge(request);if(request.migrationTest){migrationStatus='Folder test ended. Confirm your saved progress before archiving.';openPage='migration'}}
+  let openPage=firstBoot&&!requested?'welcome':null;while(keep){refresh();if(openPage==='migration')scanMigration();const request=await showLibrary(openPage);openPage=null;if(!request)break;if(request.operation==='restore'){await restoreBackup();continue}if(['migrationArchive','migrationRestore'].includes(request.operation)){await migrationAfterClose(request);openPage='migration';continue}keep=await runCartridge(request);if(request.migrationTest){migrationStatus='Folder test ended. Confirm your saved progress before archiving.';openPage='migration'}}
  }catch(e){await notice('Pocket Arcade V2',String(e.message||e))}
  Script.complete()
 }
