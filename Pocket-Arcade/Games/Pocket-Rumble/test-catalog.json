@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "schema": 1,
+      "id": "pocket-rumble",
+      "title": "Pocket Rumble",
+      "genre": "Robot arena fighter",
+      "icon": "game",
+      "entry": "pocketRumble.js",
+      "kind": "game",
+      "version": "1.0.1",
+      "developer": "Adel Sliman",
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/860e8b7fd3d15f843f14061cada1c9e86a0d9d16/Pocket-Arcade/Games/Pocket-Rumble/pocketRumble.js",
+      "blob": "fe46bd3e80a5bed819e89c8c24aaf706b5fa8cb9",
+      "bytes": 24436
+    }
+  ]
+}
