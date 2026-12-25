@@ -2,7 +2,7 @@
 // These must be at the very top of the file. Do not edit.
 // icon-color: dark-green; icon-glyph: sf:suit.spade.fill;
 // @pocket-arcade {"title":"Pocket Solitaire","genre":"Classic card puzzles","icon":"puzzle"}
-// Pocket Solitaire 1.0.1 • offline cartridge
+// Pocket Solitaire 1.1.0 • offline cartridge
 __ENGINE__
 const E=Solitaire(),PAGE=__PAGE__,fm=FileManager.local(),paths=[0,1].map(i=>fm.joinPath(fm.documentsDirectory(),'pocket-solitaire-v1-'+i+'.json'));
 function load(){let records=[],exists=false;for(const p of paths){try{if(fm.fileExists(p)){exists=true;let r=JSON.parse(fm.readString(p));if(Number.isSafeInteger(r.rev)&&r.rev>=0&&E.validProfile(r.state))records.push(r)}}catch(e){}}records.sort((a,b)=>b.rev-a.rev);if(records.length)return records[0];if(exists)throw Error('Both save checkpoints are unreadable. Original files are preserved.');return {rev:0,state:E.profile()}}
