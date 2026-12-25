@@ -13,9 +13,9 @@ handheld console with its own growing library of games.
 No accounts. No advertisements. No microtransactions.
 Just games.
 
-## Pocket Arcade V2.1
+## Pocket Arcade V2.2
 
-**Firmware 2.1.0 expands the library to sixteen official games.** The original V1 launcher remains available and your old scripts and saves stay in place.
+**Firmware 2.2.0 supports new official games through catalog updates, without rebuilding the launcher.** The initial library contains sixteen games. The original V1 launcher remains available and your old scripts and saves stay in place.
 
 ### Install V2 (one script)
 

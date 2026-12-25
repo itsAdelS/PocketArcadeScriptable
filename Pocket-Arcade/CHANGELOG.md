@@ -1,5 +1,14 @@
 # Pocket Arcade V2 changelog
 
+## 2.2.0 — Dynamic official releases (device-test candidate)
+
+- Official catalog can register new games without firmware changes; trusted repository path and pinned integrity checks remain mandatory.
+- Existing V2.0 and V2.1 catalogs remain compatible. New releases use store-catalog-v22.json.
+- Dynamic official games can adopt matching test installs, archive and update safely; a locally edited or conflicting install is protected.
+- Validated cached catalog for offline use; future namespaced save checkpoint pairs included in backup/recovery.
+- Catalog generator and release check no longer require a fixed cartridge count.
+
+
 ## 2.1.0 — Expanded library (device-test candidate)
 
 - Sixteen official games plus Museum: Solitaire, Casino, Kaiju and Forge graduate from test catalogs.

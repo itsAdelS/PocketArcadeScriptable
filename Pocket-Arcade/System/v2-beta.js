@@ -1,6 +1,6 @@
 // Beta-only presentation/preferences. Existing registry and save formats are unchanged.
 const Beta=(()=>{
-const VERSION='2.1.0';
+const VERSION='2.2.0';
 const descriptions={
  'rift-hopper':'Leap past hazards and chase your best distance.',
  'pocket-depths':'Roll dice, navigate dungeon floors and survive encounters.',
@@ -33,6 +33,7 @@ function safeSize(fm,p){try{if(!fm.fileExists(p)||fm.isDirectory(p)||!V2.ready(f
 function inspect(local,folders,games){
  let bytes=0,available=0;for(const g of folders){const n=safeSize(g.fm,g.entryPath);if(n!==null){bytes+=n;available++}}
  const saves=V2.builtins.map(g=>{const slots=V2.legacyPaths(local,g.id).map(p=>safeSize(local,p));return {id:g.id,title:g.title,count:slots.filter(n=>n!==null).length,bytes:slots.reduce((n,x)=>n+(x||0),0)}});
+ try{for(const id of Backups.dynamicIds(local)){const g=folders.find(f=>f.id===id),slots=Backups.slots(id).map(f=>safeSize(local,local.joinPath(local.documentsDirectory(),f)));saves.push({id,title:g?.title||id,count:slots.filter(n=>n!==null).length,bytes:slots.reduce((n,x)=>n+(x||0),0)})}}catch(_){}
  let backups=0;try{backups=Backups.list(local).length}catch(_){}
  return {version:VERSION,games:games.filter(g=>g.kind==='game').length,museum:games.some(g=>g.kind==='museum'),folders:folders.length,available,bytes,backups,saves};
 }
