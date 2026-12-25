@@ -57,20 +57,22 @@ let record,problem=null;try{record=loadRegistry()}catch(e){problem=String(e.mess
 let scripts=[],games=[],warnings=[],folders=[],storeEntries=[],storeRows=[],migrationRows=[],migrationStatus="Scan standalone scripts when ready.",storeStatus="Open the store to check for cartridges.",networkStatus=Beta.prefs(record?.state).offline?"Offline mode":"Not checked",systemInfo=null,diagnosticReport=null;
 function refresh(){const m=managers(),d=V2.folderDiscovery(m);folders=d.folders;scripts=V2.discoverStandalone(self,m);games=V2.catalog(d.folders,scripts,record.state,self);warnings=d.warnings}
 function snapshot(pending,openPage=null){return {openPage,settings:Beta.prefs(record.state),networkStatus,systemInfo,diagnosticReport,version:Beta.VERSION,migration:migrationRows.map(Migration.publicRow),migrationStatus,games:games.map(g=>V2.publicGame(g,record.state)),scripts:scripts.map(s=>s.name),last:record.state.last,queuedLaunch:pending?.key||pending?.operation||null,warnings,store:storeRows.map(({id,title,genre,icon,kind,version,developer,official,state,detail,removable,source,hidden,bytes,description})=>({id,title,genre,icon,kind,version,developer,official,state,detail,removable,source,hidden,bytes,description:Beta.description({id,description}),installedVersion:folders.find(g=>g.id===id)?.version||(games.some(g=>g.script==='cart:'+id&&g.mode==='standalone')?'Unknown (standalone)':null)})),storeStatus,sources:sourceList()}}
-function sourceList(){return (Array.isArray(record?.state?.sources)?record.state.sources:[]).filter(Store.sourceOK).filter(x=>x!==Store.OFFICIAL&&x!==Store.MAIN&&x!==Store.PREVIEW&&!Store.promotedSource(x)).slice(0,8)}
+function sourceList(){return (Array.isArray(record?.state?.sources)?record.state.sources:[]).filter(Store.sourceOK).filter(x=>x!==Store.OFFICIAL&&x!==Store.MAIN&&x!==Store.PREVIEW&&!Store.promotedSource(x,storeEntries)).slice(0,8)}
 function storeRefreshRows(){storeRows=Store.find(storeEntries,folders,local).map(e=>({...e,hidden:record.state.hidden.includes('cart:'+e.id)}))}
 async function loadStore(){
- let official=Store.parse(STORE_CATALOG,Store.OFFICIAL,true),notes=[],offline=Beta.prefs(record.state).offline;networkStatus=offline?'Offline mode':'Catalog unavailable';
- if(offline)notes.push('Offline mode · bundled catalog');else try{official=Store.parse(JSON.parse(await Store.fetchText(Store.MAIN,200000)),Store.MAIN,true);networkStatus='Official catalog reached'}
- catch(_){try{official=Store.parse(JSON.parse(await Store.fetchText(Store.PREVIEW,200000)),Store.PREVIEW,true);networkStatus='V2.1 preview catalog reached'}catch(_){notes.push('Offline official catalog (bundled)')}}
+ const cached=Store.cached(local);let official=cached||Store.parse(STORE_CATALOG,Store.OFFICIAL,true),notes=[],offline=Beta.prefs(record.state).offline;networkStatus=offline?'Offline mode':'Catalog unavailable';
+ if(offline)notes.push(cached?'Offline mode · cached catalog':'Offline mode · bundled catalog');else {
+  let received=null;for(const url of [Store.MAIN,Store.PREVIEW])try{const doc=JSON.parse(await Store.fetchText(url,Store.CATALOG_MAX));official=Store.parse(doc,url,true);received=doc;networkStatus=url===Store.MAIN?'Official catalog reached':'V2.2 preview catalog reached';break}catch(_){}
+  if(received){try{Store.remember(local,received)}catch(_){notes.push('Catalog cache unavailable')}}else notes.push(cached?'Offline official catalog (cached)':'Offline official catalog (bundled)');
+ }
  const seen=new Set(official.map(e=>e.id)),all=[...official];
- for(const url of offline?[]:sourceList())try{const list=Store.parse(JSON.parse(await Store.fetchText(url,200000)),url);for(const e of list){if(seen.has(e.id)){notes.push('Duplicate '+e.id+' ignored');continue}seen.add(e.id);all.push(e)}}catch(_){notes.push('Unavailable source: '+url.split('/').slice(3,5).join('/'))}
+ for(const url of offline?[]:sourceList().filter(url=>!Store.promotedSource(url,official)))try{const list=Store.parse(JSON.parse(await Store.fetchText(url,200000)),url);for(const e of list){if(seen.has(e.id)){notes.push('Duplicate '+e.id+' ignored');continue}seen.add(e.id);all.push(e)}}catch(_){notes.push('Unavailable source: '+url.split('/').slice(3,5).join('/'))}
  storeEntries=all;refresh();storeRefreshRows();storeStatus=(notes.length?notes.join(' · '):'Catalog checked · '+all.length+' available')+' · '+storeRows.filter(e=>e.state==='update').length+' different builds';
 }
 async function storeAction(a){
  if(a.type==='storeRefresh'){await loadStore();return}
  if(a.type==='sourceAdd'||a.type==='sourceRemove'){
-  const url=String(a.url||'').trim(),sources=sourceList();if(a.type==='sourceAdd'){if(!Store.sourceOK(url)||url===Store.OFFICIAL||url===Store.MAIN||url===Store.PREVIEW||Store.promotedSource(url)||sources.includes(url)||sources.length>=8)throw Error('Use a unique raw GitHub catalog JSON URL (max 8).');sources.push(url)}
+  const url=String(a.url||'').trim(),sources=sourceList();if(a.type==='sourceAdd'){if(!Store.sourceOK(url)||url===Store.OFFICIAL||url===Store.MAIN||url===Store.PREVIEW||Store.promotedSource(url,storeEntries)||sources.includes(url)||sources.length>=8)throw Error('Use a unique raw GitHub catalog JSON URL (max 8).');sources.push(url)}
   else if(!sources.includes(url))throw Error('Source not registered.');
   const next=JSON.parse(JSON.stringify(record.state));next.sources=sources.filter(x=>a.type!=='sourceRemove'||x!==url);saveRegistry(next);await loadStore();return
  }

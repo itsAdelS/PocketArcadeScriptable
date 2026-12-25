@@ -1,4 +1,4 @@
-# Pocket Arcade 2.1 — Expanded library
+# Pocket Arcade 2.2 — Dynamic cartridge releases
 
 This is a **backwards-compatible launcher**. The original Pocket Arcade script and individual games remain unchanged. The goal is a gradual, backwards-compatible transition to an organized cartridge library.
 
@@ -15,7 +15,7 @@ The launcher does not automatically execute downloaded or discovered third-party
 
 Menu → System / Saves → Diagnostics generates a report from the current library. Inspect the preview and use Copy report to put the exact report on your clipboard. Nothing is transmitted automatically. It lists official installed cartridge IDs, recognized version formats, storage type, settings and category counts for discovery warnings. Custom entries and sources are counted rather than named. Raw errors, paths, source URLs, trust fingerprints, device identifiers and save contents are omitted. Include the report and reproduction steps in a GitHub issue only if you choose to share it.
 
-The official store checks the main-branch catalog first, then the V2.1 device-test branch, then the bundled catalog. The internal official installation-source identity remains compatible with prior alpha/beta markers. No migration of save content or game source changes in V2.0.
+The official store checks the main-branch catalog first, then the V2.2 device-test branch, then the bundled catalog. The internal official installation-source identity remains compatible with prior alpha/beta markers. No migration of save content or game source changes in V2.0.
 
 ## Beta 1 system polish
 
@@ -67,7 +67,7 @@ Use a unique lowercase kebab-case ID; entry is a single .js filename in the same
 
 ## Cartridge Store (Alpha 3.1)
 
-Open Cartridge Store from the library. Its official catalog contains twelve games and the museum. Check for updates fetches the main catalog, falls back to the V2 development branch, then to the bundled catalog if offline. The catalog lists pinned GitHub commit URLs, UTF-8 byte counts and Git blob checksums. A differing installed entry is shown as a different build available, not necessarily a newer semantic version. Downloads require an explicit install/update confirmation; they never execute automatically. First launch still requires approval of the downloaded source.
+Open Cartridge Store from the library. Its official catalog initially contains sixteen games and the museum. Check for updates fetches the main catalog, falls back to the V2 development branch, then to the bundled catalog if offline. The catalog lists pinned GitHub commit URLs, UTF-8 byte counts and Git blob checksums. A differing installed entry is shown as a different build available, not necessarily a newer semantic version. Downloads require an explicit install/update confirmation; they never execute automatically. First launch still requires approval of the downloaded source.
 
 The store writes into local Scriptable documents only. It may update an official local folder with a matching manifest and entry, retaining old entry and manifest in `Pocket-Arcade/Store-Archive`. Existing standalone scripts and iCloud or noncanonical folder installs remain untouched. Store-managed installations can be archived (not permanently deleted); native saves are retained. Community cartridges should keep saves outside their installation directory. Removing a community source only unregisters its catalog; scripts already installed remain. Re-add its source to manage them again. If an update fails, the previous files are restored where possible; interrupted transactions can be recovered from Store-Archive in Files. Archive folders can grow and are not automatically purged.
 
@@ -115,7 +115,7 @@ Tests cover manifests, discovery, deduplication, legacy aliases, registry migrat
 
 ### Refreshing the official catalog
 
-After game changes are committed to Git, run `node Pocket-Arcade/generate-store-catalog.cjs <full-game-commit-sha>` in the repository, then rebuild and commit the catalog and launcher. This avoids self-referential commit URLs. The generator currently expects the original twelve games and museum; expand that list and V2 built-ins deliberately when adding official cartridges.
+After game changes are committed to Git, run `node Pocket-Arcade/generate-store-catalog.cjs <full-game-commit-sha>` in the repository, then commit the V2.2 catalog; rebuild the launcher only for firmware changes or to refresh its bundled offline catalog. This avoids self-referential commit URLs. The generator currently expects the original twelve games and museum; expand that list and V2 built-ins deliberately when adding official cartridges.
 
 ### Store controller navigation (Alpha 3.1)
 
@@ -124,3 +124,11 @@ From the library, open Menu and press SELECT to enter the store. Up/down selects
 ## Upgrading from 2.0
 
 Replace the existing launcher script in place (keep its name). The versioned v21 catalog preserves compatibility with older 2.0 launchers. Open the store and check for updates. Test-source installs for Solitaire, Casino, Kaiju and Forge show Update even when the code is identical: the operation adopts the official build in place, archives prior cartridge files, and refreshes trust. Local edits or conflicts are not overwritten. Existing game saves stay at their original paths. The four test sources are hidden from the source list because they have graduated to the official catalog. Update Museum to 2.1.0 and visit the Arcade Annex. Backups now include the four new game checkpoint pairs.
+
+## Releasing a new official cartridge (2.2 and later)
+
+1. Build a self-contained game in Pocket-Arcade/Games/<folder> with a schema-1 cartridge.json. Use a unique lowercase kebab-case ID and commit the tested game.
+2. During testing use a dedicated test-catalog.json on feature/<id>. For automatic adoption, use the same ID, entry filename and the final repository folder.
+3. After device approval, generate System/store-catalog-v22.json from the full game commit SHA using generate-store-catalog.cjs. Review the pinned URLs, exact blob hashes, byte sizes, metadata and catalog diff; commit the catalog in the same release PR. Merge the PR. Existing 2.2 launchers see the new game after Check for updates, with no firmware replacement. Keep old store-catalog.json and store-catalog-v21.json compatible with older launchers.
+4. Players explicitly install or update. First-run source trust remains required. No code runs during catalog refresh. The catalog is capped at 512 entries and 1 MiB; downloads are capped at 5 MiB. The official catalog is fetched from this repository, with a validated cached or bundled fallback.
+5. For all future games use native checkpoint filenames pocket-arcade-game-<id>-v1-0.json and pocket-arcade-game-<id>-v1-1.json, with {rev,state}. Backup/restoration supports this reserved namespace even if the cartridge is archived; older saves remain unchanged. Museum is independent: add a read-only adapter and publish a Museum cartridge update when desired, without firmware changes.

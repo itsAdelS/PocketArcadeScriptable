@@ -37,7 +37,7 @@ Script.complete();
 
 Folder cartridges are hosted inside the launcher during app runs. The user taps Done on the launcher to begin the queued game, and Done on the game to return. The host intercepts Script.complete so that it does not end the entire launcher. Keep each entry compatible with ordinary standalone Scriptable execution too. Avoid reopening the launcher recursively. Keep HTML local where possible and release timers or other resources when your game ends.
 
-Use your own stable, namespaced save filenames. Do not write other cartridges' saves or the V2 registry. Official game saves still use their original native paths, and community-managed saves are not included in Alpha 2 backups. If using checkpoint pairs, write and verify the inactive slot before relying on it. WebView storage may depend on the origin; native files are preferable for durable saves.
+Use your own stable, namespaced save filenames. Do not write other cartridges' saves or the V2 registry. Existing official games retain their original native paths. New official games must use the reserved local pair pocket-arcade-game-<id>-v1-0.json and pocket-arcade-game-<id>-v1-1.json with {rev,state}; V2.2 backs up and restores these without a per-game allowlist. Other community-managed paths are not automatically backed up. If using checkpoint pairs, write and verify the inactive slot before relying on it. WebView storage may depend on the origin; native files are preferable for durable saves.
 
 ## Trust and lifecycle
 
@@ -54,8 +54,12 @@ Create a JSON file in your public GitHub repository with schema 1 and an entries
 - `blob`: Git blob SHA-1 (from `git rev-parse COMMIT:path/to/game.js`).
 - `bytes`: exact UTF-8 byte count (from `git cat-file -s COMMIT:path/to/game.js`).
 
-Publish the catalog after the cartridge commit. Share the raw URL to the catalog JSON (a branch URL is allowed for catalog discovery). Use a unique ID that does not collide with existing official or community cartridges. Only self-contained single-file JavaScript entries are installed in Alpha 3. Persist community saves outside the cartridge folder so archiving/reinstalling does not hide them. Catalogs are never executed and the user must approve the entry before running it. Catalog checksums are not code signatures.
+Publish the catalog after the cartridge commit. Share the raw URL to the catalog JSON (a branch URL is allowed for catalog discovery). Use a unique ID that does not collide with existing official or community cartridges. Only self-contained single-file JavaScript entries are installed. Persist community saves outside the cartridge folder so archiving/reinstalling does not hide them. Catalogs are never executed and the user must approve the entry before running it. Catalog checksums are not code signatures.
 
 ## Reporting cartridge issues
 
 Provide your cartridge ID and manifest version, a description of the steps to reproduce, and the launcher diagnostic report if you choose. Diagnostics do not include custom script names or source URLs. Do not include personal data, secrets, or save contents.
+
+## Official releases (V2.2+)
+
+The official catalog is System/store-catalog-v22.json on main. A new game manifest and its tested entry are committed first, then the generated pinned catalog is committed in the same release PR before merge. Use node Pocket-Arcade/generate-store-catalog.cjs <full commit SHA>. V2.2 users refresh the Store to discover the release. No launcher rebuild is needed for catalog-only releases. Test-store adoption requires the exact same-repository feature/<id>/Pocket-Arcade/Games/<folder>/test-catalog.json source and an unmodified installed entry. The old catalogs remain frozen for compatibility.

@@ -20,3 +20,9 @@ const restored=Backups.restoreMissing(fm,snapshot);assert.deepEqual(restored,['r
 const tampered=JSON.parse(JSON.stringify(snapshot));tampered.entries[0].raw='fake';assert(!Backups.validate(tampered));assert.throws(()=>Backups.restoreMissing(fm,tampered));
 const traversal=JSON.parse(JSON.stringify(snapshot));traversal.entries[0].file='../evil';assert(!Backups.validate(traversal));
 console.log('PASS verified backups, no unrelated files, missing-only recovery, corrupt and tampered entries protected, no overwrite');
+const dynamic='/docs/pocket-arcade-game-example-future-cart-v1-0.json',other='/docs/pocket-arcade-game-example-future-cart-v1-1.json';
+files.set(dynamic,raw);files.set('/docs/pocket-arcade-registry-v2-0.json','private registry');files.set('/docs/pocket-arcade-game-pocket-pool-v1-0.json','reserved existing id');
+const expanded=Backups.capture(fm);assert(Backups.validate(expanded));assert(expanded.entries.some(x=>x.id==='example-future-cart'));assert(!expanded.entries.some(x=>x.file.includes('registry')||x.file==='pocket-arcade-game-pocket-pool-v1-0.json'));
+const forged=JSON.parse(JSON.stringify(expanded));const dynEntry=forged.entries.find(x=>x.id==='example-future-cart');dynEntry.file='pocket-arcade-registry-v2-0.json';assert(!Backups.validate(forged));
+files.delete(dynamic);files.set(other,raw);assert(!Backups.candidates(fm,expanded).some(x=>x.id==='example-future-cart'));files.delete(other);assert(Backups.restoreMissing(fm,expanded).includes(dynamic.split('/').pop()));assert.equal(files.get(dynamic),raw);
+console.log('PASS future-game save namespace, backup inclusion, missing-only restore and unrelated file protection');
