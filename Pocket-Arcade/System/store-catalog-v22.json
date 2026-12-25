@@ -209,11 +209,11 @@
       "icon": "game",
       "entry": "pocketRumble.js",
       "kind": "game",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "developer": "Adel Sliman",
-      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/53849203941a37e96f94c85099aae798478a22c5/Pocket-Arcade/Games/Pocket-Rumble/pocketRumble.js",
-      "blob": "c0d8d7d3a2472e1dceb8a273ae65bbb28d51d5b8",
-      "bytes": 24274
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/860e8b7fd3d15f843f14061cada1c9e86a0d9d16/Pocket-Arcade/Games/Pocket-Rumble/pocketRumble.js",
+      "blob": "fe46bd3e80a5bed819e89c8c24aaf706b5fa8cb9",
+      "bytes": 24436
     },
     {
       "schema": 1,
