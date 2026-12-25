@@ -223,12 +223,12 @@
       "icon": "puzzle",
       "entry": "pocketSolitaire.js",
       "kind": "game",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "developer": "Adel Sliman",
-      "description": "Offline Klondike and Spider solitaire with daily deals, undo, hints and win-unlocked themes.",
-      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/28468cc9aee22a9f768d253a7017e7bbca963de2/Pocket-Arcade/Games/Pocket-Solitaire/pocketSolitaire.js",
-      "blob": "e02724d8a70edc3d3ea81860fb4935238e92751d",
-      "bytes": 33082
+      "description": "Offline Klondike, Spider and Clockwork solitaire with daily deals, undo, hints and win-unlocked themes.",
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/f2f22cb74966e5f5240cbf31c242fa6d31c72326/Pocket-Arcade/Games/Pocket-Solitaire/pocketSolitaire.js",
+      "blob": "f4896eb38c12d0c201c4acc5d92d11252df481ab",
+      "bytes": 43089
     },
     {
       "schema": 1,
