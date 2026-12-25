@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "schema": 1,
+      "id": "pocket-solitaire-clockwork-test",
+      "title": "Solitaire 1.1 Test",
+      "genre": "Clockwork Solitaire preview",
+      "icon": "puzzle",
+      "entry": "pocketSolitaireClockworkTest.js",
+      "kind": "game",
+      "version": "1.1.0",
+      "developer": "Adel Sliman",
+      "description": "Isolated test copy; uses separate saves from the official cartridge.",
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/34253e0c13cff4a73d088992c16ef51fcaa5c929/Pocket-Arcade/Games/Pocket-Solitaire-Clockwork-Test/pocketSolitaireClockworkTest.js",
+      "blob": "8d2302cf909032c3b52fb8c7eeee0d301316bf65",
+      "bytes": 43104
+    }
+  ]
+}
