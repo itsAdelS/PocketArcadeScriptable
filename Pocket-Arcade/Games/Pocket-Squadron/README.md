@@ -1,5 +1,5 @@
 # Pocket Squadron — Campaign Expansion
-Development cartridge v0.4.0. Original offline vertical scrolling shooter for Pocket Arcade V2.2.
+Development cartridge v0.5.0. Original offline vertical scrolling shooter for Pocket Arcade V2.2.
 
 ## Campaign
 | Mission | Environment | Miniboss | Major boss | Reward |
@@ -10,14 +10,20 @@ Development cartridge v0.4.0. Original offline vertical scrolling shooter for Po
 | 04 Blackout | Nighttime industrial metropolis | Switchback | Goliath | Phantom, Mission 05 |
 | 05 Whiteout | Arctic research ruins | Icewarden | Kraken | Cyclone, Mission 06 |
 | 06 Emberfall | Volcanic foundry | Crucible | Colossus | Inferno, Mission 07 |
-| 07 Event Horizon | Orbital perimeter | Parallax | Zenith | Eclipse |
+| 07 Event Horizon | Orbital perimeter | Parallax | Zenith | Eclipse, Mission 08 |
+| 08 Iron Tide | Sunset naval armada | Cutlass | Dreadnought | Mission 09 |
+| 09 Thunderhead | Stormfront aerial assault | Thunderclap | Typhon | Mission 10 |
+| 10 Deepstrike | Subterranean machine complex | Borer | Cerberus | Campaign milestone |
 
-Clear any difficulty to unlock the corresponding aircraft and next mission. Sentinel additionally requires an S rank on Mission 04 or 05 and a Mission 05 clear. Sovereign additionally requires an S rank on Mission 06 or 07 and a Mission 07 clear. Falcon, Wraith and Titan are available at the start. Drag to move; guns fire automatically. The special button recharges over time. Collect P (weapon level), E (special energy), S (shield), and + (repair). Destroy all six major boss components to expose the core. Each component has its own attacks. Rail Lance pierces a straight corridor, Chain Storm jumps between up to eight targets, and Missile Swarm launches guided missiles.
+Clear any difficulty to unlock the corresponding aircraft and next mission. Sentinel additionally requires an S rank on Mission 04 or 05 and a Mission 05 clear. Sovereign additionally requires an S rank on Mission 06 or 07 and a Mission 07 clear. Falcon, Wraith and Titan are available at the start. Drag to move; guns fire automatically. The special button recharges over time. Collect P (weapon level), E (special energy), S (shield), and + (repair). Destroy all major boss components to expose the core. Each component has its own attacks. Rail Lance pierces a straight corridor, Chain Storm jumps between up to eight targets, and Missile Swarm launches guided missiles.
 
 Arrow keys or WASD move; Space triggers special; Escape pauses. Bluetooth gamepad: left stick moves, A activates special, Start pauses (WebView Gamepad API availability varies on iOS).
 
 ## Progression and saves
 The existing official V2.2 two-slot save names and version are unchanged. Legacy aggregate totals, scores, best rank and fastest clear are retained, and an earlier clear grants Mission 02 and Viper. Only the most recent successful legacy result can be imported individually because v0.1 did not store individual ranks. New flights maintain best rank, score, fastest clear and clear count per aircraft, mission and difficulty. View the matrix through Flight Records. Saves checkpoint every three seconds and on pause/results. The cartridge does not resume mid-flight. No network after installation. Original synthesized sound effects; no soundtrack.
+
+## v0.5.0 changes
+Incremental touch tracking removes edge overshoot and cancels pending motion when a drag reverses. Movement uses a normalized elliptical speed cap: horizontal speed +22%, downward speed +18%, upward speed unchanged. Touch displacement gain +13%; keyboard/controller use the same axis gains. All aircraft base stats and special ability timings remain unchanged. Iron Tide adds a sunset fleet and Dreadnought, whose surviving catapults and lift launch fighters directly from its flight deck. Thunderhead adds rolling storm scenery, visible lightning lane warnings and Typhon with independently moving escort modules. Deepstrike adds scrolling mechanical corridors, warned shutter gaps, and Cerberus with independently moving, distinctly armed heads. Seven new enemy types, staggered and pincer formations, six new boss encounters, 10 missions and 360 record slots. Save schema unchanged.
 
 ## v0.4.0 changes
 A compact hangar with a centered aircraft, neighboring previews, wraparound arrows and swipe, locked craft inspection and explicit launch gating. Mission selection uses arrows and a named dropdown; flight records use a separate mission dropdown and scrollable matrix. Inferno fires close-range plasma and a piercing Plasma Nova; Eclipse charges and releases a sustained wide Solar Lance; Sovereign alternates three attack systems and combines them in eight-second Arsenal Overdrive. Emberfall features Colossus with telescoping hammer arms; Event Horizon features Zenith with six rotating arrays. Both bosses warn before firing a fixed dangerous energy lane in their final phase. All twelve aircraft, seven missions, 14 boss encounters and 252 record slots. Fixed direct-target specials not correctly listing exposed boss cores. No change to save schema or gameplay toolbar clearance.
@@ -29,4 +35,4 @@ Phantom deploys firing holographic decoys that intercept hostile rounds; Cyclone
 Three mechanically distinct new aircraft with original sprites, two new scrolling environments and timelines, five additional enemy/miniboss types, two original multiphase major bosses, campaign gates and mission records. Retains the v0.1.1 Scriptable native toolbar clearance.
 
 ## Tests
-Run node test-engine.cjs and node test-ui.cjs in this folder. The first simulates all 84 Cadet aircraft/mission combinations with invulnerability enabled and checks a Veteran clear, special abilities, boss components and shielding, progression and legacy migration; the second exercises carousel navigation, locked selection, mission dropdown, record matrix, drawing and save bridge with a mock DOM. Actual iPhone playtesting is required for balance, visual quality, layout and performance. This is a feature-branch test build; the remaining eight campaign missions, survival and boss rush remain future work.
+Run node test-engine.cjs and node test-ui.cjs in this folder. The first simulates all 120 Cadet aircraft/mission combinations with invulnerability enabled and checks a Veteran clear, directional movement and edge reversal, new hazards and boss behavior, special abilities, boss components and shielding, progression and legacy migration; the second exercises carousel navigation, locked selection, mission dropdown, record matrix, drawing and save bridge with a mock DOM. Actual iPhone playtesting is required for balance, visual quality, layout and performance. This is a feature-branch test build; the remaining five campaign missions, survival and boss rush remain future work.
