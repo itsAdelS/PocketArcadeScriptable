@@ -9,12 +9,12 @@
       "icon": "space",
       "entry": "pocketSquadron.js",
       "kind": "game",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "developer": "Adel Sliman",
-      "description": "Complete fifteen-mission campaign, twelve distinct aircraft, thirty boss encounters, a three-phase final boss and persistent flight records.",
-      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/098240bdf2ea07935be790d9237e763785598d24/Pocket-Arcade/Games/Pocket-Squadron/pocketSquadron.js",
-      "blob": "ace81e3bfce2d3c5271a3fb3f2d00a51085b2218",
-      "bytes": 170919
+      "description": "Fifteen-mission campaign, twelve aircraft, thirty bosses, and unlockable Endless Survival and Boss Rush with independent flight records.",
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/8f23c04602f2c2fa0a10c480f515d1580774c3a7/Pocket-Arcade/Games/Pocket-Squadron/pocketSquadron.js",
+      "blob": "7560c642d30e546ac5f8837dbc51593a2bfff0de",
+      "bytes": 180369
     }
   ]
 }
