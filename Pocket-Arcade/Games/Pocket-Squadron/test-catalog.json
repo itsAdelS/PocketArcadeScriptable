@@ -9,12 +9,12 @@
       "icon": "space",
       "entry": "pocketSquadron.js",
       "kind": "game",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "developer": "Adel Sliman",
-      "description": "Operation Breakwater test sortie: three unique aircraft, coastal formations, Ironclad and the component-based Leviathan boss.",
-      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/8616bf1d97e3b8161b7962643393c4bc05e9a677/Pocket-Arcade/Games/Pocket-Squadron/pocketSquadron.js",
-      "blob": "0d5138124eda4caadb2b91f5f24d66c81bf3288d",
-      "bytes": 49069
+      "description": "Three original campaign missions, six aircraft, six major/miniboss encounters, earned unlocks and detailed mission records.",
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/0c5e4d218bcc41622fe91f674bed6be272332ae5/Pocket-Arcade/Games/Pocket-Squadron/pocketSquadron.js",
+      "blob": "15a7b04edc44fb9b5d182588873b9e9ffdf55e2c",
+      "bytes": 74069
     }
   ]
 }
