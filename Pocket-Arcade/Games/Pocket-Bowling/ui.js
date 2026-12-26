@@ -25,11 +25,68 @@ function pinVisual(){
  const g=new T.LatheGeometry(profile,24),white=new T.MeshPhysicalMaterial({color:skin.body,roughness:.26,metalness:.01,clearcoat:.35,clearcoatRoughness:.22});let body=new T.Mesh(g,white);body.position.y=-E.PIN_COM;group.add(body);
  for(let y of [.236,.257]){const m=new T.Mesh(new T.CylinderGeometry(.030,.031,.012,24,1,true),satin(skin.stripe,.33));m.position.y=y-E.PIN_COM;group.add(m)}scene.add(group);return group
 }
-let trailDots=[],trailHistory=[],trailAt=0,ballMaterials=[],shotFrames=[],lastStrikeReplay=null,replayStart=0,replayIndex=0;
+let trailRibbons=[],trailHistory=[],trailAt=0,ballMaterials=[],shotFrames=[],lastStrikeReplay=null,replayStart=0,replayIndex=0;
+// Two continuous mesh strips cross at the path center, like a soft glowing
+// comet tail. All buffers are allocated once, not once per render frame.
+const TRAIL_POINTS=48,TRAIL_DISTANCE=3.25,TRAIL_LIFE=.62;
+function buildTrail(){
+ const mask=tex(128,128,(c,w,h)=>{
+  let edge=c.createLinearGradient(0,0,w,0);
+  [[0,0],[.12,.045],[.28,.24],[.43,.72],[.5,1],[.57,.72],[.72,.24],[.88,.045],[1,0]].forEach(([p,a])=>edge.addColorStop(p,"rgba(255,255,255,"+a+")"));
+  c.fillStyle=edge;c.fillRect(0,0,w,h);
+  c.globalCompositeOperation="destination-in";
+  let fade=c.createLinearGradient(0,0,0,h);[[0,.94],[.12,1],[.38,.8],[.72,.28],[1,0]].forEach(([p,a])=>fade.addColorStop(p,"rgba(255,255,255,"+a+")"));
+  c.fillStyle=fade;c.fillRect(0,0,w,h);c.globalCompositeOperation="source-over";
+ });
+ const indexes=[];for(let i=0;i<TRAIL_POINTS-1;i++){let a=i*2;indexes.push(a,a+1,a+2,a+1,a+3,a+2)}
+ for(const layer of [{wide:1,opacity:.75,vertical:false},{wide:.9,opacity:.47,vertical:true},{wide:.36,opacity:.78,vertical:false}]){
+  const g=new T.BufferGeometry();
+  g.setAttribute("position",new T.BufferAttribute(new Float32Array(TRAIL_POINTS*6),3).setUsage(T.DynamicDrawUsage));
+  g.setAttribute("uv",new T.BufferAttribute(new Float32Array(TRAIL_POINTS*4),2).setUsage(T.DynamicDrawUsage));
+  g.setAttribute("color",new T.BufferAttribute(new Float32Array(TRAIL_POINTS*6),3).setUsage(T.DynamicDrawUsage));
+  g.setIndex(indexes);g.setDrawRange(0,0);
+  const m=new T.MeshBasicMaterial({map:mask,vertexColors:true,side:T.DoubleSide,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:layer.opacity,toneMapped:false});
+  const mesh=new T.Mesh(g,m);mesh.name="trail-ribbon";mesh.visible=false;mesh.frustumCulled=false;mesh.renderOrder=2;scene.add(mesh);trailRibbons.push({mesh,...layer});
+ }
+}
+function updateTrail(b,trail){
+ const rolling=phase==="rolling"&&!!trail.color,hide=()=>trailRibbons.forEach(r=>{r.mesh.visible=false;r.mesh.geometry.setDrawRange(0,0)});
+ if(!rolling){trailHistory.length=0;hide();return}
+ const t=world.time;
+ if(!b.removed){
+  let last=trailHistory[0],dist=last?Math.hypot(b.p.x-last.x,b.p.y-last.y,b.p.z-last.z):Infinity;
+  if(dist>.045||t-trailAt>.045){trailAt=t;trailHistory.unshift({x:b.p.x,y:b.p.y,z:b.p.z,t});if(trailHistory.length>TRAIL_POINTS-1)trailHistory.pop()}
+ }
+ while(trailHistory.length&&t-trailHistory.at(-1).t>TRAIL_LIFE)trailHistory.pop();
+ if(trailHistory.length<2){hide();return}
+ let points=trailHistory,first=points[0],headDist=Math.hypot(b.p.x-first.x,b.p.y-first.y,b.p.z-first.z);
+ if(!b.removed&&headDist>.002)points=[{x:b.p.x,y:b.p.y,z:b.p.z,t},...points];
+ const path=[{...points[0],d:0}];let distance=0;
+ // Clip at a fixed length, inserting an interpolated end so that the tail
+ // never jumps by a complete segment as older points leave the history.
+ for(let i=1;i<points.length;i++){
+  let a=points[i-1],p=points[i],step=Math.hypot(p.x-a.x,p.y-a.y,p.z-a.z);if(step<.001)continue;
+  if(distance+step>=TRAIL_DISTANCE){let f=(TRAIL_DISTANCE-distance)/step;path.push({x:a.x+(p.x-a.x)*f,y:a.y+(p.y-a.y)*f,z:a.z+(p.z-a.z)*f,d:TRAIL_DISTANCE});distance=TRAIL_DISTANCE;break}
+  distance+=step;path.push({...p,d:distance})
+ }
+ if(path.length<2||distance<.035){hide();return}
+ const tint=new T.Color(trail.color),white=new T.Color(0xffffff),color=new T.Color(),vanish=b.removed?Math.max(0,1-(t-first.t)/.26):1;
+ for(const r of trailRibbons){
+  const g=r.mesh.geometry,positions=g.attributes.position,uvs=g.attributes.uv,colors=g.attributes.color;
+  for(let i=0;i<path.length;i++){
+   const p=path[i],a=path[Math.max(0,i-1)],q=path[Math.min(path.length-1,i+1)],dx=q.x-a.x,dz=q.z-a.z,l=Math.hypot(dx,dz)||1,f=p.d/distance,width=(.008+.118*Math.pow(1-f,.78))*r.wide;
+   const y=Math.max(.023,p.y*(1-.65*f));
+   if(trail.name==="Prism")color.setHSL((.08+t*.30+f*.66)%1,.92,.60);else color.copy(tint);
+   if(r.wide<.5)color.lerp(white,.48);
+   for(let j=0;j<2;j++){const side=j===0?-1:1,k=i*2+j;positions.setXYZ(k,p.x+(r.vertical?0:side*dz/l*width),r.vertical?Math.max(.008,y+side*width):y+.003*(r.wide<.5),p.z+(r.vertical?0:-side*dx/l*width));uvs.setXY(k,j,1-f);colors.setXYZ(k,color.r,color.g,color.b)}
+  }
+  positions.needsUpdate=uvs.needsUpdate=colors.needsUpdate=true;g.setDrawRange(0,(path.length-1)*6);r.mesh.material.opacity=r.opacity*vanish;r.mesh.visible=vanish>0;
+ }
+}
 function build(){
  const theme=E.loadout(state).alley,style=state.shop.alley;
  if(scene){const materials=new Set(ballMaterials),geos=new Set(),textures=new Set();scene.traverse(o=>{if(o.geometry)geos.add(o.geometry);for(const m of [].concat(o.material||[])){materials.add(m);for(let v of Object.values(m))if(v&&v.isTexture)textures.add(v)}});for(const m of materials)for(const v of Object.values(m))if(v&&v.isTexture)textures.add(v);geos.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose())}
- pinMeshes=[];trailDots=[];trailHistory=[];ballMaterials=[];lastStrikeReplay=null;
+ pinMeshes=[];trailRibbons=[];trailHistory=[];ballMaterials=[];lastStrikeReplay=null;
  scene=new T.Scene();scene.background=new T.Color(theme.background);scene.fog=new T.Fog(theme.background,18,35);camera=new T.PerspectiveCamera(55,1,.04,60);
  if(!renderer){renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;host.appendChild(renderer.domElement);window.addEventListener("resize",resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(host);}
  const amb=new T.HemisphereLight(theme.ambient,theme.background,2.0);scene.add(amb);let sun=new T.DirectionalLight(theme.light,style===1?1.5:2.1);sun.position.set(-4,8,7);scene.add(sun);let fill=new T.DirectionalLight(0xb2dded,.7);fill.position.set(4,3,20);scene.add(fill);
@@ -63,7 +120,7 @@ function build(){
  for(const x of [-.715,.715]){box(.27,.30,.75,x,.13,-1.14,trim);box(.32,.08,.55,x,.31,-1.10,dark);box(.31,.23,.22,x,.50,-1.45,trim);box(.24,.13,.025,x,.57,-1.56,new T.MeshBasicMaterial({color:0x8abfac}))}
  let ballMat=new T.MeshPhysicalMaterial({map:marble(E.loadout(state).ball.color,state.shop.ball),roughness:.16,metalness:.12,clearcoat:1,clearcoatRoughness:.11});ballMesh=new T.Group();ballMesh.add(new T.Mesh(new T.SphereGeometry(E.BALL_R,32,24),ballMat));ballMaterials=[ballMat,new T.MeshPhysicalMaterial({map:marble(),roughness:.16,metalness:.12,clearcoat:1})];let holes=[[-.33,.84,-.42],[.02,.87,-.50],[-.18,.48,-.86]];for(let a of holes){let n=new T.Vector3(...a).normalize(),o=new T.Mesh(new T.CircleGeometry(.013,16),new T.MeshBasicMaterial({color:0x06151e,side:T.DoubleSide}));o.position.copy(n.clone().multiplyScalar(E.BALL_R+.0005));o.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),n);ballMesh.add(o)}scene.add(ballMesh);ballShadow=shadow(.32,.52);
  guide=new T.Group();for(let i=0;i<13;i++){let d=new T.Mesh(new T.CircleGeometry(.016,12),new T.MeshBasicMaterial({color:0xf9df9b,transparent:true,opacity:.9-i*.05}));d.rotation.x=-Math.PI/2;d.position.y=.008;guide.add(d)}scene.add(guide);
- for(let i=0;i<10;i++){let m=pinVisual(),s=shadow(.22,.36);pinMeshes.push({m,s})}const tg=new T.SphereGeometry(.038,8,6);for(let i=0;i<18;i++){let o=new T.Mesh(tg,new T.MeshBasicMaterial({color:E.loadout(state).trail.color||"#ffffff",transparent:true,opacity:(1-i/18)*.48,depthWrite:false}));o.visible=false;scene.add(o);trailDots.push(o)}resize();
+ for(let i=0;i<10;i++){let m=pinVisual(),s=shadow(.22,.36);pinMeshes.push({m,s})}buildTrail();resize();
 }
 function resize(){if(!renderer)return;let w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 function position(){return -Number($("position").value)/100}
@@ -147,8 +204,7 @@ function updateReplay(){const elapsed=(now-replayStart)*.5,frames=lastStrikeRepl
 function snapCamera(){camera.position.set(world.ball.p.x*.45,1.02,-2.05);look.set(0,.26,7.0);camera.lookAt(look)}
 function render(dt){
  let b=world.ball,trail=E.loadout(state,player()?.kind==="cpu").trail;
- if(phase==="rolling"&&!b.removed&&trail.color&&now-trailAt>.035){trailAt=now;trailHistory.unshift([b.p.x,b.p.y,b.p.z]);trailHistory.length=Math.min(trailHistory.length,18)}
- trailDots.forEach((o,i)=>{let v=trailHistory[i];o.visible=!!v&&phase==="rolling"&&!!trail.color;if(o.visible){o.position.set(...v);o.scale.setScalar(1-i*.039);if(trail.name==="Prism")o.material.color.setHSL((now*.4+i*.085)%1,.8,.65)}});
+ updateTrail(b,trail);
  ballMesh.visible=!b.removed&&phase!=="done";ballMesh.position.set(b.p.x,b.p.y,b.p.z);ballMesh.quaternion.set(b.q.x,b.q.y,b.q.z,b.q.w);ballShadow.visible=ballMesh.visible;ballShadow.position.set(b.p.x,.008,b.p.z);
  for(let i=0;i<10;i++){let o=pinMeshes[i],p=world.pins[i];o.m.visible=o.s.visible=!!p&&!p.removed;if(p&&!p.removed){o.m.position.set(p.p.x,p.p.y,p.p.z);o.m.quaternion.set(p.q.x,p.q.y,p.q.z,p.q.w);o.s.visible=p.p.z<E.PIT_START&&p.p.y>=-.04;o.s.position.set(p.p.x,.007,p.p.z)}}
  if(["ready","cpuWait","handoff","menu"].includes(phase)){cameraGoal.set(b.p.x*.45,1.02,-2.05);lookGoal.set(0,.26,7)}
