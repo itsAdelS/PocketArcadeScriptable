@@ -4,15 +4,19 @@ const code=src.slice(src.indexOf("function createSquadronEngine"),src.indexOf("/
 const gradient={addColorStop(){}};
 const canvasctx=new Proxy({createLinearGradient:()=>gradient},{get:(t,p)=>p in t?t[p]:()=>{}});
 const map={},queue=[];
-function node(id){return map[id]??= {id,width:64,height:64,style:{},dataset:{},textContent:"",innerHTML:"",hidden:false,onclick:null,disabled:false,getContext:()=>canvasctx,addEventListener(){},querySelector:()=>node(id+"child"),getBoundingClientRect(){return {left:0,top:0,width:320,height:480}}}}
-const doc={getElementById:node,createElement:()=>({width:0,height:0,getContext:()=>canvasctx}),querySelectorAll:s=>s==="[data-preview]"?["falcon","wraith","titan"].map(k=>({...node("p"+k),dataset:{preview:k}})):[],addEventListener(){}};
+function node(id){return map[id]??={id,width:64,height:64,style:{},dataset:{},textContent:"",innerHTML:"",hidden:false,onclick:null,disabled:false,getContext:()=>canvasctx,addEventListener(){},querySelector:()=>node(id+"child"),getBoundingClientRect(){return {left:0,top:0,width:320,height:480}}}}
+const datasets={preview:["falcon","wraith","titan","viper","tempest","barracuda"],ship:["falcon","wraith","titan","viper","tempest","barracuda"],mission:["1","2","3"],mode:["CADET","ACE","VETERAN"],recordmission:["1","2","3"],recordmode:["CADET","ACE","VETERAN"]};
+const doc={getElementById:node,createElement:()=>({width:0,height:0,getContext:()=>canvasctx}),querySelectorAll:s=>{const key=s.slice(6,-1);return (datasets[key]||[]).map(k=>{let n=node(key+"-"+k);n.dataset[key]=k;return n})},addEventListener(){}};
 const win={addEventListener(){}};
 const ctx=vm.createContext({document:doc,window:win,Math,Date,console,navigator:{getGamepads:()=>[]},requestAnimationFrame:f=>queue.push(f)});
-vm.runInContext(code+"\nwindow.INITIAL=createSquadronEngine().initialSave();squadronUI(createSquadronEngine());",ctx);
-assert(node("panel").innerHTML.includes("OPERATION BREAKWATER"));
-assert(node("launch").onclick);queue.shift()(16);
-node("launch").onclick();assert(node("overlay").hidden);let first;win.nextAction(a=>first=a);assert.equal(first.type,"report");
-for(let i=0;i<120;i++)queue.shift()(32+i*16);
+vm.runInContext(code+"\nwindow.INITIAL=createSquadronEngine().initialSave();window.INITIAL.clearedMissions=[1,2];squadronUI(createSquadronEngine());",ctx);
+assert(node("panel").innerHTML.includes("OPERATION BREAKWATER"));assert(node("panel").innerHTML.includes("VIPER"));
+queue.shift()(16);node("mission-2").onclick();assert(node("panel").innerHTML.includes("DUST MERIDIAN"));queue.shift()(24);
+node("ship-viper").onclick();assert(node("panel").innerHTML.includes("V-04 VIPER"));
+node("records").onclick();assert(node("panel").innerHTML.includes("Flight records"));node("recordmission-3").onclick();node("recordmode-VETERAN").onclick();node("hangar").onclick();
+node("mission-3").onclick();assert(node("panel").innerHTML.includes("SKY CITADEL"));queue.shift()(32);
+node("launch").onclick();assert(node("overlay").hidden);let first;win.nextAction(a=>first=a);assert.equal(first.type,"report");assert.equal(first.mission,3);assert.equal(first.ship,"viper");
+for(let i=0;i<120;i++)queue.shift()(48+i*16);
 node("special").onclick();queue.shift()(2000);
 node("pause").onclick();assert(!node("overlay").hidden);assert(node("panel").innerHTML.includes("Awaiting orders"));
-console.log("PASS: canvas creation, hangar layout, start, game frames, special, pause and report bridge (mock DOM).");
+console.log("PASS: six hangar previews, mission selection, rank matrix, mission 3 canvas frames, Viper special, pause and report bridge (mock DOM).");
