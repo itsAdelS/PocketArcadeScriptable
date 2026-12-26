@@ -1,8 +1,8 @@
 const fs=require("fs"),vm=require("vm"),assert=require("assert"),Three=require("./three.min.js");
-const nodes={},calls=[],queue=[];let wallCount=0;const g={addColorStop(){}};const ctx=new Proxy({createLinearGradient:()=>g,createRadialGradient:()=>g},{get:(t,p)=>p in t?t[p]:()=>{}});
+const nodes={},calls=[],queue=[];let wallCount=0,visibleRibbons=[];const g={addColorStop(){}};const ctx=new Proxy({createLinearGradient:()=>g,createRadialGradient:()=>g},{get:(t,p)=>p in t?t[p]:()=>{}});
 function node(id){return nodes[id]??={value:"0",innerHTML:"",textContent:"",hidden:false,disabled:false,style:{},clientWidth:370,clientHeight:450,appendChild(){},setPointerCapture(){},getContext:()=>ctx}}
 const doc={getElementById:node,createElement:t=>({width:1,height:1,getContext:()=>ctx}),addEventListener(){}};
-const T={...Three,WebGLRenderer:class {constructor(){this.domElement={};}setPixelRatio(){}setSize(){}render(s,c){s.updateMatrixWorld(true);c.updateMatrixWorld();wallCount=s.children.filter(o=>o.name==="kickback").length;assert(c.position.toArray().every(Number.isFinite));calls.push(c.position.z)}}};
+const T={...Three,WebGLRenderer:class {constructor(){this.domElement={};}setPixelRatio(){}setSize(){}render(s,c){s.updateMatrixWorld(true);c.updateMatrixWorld();wallCount=s.children.filter(o=>o.name==="kickback").length;visibleRibbons=s.children.filter(o=>o.name==="trail-ribbon"&&o.visible);assert(c.position.toArray().every(Number.isFinite));calls.push(c.position.z)}}};
 let ms=0;const win={THREE:T,devicePixelRatio:1,addEventListener(){},__bowlingBoot:{ready:false,error:""}};
 const context=vm.createContext({window:win,document:doc,console,performance:{now:()=>ms},Date,Math,requestAnimationFrame:f=>queue.push(f),ResizeObserver:undefined});
 const engine=fs.readFileSync(__dirname+"/engine.js","utf8"),ui=fs.readFileSync(__dirname+"/ui.js","utf8");vm.runInContext(engine+"\nwindow.INITIAL=createBowlingEngine().initial();"+ui,context);
@@ -30,3 +30,8 @@ for(let i=1;i<=5;i++){node("nextitem").onclick();node("equipitem").onclick();ass
 node("shop-ball").onclick();node("previtem").onclick();node("equipitem").onclick();assert.equal(ps.shop.ball,23);node("shop-pin").onclick();node("nextitem").onclick();node("equipitem").onclick();assert.equal(ps.shop.pin,1);node("shop-trail").onclick();node("nextitem").onclick();node("equipitem").onclick();assert.equal(ps.shop.trail,1);
 node("shop-achievements").onclick();assert(node("end").innerHTML.includes("Hall of Fame"));node("closeshop").onclick();assert.equal(win.__bowlingTest.phase,"ready");win.nextAction(a=>saved=a);assert.equal(saved.state.shop.alley,5);assert.equal(saved.state.shop.ball,23);assert.equal(saved.state.shop.trail,1);
 console.log("PASS: shop locked equipment, six modeled alley builds, ball/pin/trail selections, award list, return to play and persisted loadout.");
+
+// Ribbon trail: real indexed geometry, connected strips, soft mask, taper, bounded length.
+win.__bowlingTest.roll(.8,.005);tick(90);assert.equal(visibleRibbons.length,3);
+for(const o of visibleRibbons){const g=o.geometry,count=g.drawRange.count,p=g.attributes.position,uv=g.attributes.uv,n=count/6;assert(n>=2&&n<48);assert(g.index&&o.material.map&&o.material.transparent&&!o.material.depthWrite);assert(g.index.array.slice(0,6).join(",")==="0,1,2,1,3,2");assert.equal(uv.getY(0),1);assert(Math.abs(uv.getY(n*2))<.001);for(let i=0;i<(n+1)*2;i++)assert([p.getX(i),p.getY(i),p.getZ(i)].every(Number.isFinite));let head=Math.hypot(p.getX(0)-p.getX(1),p.getY(0)-p.getY(1),p.getZ(0)-p.getZ(1)),tail=Math.hypot(p.getX(n*2)-p.getX(n*2+1),p.getY(n*2)-p.getY(n*2+1),p.getZ(n*2)-p.getZ(n*2+1));assert(head>tail*3)}
+tick(1000);assert.equal(visibleRibbons.length,0);console.log("PASS: continuous indexed trail ribbons, finite vertices, taper, fade UV, soft-mask material and cleanup after roll.");
