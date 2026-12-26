@@ -9,12 +9,12 @@
       "icon": "space",
       "entry": "pocketSquadron.js",
       "kind": "game",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "developer": "Adel Sliman",
-      "description": "Seven original campaign missions, all twelve distinct aircraft, fourteen boss encounters, compact swipe hangar and persistent flight records.",
-      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/7c553158204edf7cf6abddb866a1231b1cfb131b/Pocket-Arcade/Games/Pocket-Squadron/pocketSquadron.js",
-      "blob": "66e990cdfd90c7a3057384df209519687f43e640",
-      "bytes": 119650
+      "description": "Ten campaign missions, twelve distinct aircraft, twenty boss encounters, improved responsive lateral and downward controls and persistent flight records.",
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/4f301e789fc98e3a2621bb65213d1faf998ee2ff/Pocket-Arcade/Games/Pocket-Squadron/pocketSquadron.js",
+      "blob": "9b8c293beb03592010035e3f9ac18f67e0dca9d9",
+      "bytes": 141157
     }
   ]
 }
