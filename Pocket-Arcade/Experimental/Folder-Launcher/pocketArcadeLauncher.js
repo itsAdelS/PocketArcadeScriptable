@@ -9,15 +9,18 @@
 //   New games show up on their own, marked NEW. Recognized are
 //     - Scriptable scripts (.js) that show a WebView, and
 //     - plain web games (.html; index.html if a folder has several files).
-// - Games run inside this script. Whatever they save to Scriptable's main folder, localStorage
-//   included, goes to "Pocket-Arcade/Saves/" instead. The game files are not changed.
+// - A folder with a cartridge.json (schema 1) shows exactly the game named in "entry".
+// - Games run inside this script. Neither the game files nor their saves are moved or changed:
+//   a game sees the same progress here, in Pocket Arcade V2 and when started on its own.
+// - The launcher keeps its own state (last played, cache) in "Pocket-Arcade/Launcher/".
 // - Optional header in a game:
 //     // @pocket-arcade {"title":"My Game","genre":"Puzzle","icon":"puzzle"}
 //   icon: game, dungeon, runner, space, puzzle, pet
 
 const FOLDER = 'Pocket-Arcade';
-const SAVE_FOLDER = 'Saves';
-const SKIP_DIRS = ['saves', 'src', 'test', 'tests', 'node_modules', 'lib', 'libs', 'vendor', 'assets', 'build', 'dist'];
+const DATA_FOLDER = 'Launcher';
+const SKIP_DIRS = ['launcher', 'saves', 'src', 'test', 'tests', 'node_modules', 'lib', 'libs', 'vendor', 'assets', 'build', 'dist',
+  'system', 'development', 'backups', 'store-archive', 'migration-archive', 'migration-staging'];
 const MAX_DEPTH = 5;
 
 // ---------------------------------------------------------------- Pixel art
@@ -45,7 +48,7 @@ SPRITES.runner = SPRITES.rifthopper;
 SPRITES.space = SPRITES.stardrift;
 SPRITES.pet = SPRITES.pocketgrimoire;
 
-// Details for games without a @pocket-arcade header.
+// Details for games without a cartridge.json or @pocket-arcade header.
 const KNOWN = {
   pocketdepths: { title: 'Pocket Depths', genre: 'Dice roguelike' },
   rifthopper: { title: 'Rift Hopper', genre: 'Endless runner' },
@@ -64,7 +67,6 @@ const sleep = ms => new Promise(done => {
 });
 const within = (promise, ms) => Promise.race([Promise.resolve(promise).catch(() => null), sleep(ms).then(() => null)]);
 const json = v => JSON.stringify(v === undefined ? null : v).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-const bare = p => String(p).replace(/^\/private(?=\/var\/)/, '').replace(/\/+$/, '');
 const prettify = s => s.replace(/[-_]+/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/\b[a-z]/g, c => c.toUpperCase()).trim();
 // On older systems, iCloud files that are not downloaded yet are named ".name.icloud".
 const realName = n => { const m = /^\.(.+)\.icloud$/.exec(n); return m ? m[1] : n; };
@@ -85,9 +87,8 @@ function locate() {
 }
 const { fm, folder } = locate();
 const ROOT = fm.joinPath(fm.documentsDirectory(), folder);
-const SAVES = fm.joinPath(ROOT, SAVE_FOLDER);
-const STATE_FILE = fm.joinPath(SAVES, '_arcade.json');
-const DOCS = managers.map(m => m.documentsDirectory());
+const DATA = fm.joinPath(ROOT, DATA_FOLDER);
+const STATE_FILE = fm.joinPath(DATA, '_arcade.json');
 
 const ensureDir = p => { if (!fm.fileExists(p)) fm.createDirectory(p, true); };
 const downloaded = p => { try { return fm.fileExists(p) && (!fm.isFileStoredIniCloud(p) || fm.isFileDownloaded(p)); } catch (_) { return fm.fileExists(p); } };
@@ -98,17 +99,17 @@ async function fetchFile(p, ms = 12000) {
 
 // ---------------------------------------------------------------- Log
 
-// Set DEBUG to true to log the last few runs to Saves/_log.txt. Every step is written immediately,
+// Set DEBUG to true to log the last few runs to Launcher/_log.txt. Every step is written immediately,
 // so the file also shows how far the launcher got if it hangs.
 const DEBUG = false;
-const LOG_FILE = fm.joinPath(SAVES, '_log.txt');
+const LOG_FILE = fm.joinPath(DATA, '_log.txt');
 const started = Date.now();
 let logText = null;
 function log(text) {
   if (!DEBUG || config.runsInWidget) return;
   try {
     if (logText === null) {
-      ensureDir(SAVES);
+      ensureDir(DATA);
       let old = '';
       try { if (downloaded(LOG_FILE)) old = fm.readString(LOG_FILE); } catch (_) {}
       logText = old.split('\n=== ').slice(-4).join('\n=== ').slice(-12000) + '\n=== ' + new Date().toISOString() + ' ' + Device.systemName() + ' ' + Device.systemVersion() + '\n';
@@ -133,7 +134,7 @@ let stateSafe = true; // false: the file is still in iCloud, so do not overwrite
 let firstRun = true;
 
 async function loadState() {
-  const exists = fm.fileExists(SAVES) && fm.listContents(SAVES).map(realName).includes('_arcade.json');
+  const exists = fm.fileExists(DATA) && fm.listContents(DATA).map(realName).includes('_arcade.json');
   if (!exists) return;
   firstRun = false;
   if (!await fetchFile(STATE_FILE, config.runsInWidget ? 3000 : 12000)) { stateSafe = false; return; }
@@ -146,31 +147,60 @@ async function loadState() {
 function saveState() {
   const text = JSON.stringify(state);
   if (!stateSafe || text === stateText) return;
-  try { ensureDir(SAVES); fm.writeString(STATE_FILE, text); stateText = text; } catch (e) { console.warn('Pocket Arcade: ' + message(e)); }
+  try { ensureDir(DATA); fm.writeString(STATE_FILE, text); stateText = text; } catch (e) { console.warn('Pocket Arcade: ' + message(e)); }
 }
 
-/** All game files below Pocket-Arcade, as paths relative to that folder. */
-function findFiles(rel = '', depth = 0) {
+/** Checks a cartridge.json against schema 1. Returns null if it is not valid. */
+function parseManifest(text) {
+  let m;
+  try { m = JSON.parse(text); } catch (_) { return null; }
+  if (!m || m.schema !== 1 || !clip(m.title, 40)) return null;
+  if (typeof m.id !== 'string' || !/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(m.id)) return null;
+  if (typeof m.entry !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._ -]*\.js$/i.test(m.entry)) return null; // a file name, not a path
+  if (!['game', 'museum'].includes(m.kind || 'game')) return null;
+  return { title: clip(m.title, 40), genre: clip(m.genre, 40), icon: m.icon, entry: m.entry };
+}
+const warned = new Set(); // report a broken folder once, not on every scan
+const stampOf = p => { try { const d = fm.modificationDate(p); return String(d ? Math.floor(d.getTime() / 1000) : 0); } catch (_) { return ''; } };
+
+/** All games below Pocket-Arcade as { path, manifest }, with paths relative to that folder. */
+async function findFiles(rel = '', depth = 0) {
   const dir = rel ? fm.joinPath(ROOT, rel) : ROOT;
   let names;
-  try { names = fm.listContents(dir).map(realName); } catch (_) { return []; }
-  const scripts = [], pages = [], below = [];
-  for (const name of Array.from(new Set(names)).sort()) {
-    if (name.startsWith('.')) continue;
-    const path = rel ? rel + '/' + name : name;
-    if (/\.js$/i.test(name)) scripts.push(path);
-    else if (/\.html?$/i.test(name)) pages.push(path);
-    else if (depth < MAX_DEPTH && !SKIP_DIRS.includes(name.toLowerCase()) && fm.isDirectory(fm.joinPath(ROOT, path))) below.push(...findFiles(path, depth + 1));
+  try { names = Array.from(new Set(fm.listContents(dir).map(realName))).sort(); } catch (_) { return []; }
+  const at = name => rel ? rel + '/' + name : name;
+  if (rel && names.includes('cartridge.json')) {
+    // The manifest decides: other scripts and pages in this folder are sources, not games.
+    const file = fm.joinPath(dir, 'cartridge.json');
+    if (!downloaded(file) && (config.runsInWidget || !await fetchFile(file))) {
+      return Object.keys(state.index).filter(p => p.startsWith(rel + '/')).map(path => ({ path, manifest: null, waiting: true }));
+    }
+    let manifest = null;
+    try { manifest = parseManifest(fm.readString(file)); } catch (_) {}
+    if (!manifest || !names.includes(manifest.entry)) { if (!warned.has(rel)) console.warn('Pocket Arcade: ' + rel + '/cartridge.json is not valid or its entry is missing'); warned.add(rel); return []; }
+    return [{ path: at(manifest.entry), manifest: { ...manifest, stamp: stampOf(file) } }];
   }
-  const index = pages.find(p => /(^|\/)index\.html?$/i.test(p));
+  const scripts = [], pages = [], below = [];
+  for (const name of names) {
+    if (name.startsWith('.')) continue;
+    const path = at(name);
+    if (/\.js$/i.test(name)) scripts.push({ path });
+    else if (/\.html?$/i.test(name)) pages.push({ path });
+    else if (depth < MAX_DEPTH && !SKIP_DIRS.includes(name.toLowerCase()) && fm.isDirectory(fm.joinPath(ROOT, path))) below.push(...await findFiles(path, depth + 1));
+  }
+  const index = pages.find(p => /(^|\/)index\.html?$/i.test(p.path));
   return [...scripts, ...(index ? [index] : pages), ...below];
 }
 
-/** Reads title, genre and symbol from the source. Nothing is executed here. */
-function inspect(path, source) {
+/** Reads title, genre and symbol from the manifest or the source. Nothing is executed here. */
+function inspect(path, source, manifest) {
   const parts = path.split('/'), file = parts[parts.length - 1].replace(/\.(js|html?)$/i, '');
   const html = !/\.js$/i.test(path), base = norm(file);
   if (!html && (/^\/\/ @arcade-launcher/m.test(source.slice(0, 2000)) || base.startsWith('pocketarcade'))) return { game: false };
+  if (manifest) {
+    const own = SPRITES[base] ? base : (Object.prototype.hasOwnProperty.call(SPRITES, manifest.icon) ? manifest.icon : 'game');
+    return { game: true, title: manifest.title, genre: manifest.genre || 'Homebrew game', sprite: own };
+  }
   let tag = {};
   const line = /^\s*\/\/\s*@pocket-arcade\s+(\{.*\})\s*$/m.exec(source.slice(0, 8192));
   if (line) try { tag = JSON.parse(line[1]) || {}; } catch (_) {}
@@ -185,15 +215,14 @@ function inspect(path, source) {
 /** Looks for games. Unchanged files come from the cache. */
 async function scan() {
   const games = [], index = {};
-  for (const path of findFiles()) {
+  for (const { path, manifest, waiting } of await findFiles()) {
     const full = fm.joinPath(ROOT, path), old = state.index[path];
-    const ready = downloaded(full) || (!old && !config.runsInWidget && await fetchFile(full));
+    const ready = !waiting && downloaded(full) || (!old && !config.runsInWidget && await fetchFile(full));
     let entry = old;
     if (ready) {
-      let stamp = '';
-      try { const d = fm.modificationDate(full); stamp = String(d ? Math.floor(d.getTime() / 1000) : 0); } catch (_) {}
+      const stamp = stampOf(full) + (manifest ? '+' + manifest.stamp : '');
       if (!old || old.stamp !== stamp) try {
-        entry = { ...inspect(path, fm.readString(full)), stamp, isNew: old ? !!old.isNew : !firstRun };
+        entry = { ...inspect(path, fm.readString(full), manifest), stamp, isNew: old ? !!old.isNew : !firstRun };
       } catch (_) { if (!old) continue; }
     }
     if (!entry) continue;
@@ -207,68 +236,8 @@ async function scan() {
 }
 const lastGame = games => games.find(g => g.id === state.last) || null;
 
-// ---------------------------------------------------------------- Redirect saves
-
-/** FileManager for a game: "documents" points to Pocket-Arcade/Saves instead of the main folder. */
-function sandbox(gameName) {
-  const initial = new Set(fm.listContents(SAVES).map(realName));
-  const stem = n => n.replace(/\d+(?=\.\w+$)/, '#');
-  const stems = new Set(Array.from(initial).map(stem));
-
-  const map = path => {
-    if (typeof path !== 'string') return path;
-    const p = bare(path);
-    for (const d of DOCS.map(bare)) {
-      if (p === d) return SAVES;
-      if (!p.startsWith(d + '/')) continue;
-      const rel = p.slice(d.length + 1);
-      if (rel === folder) return ROOT;
-      return rel.startsWith(folder + '/') ? fm.joinPath(ROOT, rel.slice(folder.length + 1)) : fm.joinPath(SAVES, rel);
-    }
-    return path;
-  };
-  // Move this game's older saves over from the main folder once, unless there are saves here already.
-  const adopt = path => {
-    if (!path.startsWith(SAVES + '/') || fm.fileExists(path)) return;
-    const name = path.slice(SAVES.length + 1);
-    if (name.includes('/') || !/\.json$/i.test(name) || !norm(name).startsWith(gameName) || stems.has(stem(name)) || initial.has(name)) return;
-    managers.forEach((m, i) => {
-      const from = m.joinPath(DOCS[i], name);
-      if (fm.fileExists(path) || !m.fileExists(from) || m.isDirectory(from)) return;
-      const text = m.readString(from);
-      fm.writeString(path, text);
-      if (fm.readString(path) === text) m.remove(from);
-    });
-  };
-  const READS = ['read', 'readString', 'readImage', 'fileExists', 'fileSize', 'modificationDate', 'creationDate'];
-  const PLAIN = ['joinPath', 'fileName', 'fileExtension', 'bookmarkedPath', 'bookmarkExists'];
-  const wrap = native => new Proxy({}, {
-    get(_, key) {
-      if (key === 'documentsDirectory') return () => SAVES;
-      if (key === 'libraryDirectory') return () => { const p = fm.joinPath(SAVES, 'Library'); ensureDir(p); return p; };
-      const value = native[key];
-      if (typeof value !== 'function') return value;
-      if (PLAIN.includes(key)) return (...a) => value.apply(native, a);
-      const two = key === 'move' || key === 'copy';
-      return (...a) => {
-        if (a.length) a[0] = map(a[0]);
-        if (two) a[1] = map(a[1]);
-        if (READS.includes(key)) try { adopt(a[0]); } catch (e) { console.warn('Pocket Arcade: ' + message(e)); }
-        return value.apply(native, a);
-      };
-    },
-  });
-  return { local: () => wrap(fm), iCloud: () => wrap(fm) };
-}
-
 // ---------------------------------------------------------------- Page parts
 
-/** Replaces localStorage in pages loaded with loadHTML. The content is stored in Saves. */
-const storageScript = saved => `<script>(function(){var d=${json(saved)},m={getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[String(k)]=String(v)},removeItem:function(k){delete d[String(k)]},clear:function(){d={}},key:function(i){var k=Object.keys(d)[i];return k===undefined?null:k}};
-var s=new Proxy({},{get:function(_,k){return k==='length'?Object.keys(d).length:m[k]||(typeof k==='string'&&Object.prototype.hasOwnProperty.call(d,k)?d[k]:undefined)},set:function(_,k,v){d[k]=String(v);return true},deleteProperty:function(_,k){delete d[k];return true},ownKeys:function(){return Object.keys(d)},getOwnPropertyDescriptor:function(_,k){return Object.prototype.hasOwnProperty.call(d,k)?{value:d[k],writable:true,enumerable:true,configurable:true}:undefined},has:function(_,k){return k in d}});
-try{Object.defineProperty(window,'localStorage',{value:s,configurable:true});window.__arcadeStorage=function(){return JSON.stringify(d)}}catch(e){}})()</script>`;
-const withHead = (html, extra) => /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + extra) : /<html[^>]*>/i.test(html) ? html.replace(/<html[^>]*>/i, m => m + extra) : extra + html;
-const READ_STORAGE = `(function(){try{return window.__arcadeStorage?window.__arcadeStorage():JSON.stringify(Object.assign({},localStorage))}catch(e){return null}})()`;
 
 // Slim tab at the left edge: the first tap opens it, the second one returns to the library.
 const BACK_TAB = `(function(){if(document.getElementById('arcade-back'))return 0;
@@ -281,8 +250,8 @@ draw();document.documentElement.appendChild(b);return 1})()`;
 
 // Scriptable handles calls to a page one after another. A call that is never answered blocks all
 // later ones, even on the next page. So never run two calls at once, and never leave a page while
-// a call is pending. The tab and localStorage changes therefore answer the call the game is waiting
-// on. While leaving, there is also a time limit (limit). If the game reports something after that,
+// a call is pending. The tab therefore answers the call the game is waiting on.
+// While leaving, there is also a time limit (limit). If the game reports something after that,
 // the value is kept for its next call.
 const EXIT = '__arcade_back__';
 const shared = (code, limit) => `(function(done){var over=false,timers=[];
@@ -291,7 +260,6 @@ if(window.__arcadeLate){var v=window.__arcadeLate[0];window.__arcadeLate=null;en
 var completion=function(v){if(over){window.__arcadeLate=[v];return}end(v)};
 window.__arcadeExit=function(){end('${EXIT}')};
 if(${limit}){timers.push(setInterval(window.__arcadeExit,${limit}))}else if(window.__arcadeLeave){end('${EXIT}');return 1}
-else if(window.__arcadeStorage){if(window.__arcadeSeen===undefined)window.__arcadeSeen=window.__arcadeStorage();timers.push(setInterval(function(){var t=window.__arcadeStorage();if(t!==window.__arcadeSeen){window.__arcadeSeen=t;end({__arcadeStorage:t})}},1000))}
 ${code}
 ;return 1})(completion)`;
 
@@ -312,13 +280,13 @@ button{font:inherit;font-weight:800;background:#25363c;border:1px solid #536b6d;
 .game canvas{width:48px;height:48px;flex:none;border-radius:7px;background:#102229;image-rendering:pixelated}.info{flex:1;min-width:0}.name{font-size:16px;overflow-wrap:anywhere}.genre{font-size:12px;font-weight:500;color:#a5b6b4;margin-top:2px}.game:active .genre,.game:active .tag{color:inherit}
 .tag{color:#e9bd7a;white-space:nowrap}.tag.new{background:#e9bd7a;color:#18262c;border-radius:5px;padding:3px 6px}
 .empty{border:1px dashed #536b6d;border-radius:11px;padding:20px 16px;line-height:1.5;color:#b4c4c1}.empty b{color:#ebebd9}
-#saves{margin:12px 3px 0;line-height:1.4;overflow-wrap:anywhere}#status{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,8px);width:max-content;max-width:calc(100% - 28px);padding:12px 16px;border-radius:10px;background:#dfbd83;color:#18262c;box-shadow:0 4px 18px #0009;font-size:12px;line-height:1.4;text-align:center;overflow-wrap:anywhere;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,transform .15s}#status.on{opacity:1;visibility:visible;transform:translate(-50%,0)}#status.error{background:#d77e76;letter-spacing:0;font-size:13px}
+#status{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,8px);width:max-content;max-width:calc(100% - 28px);padding:12px 16px;border-radius:10px;background:#dfbd83;color:#18262c;box-shadow:0 4px 18px #0009;font-size:12px;line-height:1.4;text-align:center;overflow-wrap:anywhere;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,transform .15s}#status.on{opacity:1;visibility:visible;transform:translate(-50%,0)}#status.error{background:#d77e76;letter-spacing:0;font-size:13px}
 @media(min-width:700px){.wrap{max-width:860px}.hero{aspect-ratio:3.6}#games{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:no-preference){.game{transition:background .12s}}
 </style></head><body><main class="wrap"><header><h1>POCKET ARCADE</h1><button id="rescan">RESCAN</button></header>
 <div class="hero"><canvas id="hero" aria-hidden="true"></canvas><div class="heroTitle"><span class="sm" id="count"></span><h2>Pick a cartridge.</h2></div></div>
 <button id="resume" class="primary" hidden></button><div class="section sm muted"><span>LIBRARY</span><span id="fresh"></span></div>
-<section id="games"></section><div id="saves" class="sm muted"></div></main><div id="status" class="sm" role="status"></div><script>
+<section id="games"></section></main><div id="status" class="sm" role="status"></div><script>
 'use strict';
 const SPRITES=${json(SPRITES)},COLORS=${json(COLORS)},$=id=>document.getElementById(id);let M={games:[],last:null},busy=false,shown='';
 function sprite(c,name,x,y,k){const rows=SPRITES[name]||SPRITES.game;rows.forEach((row,j)=>[...row].forEach((ch,i)=>{if(COLORS[ch]){c.fillStyle=COLORS[ch];c.fillRect(x+i*k,y+j*k,k,k)}}))}
@@ -329,7 +297,7 @@ let hide=0;function say(text,error,stay){const e=$('status');clearTimeout(hide);
 function play(g){if(busy)return;busy=true;say((g.cloud?'DOWNLOADING ':'LOADING ')+g.title.toUpperCase()+'\\u2026',false,true);document.querySelectorAll('button').forEach(b=>b.disabled=true);go('play',g.id)}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function render(){const list=$('games'),n=M.games.length,last=M.games.find(g=>g.id===M.last),fresh=M.games.filter(g=>g.isNew).length;
- $('count').textContent=n+(n===1?' GAME':' GAMES')+' INSTALLED';$('fresh').textContent=fresh?fresh+' NEW':'';$('saves').textContent='SAVES: '+M.folder.toUpperCase()+'/${SAVE_FOLDER.toUpperCase()}';$('resume').hidden=!last;if(last)$('resume').textContent='CONTINUE '+last.title.toUpperCase();
+ $('count').textContent=n+(n===1?' GAME':' GAMES')+' INSTALLED';$('fresh').textContent=fresh?fresh+' NEW':'';$('resume').hidden=!last;if(last)$('resume').textContent='CONTINUE '+last.title.toUpperCase();
  list.replaceChildren();if(!n){const e=el('div','empty');e.append(el('b','','No games found.'),document.createElement('br'),'Put a game into the folder '+M.folder+'. It will show up here by itself.');list.append(e)}
  for(const g of M.games){const b=el('button','game'+(g===last?' last':'')),c=el('canvas');c.width=c.height=48;c.setAttribute('aria-hidden','true');sprite(c.getContext('2d'),g.sprite,6,6,3);
   const info=el('div','info');info.append(el('div','name',g.title),el('div','genre',g.genre));b.append(c,info);if(g.isNew)b.append(el('span','tag new sm','NEW'));else if(g.cloud)b.append(el('span','tag sm','ICLOUD'));else b.append(el('span','tag','\\u203a'));b.onclick=()=>play(g);list.append(b)}
@@ -391,6 +359,10 @@ function show() {
     emit({ type: 'close' });
   })();
 }
+/** No calls to the page while it is opening, otherwise the view can collapse and stay black. */
+async function animationDone() {
+  while (presented && !closed && (!shownAt || Date.now() - shownAt < PRESENT_AFTER)) await sleep(100);
+}
 /** The view has collapsed: continue with a new one. */
 function replaceView() {
   log('view collapsed, opening a new one');
@@ -406,34 +378,13 @@ const sendModel = (games, text = null, error = false) => view.evaluateJavaScript
 
 async function play(game) {
   log('play ' + game.id);
-  const path = fm.joinPath(ROOT, game.id), base = norm(game.id.split('/').pop().replace(/\.\w+$/, ''));
-  ensureDir(SAVES);
+  const path = fm.joinPath(ROOT, game.id);
+  ensureDir(DATA);
   if (!await fetchFile(path, 30000)) throw Error('The game is still in iCloud. Check your connection and try again.');
-  // To the game, a save that is not downloaded yet would look like no save at all and be overwritten.
-  // Files starting with "_" belong to the launcher and must not block a game.
-  const saves = Array.from(new Set(fm.listContents(SAVES).map(realName))).filter(n => !/^[._]/.test(n) && !fm.isDirectory(fm.joinPath(SAVES, n)));
-  const ready = await Promise.all(saves.map(n => fetchFile(fm.joinPath(SAVES, n))));
-  log('saves ready: ' + ready.filter(Boolean).length + '/' + saves.length);
-  for (const name of saves.filter((n, i) => !ready[i])) {
-    throw Error('A saved game (' + name + ') is still in iCloud. Check your connection and try again.');
-  }
   const source = fm.readString(path), html = !/\.js$/i.test(game.id);
-  // Unique name from the path, so that several index.html files do not collide.
-  const storageFile = fm.joinPath(SAVES, game.id.replace(/\.\w+$/, '').replace(/[^A-Za-z0-9]+/g, '-') + '.storage.json');
-  const usesStorage = html || source.includes('localStorage');
-  let stored = {};
-  if (fm.fileExists(storageFile)) try { stored = JSON.parse(fm.readString(storageFile)) || {}; } catch (_) { throw Error('The saved data ' + SAVE_FOLDER + '/' + fm.fileName(storageFile, true) + ' is unreadable. It was left untouched.'); }
-  let storedText = JSON.stringify(stored), storageReady = false;
-
   let finish, leaving = false;
   const ended = new Promise(done => { finish = done; });
   const me = session = { alive: true, leave };
-  const keepStorage = text => { if (typeof text === 'string' && text !== storedText) { fm.writeString(storageFile, text); storedText = text; } };
-  async function syncStorage() {
-    if (!usesStorage || !storageReady || !me.alive) return;
-    const text = await within(view.evaluateJavaScript(READ_STORAGE, false), 1500);
-    if (me.alive) keepStorage(text);
-  }
   function done() {
     if (!me.alive) return;
     me.alive = false;
@@ -447,19 +398,18 @@ async function play(game) {
     try {
       await within(view.evaluateJavaScript(SUSPEND, false), 1000);
       await sleep(450); // give the game time to save
-      await syncStorage();
     } catch (e) { console.warn(message(e)); }
     done();
   }
-  // Only for games that make no calls of their own (such as plain HTML games): check for the tab and localStorage.
+  // Only for games that make no calls of their own (such as plain HTML games): check for the tab.
   let hooked = false;
   async function watchPage() {
-    for (let n = 1; me.alive && !leaving && !hooked; n++) {
+    while (me.alive && !leaving && !hooked) {
       await sleep(700);
+      await animationDone();
       if (hooked || leaving || !me.alive) return;
       try {
         if (await view.evaluateJavaScript('!!window.__arcadeLeave', false)) return leave();
-        if (n % 3 === 0 && !hooked) await syncStorage();
       } catch (e) { log('watch: ' + message(e)); }
     }
   }
@@ -473,12 +423,6 @@ async function play(game) {
   try {
     if (html) {
       await view.loadFile(path);
-      const now = await view.evaluateJavaScript(READ_STORAGE, false);
-      if (now !== storedText) {
-        await view.evaluateJavaScript('(function(d){try{localStorage.clear();for(var k in d)localStorage.setItem(k,d[k])}catch(e){}return 1})(' + json(stored) + ')', false);
-        await view.loadFile(path);
-      }
-      storageReady = true;
       await view.evaluateJavaScript(BACK_TAB, false);
       opened(); show(); watchPage();
       await ended;
@@ -492,11 +436,10 @@ async function play(game) {
           taken = true;
           this.shouldAllowRequest = null;
         }
-        async after() { alive(); storageReady = true; await view.evaluateJavaScript(BACK_TAB, false); }
+        async after() { alive(); await view.evaluateJavaScript(BACK_TAB, false); }
         async loadHTML(text, baseURL) {
           alive();
-          const page = usesStorage ? withHead(String(text), storageScript(stored)) : String(text);
-          await step('game page', baseURL ? view.loadHTML(page, baseURL) : view.loadHTML(page), 20000);
+          await step('game page', baseURL ? view.loadHTML(String(text), baseURL) : view.loadHTML(String(text)), 20000);
           await this.after();
         }
         async loadFile(p) { alive(); await view.loadFile(p); await this.after(); }
@@ -504,15 +447,15 @@ async function play(game) {
         async loadRequest(r) { alive(); await view.loadRequest(r); await this.after(); }
         async evaluateJavaScript(code, callback) {
           alive();
+          await animationDone();
+          alive();
           if (!callback) { const r = await view.evaluateJavaScript(code, false); alive(); return r; }
           hooked = true;
           for (;;) {
             const value = await view.evaluateJavaScript(shared(code, draining ? 400 : 0), true);
             alive();
-            if (value && value.__arcadeStorage !== undefined) { keepStorage(value.__arcadeStorage); continue; }
             if (value !== EXIT) return value;
             if (draining) { // the game has nothing left to report, no call is pending
-              await syncStorage();
               done();
               throw Error('Game closed');
             }
@@ -532,8 +475,8 @@ async function play(game) {
       const script = { name: () => fm.fileName(path, false), complete() {}, setWidget() {}, setShortcutOutput() {} };
       const load = name => { const own = fm.joinPath(path.slice(0, path.lastIndexOf('/')), String(name).replace(/(\.js)?$/, '.js')); return importModule(fm.fileExists(own) ? own : name); };
       const Async = Object.getPrototypeOf(async function () {}).constructor;
-      const run = new Async('WebView', 'FileManager', 'Script', 'module', 'importModule', 'return (async()=>{\n' + source + '\n})()');
-      const running = run(GameView, sandbox(base), script, { filename: path, exports: {} }, load);
+      const run = new Async('WebView', 'Script', 'module', 'importModule', 'return (async()=>{\n' + source + '\n})()');
+      const running = run(GameView, script, { filename: path, exports: {} }, load);
       let failure = null;
       const settled = running.catch(e => { failure = e; });
       await Promise.race([settled, ended]);
