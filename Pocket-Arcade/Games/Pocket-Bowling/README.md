@@ -1,12 +1,22 @@
-# Pocket Bowling — Competition (v0.2.0)
-An original offline 3D bowling cartridge for Pocket Arcade V2.2. This feature-branch release adds competitive bowling; please test on iPhone before official promotion.
+# Pocket Bowling — Pro Shop (v0.3.0)
+An original offline 3D bowling cartridge for Pocket Arcade V2.2. This feature-branch release adds the Pro Shop and replay; please test on iPhone before official promotion.
 
 - Adjust PLACE (horizontal starting point), AIM (degrees) and SPIN (left/right hook). Drag sideways across the lane to reposition the ball. Swipe upward to release; swipe distance and speed affect power, and horizontal release direction adds a small steering angle. Alternatively tap BOWL for a fixed 70% starting power.
 - Follow the rolling ball from a low tracking camera, then see pin impact from behind the deck. Each pin is a rigid body with a multi-sphere collision approximation, angular impulse, floor contact, friction and damping. Shots are deterministic; strikes are not preselected. Hook uses a controlled backend acceleration approximation, not a calibrated oil simulation.
 - Standard 10-frame single-player scoring, strike/spare bonuses, tenth-frame fill balls, rack persistence, scorecard, standing-pin map, best score, game/strike/spare totals and last 20 finished scorecards. Saves after each settled roll; closing during an unfinished roll resumes at the pre-roll rack. New Game asks permission before clearing an incomplete scorecard.
 - Original procedural 3D environment (maple lane, gutters, neighboring lanes, retro consoles, signs and ceiling lights), themed marbled ball, original synthesized collision sounds; bundled MIT-licensed Three.js r160 reused from Pocket Chess. No network or separate assets required. The game uses a small original specialized rigid-body solver rather than a general-purpose library; further iPhone tuning may be needed.
 - Native local two-slot save pair: `pocket-arcade-game-pocket-bowling-v1-0.json`, `pocket-arcade-game-pocket-bowling-v1-1.json`. Each write is verified. No launcher or Museum changes.
-- Planned after device approval: pro shop, additional alleys, spare practice, replays and achievements.
+- Planned after device approval: spare practice and further visual/physics polish.
+
+## v0.3.0 — Pro Shop
+- Shop button and in-mode menu, with compact equipment carousel, locked-item requirements, and scrollable achievement list. No purchases, currency, or network required.
+- 24 balls have varied mass, hook and aim response; house ball retains original physics. CPU uses the original house ball while humans share the selected equipment in local play.
+- Six modeled environments (Classic, Neon, Tokyo, Monarch, Outpost, Midnight) with distinct lane drag and hook coefficients; the original alley retains original coefficients. Physical deck, gutters and kickbacks stay standardized. These are stylized lane approximations, not measured oil patterns.
+- Eight cosmetic pin sets and ten ball trails (including no trail).
+- Thirty achievements based on actual game, strike, spare, win, score and perfect-game records. Older saves migrate without resetting scores. Hall of Fame is earned at five perfect games and unlocks its special ball regardless of other award count. Most other items unlock by total earned awards. Competition strike/spare counters begin with the currently retained Player 1 scorecard and accumulate from this release onward; earlier discarded scorecards cannot be reconstructed.
+- Optional half-speed replay of the last human strike, available in Play Modes during the same session; captures physics poses and cannot change scoring. Selecting new gear clears the replay, and replays do not persist when closing.
+- Shop and career save locally in the existing verified two-slot storage. All art and scenery are procedural and original.
+- Tests cover six legacy perfect-game migration, equipment gating and persistence, all six geometry builds, engine attribute variation and replay without score mutation. No physical iPhone rendering/performance test performed in development; user device validation remains pending.
 
 ## v0.2.0 — Competition
 - Solo, CPU Rookie/Pro/Master, and 2–4 player local pass-and-play. The mode menu also opens career records.
