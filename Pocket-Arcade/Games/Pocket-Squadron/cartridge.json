@@ -6,7 +6,7 @@
   "icon": "space",
   "entry": "pocketSquadron.js",
   "kind": "game",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "developer": "Adel Sliman",
-  "description": "Seven original campaign missions, all twelve distinct aircraft, fourteen boss encounters, compact swipe hangar and persistent flight records."
+  "description": "Ten campaign missions, twelve distinct aircraft, twenty boss encounters, improved responsive lateral and downward controls and persistent flight records."
 }
