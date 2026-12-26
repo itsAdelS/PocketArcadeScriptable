@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "schema": 1,
+      "id": "pocket-squadron",
+      "title": "Pocket Squadron",
+      "genre": "Vertical arcade shooter",
+      "icon": "space",
+      "entry": "pocketSquadron.js",
+      "kind": "game",
+      "version": "0.1.1",
+      "developer": "Adel Sliman",
+      "description": "Operation Breakwater test sortie: three unique aircraft, coastal formations, Ironclad and the component-based Leviathan boss.",
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/8616bf1d97e3b8161b7962643393c4bc05e9a677/Pocket-Arcade/Games/Pocket-Squadron/pocketSquadron.js",
+      "blob": "0d5138124eda4caadb2b91f5f24d66c81bf3288d",
+      "bytes": 49069
+    }
+  ]
+}
