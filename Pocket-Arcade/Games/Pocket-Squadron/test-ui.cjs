@@ -31,3 +31,12 @@ game.onpointerdown(ev(150,300));game.onpointermove(ev(500,600));assert.equal(run
 for(let m=11;m<=15;m++){win.testGame.boss(m);win.testGame.draw(2.1+m/100)}win.testGame.run.boss.phase=3;win.testGame.draw(2.2);
 node("pause").onclick();assert(!node("overlay").hidden);assert(html().includes("Awaiting orders"));
 console.log("PASS: bounded carousel previews, wrapping, swipe, locked ship rejection, mission dropdown and arrows, records, five new backgrounds, all five new boss renderers and mobile core rendering, drag-edge reversal, special, pause, report bridge (mock DOM).");
+node("hangar").onclick();
+node("playmode-survival").onclick();assert(html().includes("CAMPAIGN REQUIRED"));assert(html().includes("14/15"));node("launch").onclick();assert(!node("overlay").hidden);
+node("playmode-bossrush").onclick();assert(html().includes("CAMPAIGN REQUIRED"));node("launch").onclick();assert(!node("overlay").hidden);
+const unlocked=vm.runInContext("createSquadronEngine().initialSave()",ctx);unlocked.clearedMissions=Array.from({length:15},(_,i)=>i+1);win.receiveStats(unlocked,"");
+assert(html().includes("15 BOSSES"));assert(!html().includes('id="launch" disabled'));node("records").onclick();assert(html().includes("Bosses /15"));node("recordtype-survival").onclick();assert(html().includes("Longest flight"));node("recordtype-campaign").onclick();assert(html().includes("Fastest clear"));node("hangar").onclick();
+node("playmode-survival").onclick();assert(html().includes("BOSS EVERY 5"));node("launch").onclick();assert(node("overlay").hidden);assert.equal(win.testGame.run.playMode,"survival");assert.equal(node("flightLabel").textContent,"WAVE 1");
+node("pause").onclick();node("hangar").onclick();node("playmode-bossrush").onclick();node("launch").onclick();assert.equal(win.testGame.run.playMode,"bossrush");assert.equal(node("flightLabel").textContent,"BOSS 1/15");
+node("pause").onclick();node("hangar").onclick();node("playmode-campaign").onclick();assert(html().includes("LAST DAWN"));
+console.log("PASS: post-campaign mode lock UI, live unlock, mode records, both launches, HUD and retained campaign selection.");
