@@ -59,6 +59,21 @@
     },
     {
       "schema": 1,
+      "id": "pocket-bowling",
+      "title": "Pocket Bowling",
+      "genre": "3D bowling",
+      "icon": "game",
+      "entry": "pocketBowling.js",
+      "kind": "game",
+      "version": "0.3.1",
+      "developer": "Adel Sliman",
+      "description": "Six modeled alleys, 24 balls with physical attributes, 8 pin sets, 10 flowing ribbon trails, 30 achievements, strike replays and solo/CPU/local bowling. Offline.",
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/efa36a3521d019a3ab773e57d6e592cdb33106f4/Pocket-Arcade/Games/Pocket-Bowling/pocketBowling.js",
+      "blob": "9b9e8d34eb01cdfc1bbf7c79469fe4ffdcefc778",
+      "bytes": 783543
+    },
+    {
+      "schema": 1,
       "id": "pocket-casino",
       "title": "Pocket Casino",
       "genre": "Offline casino games",
