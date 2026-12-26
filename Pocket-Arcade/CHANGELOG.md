@@ -1,5 +1,11 @@
 # Pocket Arcade V2 changelog
 
+## Official cartridge release — Pocket Squadron 0.7.0
+
+- Fifteen campaign missions, twelve aircraft, thirty major/miniboss encounters, three difficulties and unlockable Endless Survival and Boss Rush.
+- Ships the device-approved build unchanged in the V2.2 catalog. Matching test installations can adopt the official cartridge in place; saves are retained.
+- No firmware, legacy catalog or Museum update required.
+
 ## 2.2.0 — Dynamic official releases (device-test candidate)
 
 - Official catalog can register new games without firmware changes; trusted repository path and pinned integrity checks remain mandatory.

@@ -232,6 +232,21 @@
     },
     {
       "schema": 1,
+      "id": "pocket-squadron",
+      "title": "Pocket Squadron",
+      "genre": "Vertical arcade shooter",
+      "icon": "space",
+      "entry": "pocketSquadron.js",
+      "kind": "game",
+      "version": "0.7.0",
+      "developer": "Adel Sliman",
+      "description": "Fifteen-mission campaign, twelve aircraft, thirty bosses, and unlockable Endless Survival and Boss Rush with independent flight records.",
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/8f23c04602f2c2fa0a10c480f515d1580774c3a7/Pocket-Arcade/Games/Pocket-Squadron/pocketSquadron.js",
+      "blob": "7560c642d30e546ac5f8837dbc51593a2bfff0de",
+      "bytes": 180369
+    },
+    {
+      "schema": 1,
       "id": "rift-hopper",
       "title": "Rift Hopper",
       "genre": "Endless runner",
