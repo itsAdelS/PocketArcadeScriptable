@@ -26,3 +26,21 @@ for(const side of [-1,1]){
 }
 const bankStrike=shot(.004);assert(bankStrike.wallHits>0&&bankStrike.ricochetHits>0);assert(bankStrike.time-bankStrike.impact>2,"scored while pins still moving");
 console.log("PASS: left/right wall rebounds, inward momentum, secondary pin contacts, full-rack pin containment, bank strike and post-impact settling.");
+// Old saves keep the 300 and existing scorecard; mode state is optional in V1.
+let legacy=game(Array(12).fill(10));delete legacy.mode;delete legacy.match;delete legacy.career;delete legacy.matchHistory;assert(E.valid(legacy));const oldScore=JSON.stringify(legacy.game);E.migrate(legacy);assert.equal(legacy.best,300);assert.equal(legacy.career.solo.perfects,1);assert.equal(legacy.career.solo.total,300);
+function play(s,n){const g=E.activeGame(s);return E.playRoll(s,n,g.rack.slice(n))}
+for(const count of [2,3,4]){
+ const m=E.startMatch(legacy,"local",count);assert.equal(m.players.length,count);assert.equal(JSON.stringify(legacy.game),oldScore);
+ let turn=m.turn;play(legacy,7);assert.equal(m.turn,turn);assert.equal(E.activeGame(legacy).rack.length,3);play(legacy,3);assert.equal(m.turn,1);assert.equal(E.activeGame(legacy).rack.length,10);
+ for(let i=0;i<150&&!m.done;i++){let t=m.turn,g=E.activeGame(legacy),before=E.situation(g);play(legacy,t===0?E.capacity(g):0);assert(E.valid(legacy));if(m.turn!==t)assert(E.situation(g).done||E.situation(g).frame!==before.frame)}
+ assert(m.done);assert.equal(E.results(m)[0].i,0);assert.equal(JSON.stringify(legacy.game),oldScore);assert.throws(()=>play(legacy,0));assert(E.valid(JSON.parse(JSON.stringify(legacy))));
+}
+assert.equal(legacy.career.local.wins,3);assert.equal(legacy.career.local.games,3);
+let tie=E.initial();E.startMatch(tie,"cpu","pro");while(!tie.match.done)play(tie,0);assert.equal(tie.career.pro.ties,1);assert.equal(tie.career.pro.losses,0);assert.equal(tie.games,0);
+let loss=E.initial();E.startMatch(loss,"cpu","master");while(!loss.match.done)play(loss,loss.match.turn===1?10:0);assert.equal(loss.career.master.losses,1);assert.equal(E.results(loss.match)[0].score,300);
+let seed=99,random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+for(const level of Object.keys(E.profiles)){
+ let a=E.initial();E.startMatch(a,"cpu",level);let p=a.match.players[1],total=0;for(let i=0;i<9;i++){let q=E.cpuShot(p,random);let r=shot(q.angle,q.power,q.spin,q.placement,p.game.rack);total+=r.knocked}console.log("CPU",level,"9 physics-driven opening rolls:",total,"pins");
+ p.game.rack=[{id:10,x:-.4575,z:19.082}];const q=E.cpuShot(p,()=>.5);const spare=shot(q.angle,q.power,q.spin,q.placement,p.game.rack);assert.equal(spare.knocked,1,"CPU spare targeting "+level);
+}
+console.log("PASS: legacy perfect score, local 2/3/4-player turn order, isolated racks, CPU win/loss/tie stats, tenth-frame fill shots, deterministic physics-driven CPU aim and spare conversion.");
