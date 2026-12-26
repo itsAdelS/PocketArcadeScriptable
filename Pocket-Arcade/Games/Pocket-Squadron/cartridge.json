@@ -6,7 +6,7 @@
   "icon": "space",
   "entry": "pocketSquadron.js",
   "kind": "game",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "developer": "Adel Sliman",
-  "description": "Operation Breakwater test sortie: three unique aircraft, coastal formations, Ironclad and the component-based Leviathan boss."
+  "description": "Three original campaign missions, six aircraft, six major/miniboss encounters, earned unlocks and detailed mission records."
 }
