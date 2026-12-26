@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "schema": 1,
+      "id": "pocket-bowling",
+      "title": "Pocket Bowling",
+      "genre": "3D bowling",
+      "icon": "game",
+      "entry": "pocketBowling.js",
+      "kind": "game",
+      "version": "0.1.0",
+      "developer": "Adel Sliman",
+      "description": "Classic Lanes, full ten-frame bowling, swipe releases, adjustable placement and spin, physical pins, ball-following camera and offline records.",
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/e430066f0aaac3b47dc6aa221406dbb2c96825ef/Pocket-Arcade/Games/Pocket-Bowling/pocketBowling.js",
+      "blob": "1f4ee664933d6b270a35dd2fa9da4f04bb0c9cbb",
+      "bytes": 730964
+    }
+  ]
+}
