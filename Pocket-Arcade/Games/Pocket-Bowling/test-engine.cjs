@@ -44,3 +44,13 @@ for(const level of Object.keys(E.profiles)){
  p.game.rack=[{id:10,x:-.4575,z:19.082}];const q=E.cpuShot(p,()=>.5);const spare=shot(q.angle,q.power,q.spin,q.placement,p.game.rack);assert.equal(spare.knocked,1,"CPU spare targeting "+level);
 }
 console.log("PASS: legacy perfect score, local 2/3/4-player turn order, isolated racks, CPU win/loss/tie stats, tenth-frame fill shots, deterministic physics-driven CPU aim and spare conversion.");
+// Pro Shop migration and earned unlocks. The legacy career remains authoritative.
+let veteran=E.initial();delete veteran.shop;
+for(let i=0;i<6;i++){E.reset(veteran);for(let j=0;j<12;j++)play(veteran,10)}
+delete veteran.shop;assert(E.valid(veteran));E.migrate(veteran);assert.equal(veteran.best,300);assert.equal(E.metrics(veteran).perfects,6);assert(E.earned(veteran).some(a=>a.id==="perfect5"));assert(E.equip(veteran,"ball",23));assert.equal(veteran.shop.ball,23);
+const newbie=E.initial();assert.equal(E.earned(newbie).length,0);assert(!E.equip(newbie,"alley",5));assert(!E.equip(newbie,"ball",23));assert(!E.equip(newbie,"trail",100));assert.equal(newbie.shop.ball,0);
+assert.deepEqual(Object.fromEntries(Object.entries(E.shop).map(([k,v])=>[k,v.length])),{ball:24,alley:6,pin:8,trail:10});assert.equal(E.achievements.length,30);assert.equal(new Set(E.achievements.map(a=>a.id)).size,30);
+let eq=E.loadout(veteran),base=E.newWorld(E.rack),custom=E.newWorld(E.rack,0,eq);assert.notEqual(base.ball.inv,custom.ball.inv);assert.notEqual(base.gear.hook,custom.gear.hook);assert(E.valid(JSON.parse(JSON.stringify(veteran))));
+let adjusted=E.newWorld(E.rack,0,{ball:E.shop.ball[3],alley:E.shop.alley[2]});E.launch(adjusted,.01,.80,1);for(let i=0;i<180*4&&adjusted.phase==="rolling";i++)E.step(adjusted,1/180);assert(Number.isFinite(adjusted.ball.p.x));
+let mtest=E.initial();E.startMatch(mtest,"local",2);play(mtest,10);play(mtest,10);assert.equal(mtest.shop.matchStrikes,1);assert.equal(E.metrics(mtest).strikes,1);
+console.log("PASS: six legacy perfect games -> Hall of Fame, gear unlock gating, 24/6/8/10 catalog, 30 awards, physical ball mass/hook, match player-one stats and saved equipment.");
