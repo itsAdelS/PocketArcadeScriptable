@@ -6,7 +6,7 @@
   "icon": "game",
   "entry": "pocketBowling.js",
   "kind": "game",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "developer": "Adel Sliman",
-  "description": "Classic Lanes, full ten-frame bowling, swipe releases, adjustable placement and spin, physical pins, ball-following camera and offline records."
+  "description": "Classic Lanes, full ten-frame bowling, swipe releases, adjustable placement and spin, physical pins with kickback rebounds, ball-following camera and offline records."
 }
