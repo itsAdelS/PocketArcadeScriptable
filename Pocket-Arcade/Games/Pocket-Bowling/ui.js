@@ -30,7 +30,12 @@ function build(){
  const amb=new T.HemisphereLight(0xffecd6,0x42646a,2.0);scene.add(amb);let sun=new T.DirectionalLight(0xffdab0,2.1);sun.position.set(-4,8,7);scene.add(sun);let fill=new T.DirectionalLight(0xb2dded,.7);fill.position.set(4,3,20);scene.add(fill);
  const timber=wood(),floorMat=new T.MeshPhysicalMaterial({map:timber,roughness:.30,clearcoat:.85,clearcoatRoughness:.16,metalness:.02}),approachMat=floorMat.clone(),gutter=satin(0x41575b,.34,.24),rail=satin(0x7b5035,.36),dark=satin(0x18282b,.53),trim=satin(0x245152,.34),wall=satin(0x324847,.6),ceiling=satin(0x273436,.7),gold=satin(0xcaa16b,.44),lamp=new T.MeshBasicMaterial({color:0xffe9b9});
  let cp=carpet();cp.wrapS=cp.wrapT=T.RepeatWrapping;cp.repeat.set(3,2);plane(8,6,0,-.05,-3.0,new T.MeshStandardMaterial({map:cp,roughness:1}));
- for(let lane=-2;lane<=2;lane++){let x=lane*1.43;plane(1.06,20,x,0,9.15,floorMat);plane(1.06,3.8,x,.001,-1.9,approachMat);box(1.06,.08,1.0,x,-.055,19.95,dark);for(let sign of [-1,1]){box(.16,.07,19.9,x+sign*.612,-.061,9.55,gutter);box(.023,.039,20,x+sign*.53,-.010,9.1,rail)}box(.045,.085,20,x+.715,-.025,9.1,rail);
+ for(let lane=-2;lane<=2;lane++){let x=lane*1.43;plane(1.06,E.PIT_START+.85,x,0,(E.PIT_START-.85)/2,floorMat);plane(1.06,3.8,x,.001,-1.9,approachMat);box(1.38,.12,E.KICK_END-E.PIT_START+.12,x,-.32,(E.KICK_END+E.PIT_START)/2,dark);for(let sign of [-1,1]){box(.16,.07,19.9,x+sign*.612,-.061,9.55,gutter);box(.023,.039,20,x+sign*.53,-.010,9.1,rail)}box(.045,.085,20,x+.715,-.025,9.1,rail);
+  // Kickbacks extend alongside the pin deck and into the recessed pit.
+  const wallZ=(E.KICK_START+E.KICK_END)/2,wallLength=E.KICK_END-E.KICK_START,wallWidth=1.43-2*E.KICK_X;
+  if(lane===-2){let k=box(wallWidth,E.KICK_HEIGHT+.08,wallLength,x-.715,(E.KICK_HEIGHT-.08)/2,wallZ,rail);k.name="kickback";}
+  let k=box(wallWidth,E.KICK_HEIGHT+.08,wallLength,x+.715,(E.KICK_HEIGHT-.08)/2,wallZ,rail);k.name="kickback";
+  box(wallWidth+.009,.035,wallLength,x+.715,E.KICK_HEIGHT-.02,wallZ,trim);
   plane(1.055,.024,x,.003,.05,new T.MeshBasicMaterial({color:0x61382d}));
   for(let k=-3;k<=3;k++){const mark=new T.Mesh(new T.CircleGeometry(.009,12),new T.MeshBasicMaterial({color:0x4c3329}));mark.rotation.x=-Math.PI/2;mark.position.set(x+k*.136,.004,-.55);scene.add(mark);let arr=new T.Mesh(new T.ConeGeometry(.026,.075,3),new T.MeshStandardMaterial({color:0x77523a}));arr.rotation.x=Math.PI/2;arr.scale.z=.02;arr.position.set(x+k*.128,.003,4.3+Math.abs(k)*.24);scene.add(arr)}
   // Soft reflected overhead panels, kept subtle to suggest lacquer.
@@ -65,7 +70,7 @@ function endGame(){phase="done";guide.visible=false;showingEnd=true;let score=E.
 function snapCamera(){camera.position.set(world.ball.p.x*.45,1.02,-2.05);look.set(0,.26,7.0);camera.lookAt(look)}
 function render(dt){
  let b=world.ball;ballMesh.visible=!b.removed&&phase!=="done";ballMesh.position.set(b.p.x,b.p.y,b.p.z);ballMesh.quaternion.set(b.q.x,b.q.y,b.q.z,b.q.w);ballShadow.visible=ballMesh.visible;ballShadow.position.set(b.p.x,.008,b.p.z);
- for(let i=0;i<10;i++){let o=pinMeshes[i],p=world.pins[i];o.m.visible=o.s.visible=!!p&&!p.removed;if(p&&!p.removed){o.m.position.set(p.p.x,p.p.y,p.p.z);o.m.quaternion.set(p.q.x,p.q.y,p.q.z,p.q.w);o.s.position.set(p.p.x,.007,p.p.z)}}
+ for(let i=0;i<10;i++){let o=pinMeshes[i],p=world.pins[i];o.m.visible=o.s.visible=!!p&&!p.removed;if(p&&!p.removed){o.m.position.set(p.p.x,p.p.y,p.p.z);o.m.quaternion.set(p.q.x,p.q.y,p.q.z,p.q.w);o.s.visible=p.p.z<E.PIT_START&&p.p.y>=-.04;o.s.position.set(p.p.x,.007,p.p.z)}}
  if(phase==="ready"){cameraGoal.set(b.p.x*.45,1.02,-2.05);lookGoal.set(0,.26,7)}
  else if(world.impact<0&&!b.removed&&b.p.z<17.1){cameraGoal.set(b.p.x*.72,.66,Math.min(16.35,b.p.z-1.55));lookGoal.set(b.p.x*.35,.18,Math.min(19.3,b.p.z+4.5))}
  else{cameraGoal.set(.12,1.02,16.38);lookGoal.set(0,.18,18.76)}
