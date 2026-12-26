@@ -1,14 +1,14 @@
 const fs=require("fs"),vm=require("vm"),assert=require("assert");
 const src=fs.readFileSync(__dirname+"/pocketSquadron.js","utf8");
-const code=src.slice(src.indexOf("function createSquadronEngine"),src.indexOf("// Native save pair"));
+const code=src.slice(src.indexOf("function createSquadronEngine"),src.indexOf("// Native save pair")).replace(" renderPanel();hud();requestAnimationFrame(frame);"," window.testGame={get run(){return run},boss(){E.spawnBoss(run);run.boss.y=110},draw};renderPanel();hud();requestAnimationFrame(frame);");
 const gradient={addColorStop(){}};
 const canvasctx=new Proxy({createLinearGradient:()=>gradient},{get:(t,p)=>p in t?t[p]:()=>{}});
 const map={},queue=[];
-function node(id){return map[id]??={id,width:84,height:64,style:{},dataset:{},textContent:"",innerHTML:"",hidden:false,onclick:null,disabled:false,getContext:()=>canvasctx,addEventListener(){},querySelector:()=>node(id+"child"),getBoundingClientRect(){return {left:0,top:0,width:320,height:480}}}}
+function node(id){return map[id]??={id,width:84,height:64,style:{},dataset:{},textContent:"",innerHTML:"",hidden:false,onclick:null,disabled:false,getContext:()=>canvasctx,addEventListener(n,f){this["on"+n]=f},querySelector:()=>node(id+"child"),getBoundingClientRect(){return {left:0,top:0,width:320,height:480}}}}
 const doc={getElementById:node,createElement:()=>({width:0,height:0,getContext:()=>canvasctx}),querySelectorAll:s=>{const key=s.slice(6,-1);return Array.from(node("panel").innerHTML.matchAll(new RegExp('data-'+key+'="([^"]+)"','g')),m=>{let n=node(key+"-"+m[1]);n.dataset[key]=m[1];return n})},addEventListener(){}};
 const win={addEventListener(){}};
 const ctx=vm.createContext({document:doc,window:win,Math,Date,console,navigator:{getGamepads:()=>[]},requestAnimationFrame:f=>queue.push(f)});
-vm.runInContext(code+"\nwindow.INITIAL=createSquadronEngine().initialSave();window.INITIAL.clearedMissions=[1,2,3,4,5,6];squadronUI(createSquadronEngine());",ctx);
+vm.runInContext(code+"\nwindow.INITIAL=createSquadronEngine().initialSave();window.INITIAL.clearedMissions=[1,2,3,4,5,6,7,8,9];squadronUI(createSquadronEngine());",ctx);
 const html=()=>node("panel").innerHTML;
 assert(html().includes("OPERATION BREAKWATER"));assert.equal(doc.querySelectorAll("[data-preview]").length,3);
 queue.shift()(16);node("nextmissionselect").onclick();assert(html().includes("DUST MERIDIAN"));
@@ -19,10 +19,15 @@ node("shipcarousel").onpointerup({clientX:50,clientY:40,pointerId:1});assert(htm
 node("nextship").onclick();assert(html().includes("W-02 WRAITH"));
 node("missionselect").onchange({target:{value:"7"}});assert(html().includes("EVENT HORIZON"));queue.shift()(32);
 node("records").onclick();assert(html().includes("Flight records"));node("recordselect").onchange({target:{value:"6"}});assert(html().includes('value="6" selected'));node("recordmode-VETERAN").onclick();node("hangar").onclick();
-node("missionselect").onchange({target:{value:"6"}});assert(html().includes("EMBERFALL"));queue.shift()(48);
+node("missionselect").onchange({target:{value:"8"}});assert(html().includes("IRON TIDE"));queue.shift()(40);
+node("missionselect").onchange({target:{value:"9"}});assert(html().includes("THUNDERHEAD"));queue.shift()(44);
+node("missionselect").onchange({target:{value:"10"}});assert(html().includes("DEEPSTRIKE"));queue.shift()(48);
 for(let i=0;i<4;i++)node("prevship").onclick();assert(html().includes("I-10 INFERNO"));assert(!html().includes('id="launch" disabled'));
-node("launch").onclick();assert(node("overlay").hidden);let first;win.nextAction(a=>first=a);assert.equal(first.type,"report");assert.equal(first.mission,6);assert.equal(first.ship,"inferno");
+node("launch").onclick();assert(node("overlay").hidden);let first;win.nextAction(a=>first=a);assert.equal(first.type,"report");assert.equal(first.mission,10);assert.equal(first.ship,"inferno");
 for(let i=0;i<120;i++)queue.shift()(64+i*16);
 node("special").onclick();queue.shift()(2000);
+const game=node("game"),run=win.testGame.run,ev=(x,y)=>({pointerId:1,clientX:x,clientY:y,preventDefault(){}});
+game.onpointerdown(ev(150,300));game.onpointermove(ev(500,600));assert.equal(run.tx,304);assert.equal(run.ty,462);game.onpointermove(ev(490,590));assert(run.tx<304&&run.ty<462);game.onpointerup(ev(490,590));
+win.testGame.boss();win.testGame.draw(2.1);
 node("pause").onclick();assert(!node("overlay").hidden);assert(html().includes("Awaiting orders"));
-console.log("PASS: bounded carousel previews, wrapping, swipe, locked ship rejection, mission dropdown and arrows, records, mission 6 rendering, special, pause, report bridge (mock DOM).");
+console.log("PASS: bounded carousel previews, wrapping, swipe, locked ship rejection, mission dropdown and arrows, records, three new backgrounds, tunnel boss rendering, drag-edge reversal, special, pause, report bridge (mock DOM).");
