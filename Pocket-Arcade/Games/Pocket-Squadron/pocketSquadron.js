@@ -1,7 +1,7 @@
 // Variables used by Scriptable.
 // icon-color: deep-blue; icon-glyph: plane;
 // @pocket-arcade {"title":"Pocket Squadron","genre":"Arcade shooter","icon":"space"}
-// POCKET SQUADRON — Ten-mission campaign | development build 0.5.0
+// POCKET SQUADRON — Complete fifteen-mission campaign | development build 0.6.0
 // Original aircraft, environments and fictional adversaries; no external assets.
 function createSquadronEngine(random=Math.random){
  const W=320,H=480,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -48,7 +48,17 @@ function createSquadronEngine(random=Math.random){
   drilltank:{hp:16,w:32,h:39,speed:42,score:390,rate:1.4},
   carrierescort:{hp:280,w:104,h:86,speed:30,score:2900,rate:.82},
   stormguard:{hp:295,w:100,h:83,speed:33,score:3100,rate:.80},
-  tunnelguard:{hp:305,w:104,h:90,speed:30,score:3300,rate:.80}
+  tunnelguard:{hp:305,w:104,h:90,speed:30,score:3300,rate:.80},
+  junglewing:{hp:7,w:28,h:26,speed:108,score:260,rate:1.4},
+  mirrorpod:{hp:11,w:32,h:27,speed:57,score:330,rate:1.5},
+  salvage:{hp:13,w:33,h:34,speed:50,score:365,rate:1.4},
+  bastiondrone:{hp:10,w:29,h:30,speed:82,score:350,rate:1.45},
+  royalguard:{hp:14,w:34,h:33,speed:92,score:420,rate:1.4},
+  junglefort:{hp:320,w:108,h:88,speed:30,score:3500,rate:.82},
+  solarfort:{hp:335,w:108,h:90,speed:30,score:3700,rate:.82},
+  scrapfort:{hp:350,w:110,h:88,speed:30,score:3900,rate:.78},
+  gatefort:{hp:370,w:112,h:94,speed:30,score:4100,rate:.78},
+  crownfort:{hp:390,w:114,h:94,speed:30,score:4400,rate:.76}
  };
  const modes={CADET:{enemySpeed:.78,damage:.80,health:.85},ACE:{enemySpeed:1,damage:1,health:1},VETERAN:{enemySpeed:1.23,damage:1.22,health:1.26}};
  const timeline=[
@@ -83,6 +93,21 @@ function createSquadronEngine(random=Math.random){
  const tunnelTimeline=[
   [3,"drilltank",4,"line"],[13,"sentry",6,"stagger"],[23,"ember",9,"pincer"],[33,"drilltank",5,"line"],[43,"gunship",5,"vee"],[53,"turret",6,"stagger"],[65,"tunnelguard",1,"center","MINIBOSS · BORER"],[79,"drilltank",5,"line"],[89,"ember",10,"cross"],[100,"sentry",6,"stagger"],[110,"gunship",6,"pincer"],[121,"drilltank",6,"line"],[132,"bomber",6,"vee"],[143,"ember",10,"pincer"],[154,"drilltank",6,"stagger"],[166,"gunship",6,"line"],[179,"sentry",6,"stagger"]
  ];
+ const jungleTimeline=[
+  [3,"junglewing",9,"vee"],[12,"rover",6,"line"],[23,"junglewing",9,"pincer"],[34,"helicopter",6,"sweep"],[44,"turret",6,"stagger"],[55,"gunship",6,"vee"],[66,"junglefort",1,"center","MINIBOSS · CANOPY"],[81,"junglewing",10,"cross"],[92,"drilltank",5,"line"],[103,"helicopter",6,"stagger"],[114,"junglewing",10,"pincer"],[125,"sentry",6,"line"],[136,"bomber",6,"vee"],[147,"junglewing",10,"cross"],[158,"gunship",6,"sweep"],[171,"rover",7,"line"],[183,"junglewing",10,"vee"]
+ ];
+ const solarTimeline=[
+  [3,"mirrorpod",6,"line"],[13,"interceptor",9,"cross"],[24,"mirrorpod",7,"stagger"],[35,"drone",10,"vee"],[46,"gunship",6,"pincer"],[57,"mirrorpod",7,"line"],[70,"solarfort",1,"center","MINIBOSS · PRISM"],[84,"mirrorpod",7,"stagger"],[95,"stormjet",9,"pincer"],[106,"bomber",6,"line"],[118,"mirrorpod",8,"vee"],[130,"drone",10,"cross"],[142,"gunship",6,"stagger"],[154,"mirrorpod",8,"line"],[166,"interceptor",10,"pincer"],[178,"mirrorpod",8,"sweep"],[190,"gunship",7,"vee"]
+ ];
+ const scrapTimeline=[
+  [3,"salvage",6,"line"],[14,"ember",10,"pincer"],[25,"salvage",7,"stagger"],[36,"skimmer",10,"cross"],[47,"gunship",6,"vee"],[59,"salvage",7,"line"],[72,"scrapfort",1,"center","MINIBOSS · SCAVENGER"],[86,"salvage",7,"stagger"],[97,"deckfighter",10,"pincer"],[108,"drilltank",6,"line"],[120,"salvage",8,"vee"],[132,"bomber",6,"stagger"],[144,"skimmer",10,"cross"],[156,"salvage",8,"line"],[168,"gunship",7,"pincer"],[180,"ember",10,"vee"],[194,"salvage",8,"sweep"]
+ ];
+ const gateTimeline=[
+  [3,"bastiondrone",8,"line"],[13,"sentry",7,"stagger"],[24,"bastiondrone",9,"pincer"],[35,"drilltank",6,"line"],[46,"gunship",7,"vee"],[58,"bastiondrone",9,"cross"],[70,"gatefort",1,"center","MINIBOSS · RAMPART"],[85,"bastiondrone",10,"vee"],[96,"turret",7,"line"],[107,"royalguard",7,"pincer"],[119,"bastiondrone",10,"stagger"],[131,"salvage",7,"line"],[143,"gunship",7,"vee"],[155,"royalguard",8,"pincer"],[167,"bastiondrone",10,"cross"],[180,"sentry",7,"stagger"],[194,"royalguard",8,"line"]
+ ];
+ const dawnTimeline=[
+  [3,"royalguard",8,"vee"],[13,"deckfighter",10,"pincer"],[24,"royalguard",8,"cross"],[35,"stormjet",10,"stagger"],[46,"gunship",7,"line"],[58,"royalguard",9,"vee"],[71,"crownfort",1,"center","MINIBOSS · REGENT"],[86,"royalguard",9,"pincer"],[97,"satellite",8,"stagger"],[108,"deckfighter",10,"cross"],[119,"royalguard",9,"line"],[131,"bomber",7,"vee"],[143,"stormjet",10,"pincer"],[155,"royalguard",10,"stagger"],[167,"gunship",7,"line"],[179,"royalguard",10,"cross"],[191,"deckfighter",10,"vee"],[204,"royalguard",10,"pincer"]
+ ];
  const missions={
   1:{name:"OPERATION BREAKWATER",short:"BREAKWATER",area:"Coastal advance",boss:"LEVIATHAN",miniboss:"IRONCLAD",theme:"ocean",timeline,end:160,force:175,core:280,parts:[["PORT TURRET",-57,-29,32,28,46],["STARBOARD TURRET",57,-29,32,28,46],["PORT BATTERY",-57,20,30,36,55],["STARBOARD BATTERY",57,20,30,36,55],["FORWARD TURRET",0,-55,32,28,54],["HANGAR",0,43,42,29,62]]},
   2:{name:"OPERATION DUST MERIDIAN",short:"DUST MERIDIAN",area:"Desert canyon siege",boss:"BASTION",miniboss:"SANDCRUSHER",theme:"desert",timeline:desertTimeline,end:154,force:169,core:330,parts:[["LEFT TREAD",-64,20,27,64,72],["RIGHT TREAD",64,20,27,64,72],["SIEGE CANNON",0,-53,36,35,81],["LEFT ROCKET POD",-43,-37,25,28,56],["RIGHT ROCKET POD",43,-37,25,28,56],["COOLANT ARRAY",0,49,38,25,65]]},
@@ -93,7 +118,12 @@ function createSquadronEngine(random=Math.random){
   7:{name:"OPERATION EVENT HORIZON",short:"EVENT HORIZON",area:"Orbital defense perimeter",boss:"ZENITH",miniboss:"PARALLAX",theme:"orbit",timeline:orbitTimeline,end:181,force:198,core:520,parts:[["ARRAY A",78,0,32,28,85],["ARRAY B",39,52,32,28,85],["ARRAY C",-39,52,32,28,85],["ARRAY D",-78,0,32,28,85],["ARRAY E",-39,-52,32,28,85],["ARRAY F",39,-52,32,28,85]]},
   8:{name:"OPERATION IRON TIDE",short:"IRON TIDE",area:"Sunset naval armada",boss:"DREADNOUGHT",miniboss:"CUTLASS",theme:"navy",timeline:navyTimeline,end:184,force:201,core:545,parts:[["PORT FLAK",-75,-22,32,36,89],["STARBOARD FLAK",75,-22,32,36,89],["FORWARD CATAPULT",-38,-64,48,24,95],["AFT CATAPULT",-36,53,48,24,95],["BRIDGE",38,-61,35,32,105],["MISSILE BANK",46,51,40,35,95],["HANGAR LIFT",0,85,40,30,90]]},
   9:{name:"OPERATION THUNDERHEAD",short:"THUNDERHEAD",area:"Stormfront aerial assault",boss:"TYPHON",miniboss:"THUNDERCLAP",theme:"storm",timeline:stormTimeline,end:186,force:205,core:570,parts:[["PORT ESCORT",-92,-38,36,30,95],["STARBOARD ESCORT",92,-38,36,30,95],["PORT ENGINE",-57,40,36,42,100],["STARBOARD ENGINE",57,40,36,42,100],["STORM ARRAY",0,-61,42,30,108],["REACTOR COIL",0,64,44,30,105]]},
-  10:{name:"OPERATION DEEPSTRIKE",short:"DEEPSTRIKE",area:"Subterranean machine complex",boss:"CERBERUS",miniboss:"BORER",theme:"tunnel",timeline:tunnelTimeline,end:190,force:210,core:600,parts:[["LEFT HEAD",-74,-20,42,35,115],["CENTER HEAD",0,-45,44,36,125],["RIGHT HEAD",74,-20,42,35,115],["LEFT NECK",-55,48,32,38,93],["CENTER NECK",0,73,35,32,105],["RIGHT NECK",55,48,32,38,93]]}
+  10:{name:"OPERATION DEEPSTRIKE",short:"DEEPSTRIKE",area:"Subterranean machine complex",boss:"CERBERUS",miniboss:"BORER",theme:"tunnel",timeline:tunnelTimeline,end:190,force:210,core:600,parts:[["LEFT HEAD",-74,-20,42,35,115],["CENTER HEAD",0,-45,44,36,125],["RIGHT HEAD",74,-20,42,35,115],["LEFT NECK",-55,48,32,38,93],["CENTER NECK",0,73,35,32,105],["RIGHT NECK",55,48,32,38,93]]},
+  11:{name:"OPERATION GREEN VEIL",short:"GREEN VEIL",area:"Rainforest river & ruins",boss:"BEHEMOTH",miniboss:"CANOPY",theme:"jungle",timeline:jungleTimeline,end:193,force:213,core:625,parts:[["FRONT LEFT LEG",-80,-40,31,38,112],["FRONT RIGHT LEG",80,-40,31,38,112],["REAR LEFT LEG",-80,46,31,38,112],["REAR RIGHT LEG",80,46,31,38,112],["SIEGE TURRET",0,-58,47,33,125],["DRONE HATCH",0,62,44,30,115]]},
+  12:{name:"OPERATION MIRAGE",short:"MIRAGE",area:"Salt basin & solar arrays",boss:"HELIOSTAT",miniboss:"PRISM",theme:"solar",timeline:solarTimeline,end:199,force:218,core:650,parts:[["MIRROR A",-73,-46,43,32,112],["MIRROR B",73,-46,43,32,112],["MIRROR C",-86,30,43,32,112],["MIRROR D",86,30,43,32,112],["FOCUS ARRAY",0,-60,45,29,135],["CAPACITOR",0,64,42,30,125]]},
+  13:{name:"OPERATION BONEFIELD",short:"BONEFIELD",area:"Derelict aircraft graveyard",boss:"REVENANT",miniboss:"SCAVENGER",theme:"scrap",timeline:scrapTimeline,end:203,force:223,core:680,parts:[["LEFT FORGE",-61,-42,40,36,125],["LEFT TURRET",-76,13,33,33,112],["LEFT DRIVE",-62,59,41,35,125],["RIGHT FORGE",61,-42,40,36,125],["RIGHT TURRET",76,13,33,33,112],["RIGHT DRIVE",62,59,41,35,125]]},
+  14:{name:"OPERATION IRON GATE",short:"IRON GATE",area:"Fortified command perimeter",boss:"AEGIS",miniboss:"RAMPART",theme:"fortress",timeline:gateTimeline,end:204,force:224,core:720,parts:[["LEFT FIELD NODE",-79,37,35,35,115],["RIGHT FIELD NODE",79,37,35,35,115],["LEFT CANNON",-74,-41,40,38,132],["RIGHT CANNON",74,-41,40,38,132],["CENTRAL BATTERY",0,-59,50,31,145],["GATE MOTOR",0,69,49,33,130]]},
+  15:{name:"OPERATION LAST DAWN",short:"LAST DAWN",area:"Dawn above the command citadel",boss:"MONARCH",miniboss:"REGENT",theme:"dawn",timeline:dawnTimeline,end:216,force:235,core:860,parts:[["LEFT ENGINE",-93,45,34,47,140],["RIGHT ENGINE",93,45,34,47,140],["LEFT LANCE",-85,-35,37,38,132],["RIGHT LANCE",85,-35,37,38,132],["CROWN ARRAY",0,-76,52,36,155],["LEFT HANGAR",-41,11,39,37,130],["RIGHT HANGAR",41,11,39,37,130],["REACTOR LOCK",0,78,48,33,145]]}
  };
  const rankValue={"—":0,B:1,A:2,S:3};
  function initialSave(){return {version:1,ship:"falcon",difficulty:"CADET",mission:1,bestScore:0,bestByShip:Object.fromEntries(Object.keys(ships).map(k=>[k,0])),clears:0,flights:0,bestTime:null,bestRank:"—",last:null,reported:[],missionRecords:{},clearedMissions:[],legacyImported:false}}
@@ -119,7 +149,7 @@ function createSquadronEngine(random=Math.random){
  }
  const tell=(r,s,t=2.5)=>{r.notice=s;r.noticeTime=t};
  const sound=(r,s)=>{if(r.sound.length<8)r.sound.push(s)};
- function target(r,x,y){r.tx=clamp(x,16,W-16);r.ty=clamp(y,r.boss?(r.boss.kind==="city"?305:r.boss.kind==="navy"?248:210):100,H-18)}
+ function target(r,x,y){r.tx=clamp(x,16,W-16);r.ty=clamp(y,r.boss?(r.boss.kind==="city"?305:r.boss.kind==="navy"?248:r.boss.kind==="dawn"?260:210):100,H-18)}
  const motionX=1.22,motionDown=1.18;
  function motion(r,dt){const dx=r.tx-r.x,dy=r.ty-r.y,dyGain=dy>0?motionDown:1,l=Math.hypot(dx/motionX,dy/dyGain);if(l){const f=Math.min(1,ships[r.ship].speed*dt/l);r.x+=dx*f;r.y+=dy*f}}
  function dragBy(r,dx,dy){
@@ -174,6 +204,16 @@ function createSquadronEngine(random=Math.random){
   if(r.hostile.length<300){speed*=modes[r.difficulty].enemySpeed;r.hostile.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,kind})}
  }
  function enemyFire(r,e){
+  if(e.kind==="junglewing"){for(const a of [-.24,.24])aim(r,e.x,e.y+8,a,183);return}
+  if(e.kind==="mirrorpod"){for(let i=0;i<7;i++)angle(r,e.x,e.y,.23+i*.45,143);return}
+  if(e.kind==="salvage"){for(let i=-2;i<=2;i++)angle(r,e.x+i*6,e.y+10,Math.PI/2+i*.15,164,"heavy");return}
+  if(e.kind==="bastiondrone"){for(let i=-1;i<=1;i++)aim(r,e.x,e.y+9,i*.22,175);return}
+  if(e.kind==="royalguard"){for(let i=-2;i<=2;i++)aim(r,e.x+i*4,e.y+10,i*.12,188,"heavy");return}
+  if(e.kind==="junglefort"){for(let i=-3;i<=3;i++)angle(r,e.x+i*9,e.y+30,Math.PI/2+i*.12,169,"heavy");return}
+  if(e.kind==="solarfort"){for(let i=0;i<12;i++)angle(r,e.x,e.y,e.age*.9+i*Math.PI/6,148);return}
+  if(e.kind==="scrapfort"){for(let i=-2;i<=2;i++){aim(r,e.x-24,e.y+24,i*.18,160);aim(r,e.x+24,e.y+24,i*.18,160)}return}
+  if(e.kind==="gatefort"){let gap=Math.floor(e.age)%7;for(let i=0;i<9;i++)if(i!==gap&&i!==gap+1)angle(r,e.x-70+i*17,e.y+35,Math.PI/2,173,"heavy");return}
+  if(e.kind==="crownfort"){for(let i=0;i<14;i++)angle(r,e.x,e.y,e.age*.7+i*Math.PI/7,157);return}
   if(e.kind==="deckfighter"){aim(r,e.x,e.y+8,0,190);return}
   if(e.kind==="destroyer"){for(let i=-2;i<=2;i++)aim(r,e.x+i*5,e.y+15,i*.13,147,"heavy");return}
   if(e.kind==="stormjet"){for(const a of [-.22,.22])aim(r,e.x,e.y+8,a,179);return}
@@ -205,26 +245,27 @@ function createSquadronEngine(random=Math.random){
  function drop(r,x,y,kind){r.drops.push({x,y,kind,age:0})}
  function destroy(r,e){
   if(e.dead)return;e.dead=true;r.kills++;r.combo++;r.maxCombo=Math.max(r.maxCombo,r.combo);r.comboTime=3.5;r.score+=types[e.kind].score*(1+Math.min(4,Math.floor(r.combo/5)));
-  burst(r,e.x,e.y,"#ffbd68",["frigate","crawler","skyfort","railguard","icewarden","forgeguard","orbitguard","carrierescort","stormguard","tunnelguard"].includes(e.kind)?85:22,["frigate","crawler","skyfort","railguard","icewarden","forgeguard","orbitguard","carrierescort","stormguard","tunnelguard"].includes(e.kind)?1.5:1);burst(r,e.x,e.y,"#f8efda",8);
-  if(["frigate","crawler","skyfort","railguard","icewarden","forgeguard","orbitguard","carrierescort","stormguard","tunnelguard"].includes(e.kind)){r.shake=12;tell(r,missions[r.mission].miniboss+" DESTROYED");drop(r,e.x-20,e.y,"repair");drop(r,e.x+20,e.y,"power");sound(r,"boom")}
+  burst(r,e.x,e.y,"#ffbd68",["frigate","crawler","skyfort","railguard","icewarden","forgeguard","orbitguard","carrierescort","stormguard","tunnelguard","junglefort","solarfort","scrapfort","gatefort","crownfort"].includes(e.kind)?85:22,["frigate","crawler","skyfort","railguard","icewarden","forgeguard","orbitguard","carrierescort","stormguard","tunnelguard","junglefort","solarfort","scrapfort","gatefort","crownfort"].includes(e.kind)?1.5:1);burst(r,e.x,e.y,"#f8efda",8);
+  if(["frigate","crawler","skyfort","railguard","icewarden","forgeguard","orbitguard","carrierescort","stormguard","tunnelguard","junglefort","solarfort","scrapfort","gatefort","crownfort"].includes(e.kind)){r.shake=12;tell(r,missions[r.mission].miniboss+" DESTROYED");drop(r,e.x-20,e.y,"repair");drop(r,e.x+20,e.y,"power");sound(r,"boom")}
   else if(random()<.19){const n=random();drop(r,e.x,e.y,n<.40?"power":n<.65?"charge":n<.86?"shield":"repair")}
   sound(r,"pop");
  }
  function spawnBoss(r){
   r.bossSpawned=true;r.spawnQueue=[];r.hostile=[];r.enemies=[];r.drops=[];r.hazards=[];
   const h=modes[r.difficulty].health,m=missions[r.mission],parts=m.parts;
-  r.boss={kind:m.theme,name:m.boss,x:160,y:m.theme==="city"?-235:m.theme==="navy"?-150:-104,age:0,phase:1,hp:Math.round(m.core*h),maxHP:Math.round(m.core*h),fire:2,launch:5,hit:0,beam:null,parts:parts.map((p,i)=>({id:10000+i,name:p[0],dx:p[1],dy:p[2],baseDX:p[1],baseDY:p[2],w:p[3],h:p[4],hp:Math.round(p[5]*h),maxHP:Math.round(p[5]*h),fire:1.1+i*.34,hit:0,dead:false}))};
-  r.hp=Math.min(r.maxHP,r.hp+1);r.charge=1;r.inv=2;r.ty=Math.max(r.ty,m.theme==="city"?305:m.theme==="navy"?248:210);tell(r,"WARNING · "+m.boss,4);sound(r,"warning")
+  r.boss={kind:m.theme,name:m.boss,x:160,y:m.theme==="city"?-235:m.theme==="navy"?-150:m.theme==="dawn"?-180:-104,age:0,phase:1,hp:Math.round(m.core*h),maxHP:Math.round(m.core*h),fire:2,launch:5,hit:0,beam:null,reflect:0,escape:0,parts:parts.map((p,i)=>({id:10000+i,name:p[0],dx:p[1],dy:p[2],baseDX:p[1],baseDY:p[2],w:p[3],h:p[4],hp:Math.round(p[5]*h),maxHP:Math.round(p[5]*h),fire:1.1+i*.34,hit:0,dead:false}))};
+  r.hp=Math.min(r.maxHP,r.hp+1);r.charge=1;r.inv=2;r.ty=Math.max(r.ty,m.theme==="city"?305:m.theme==="navy"?248:m.theme==="dawn"?260:210);tell(r,"WARNING · "+m.boss,4);sound(r,"warning")
  }
  function bossHit(r,b,shot){
   if(b.y<40)return false;
   if(b.phase===1){
-   for(const p of b.parts){if(!p.dead&&!shot.hits.includes(p.id)&&Math.abs(shot.x-(b.x+p.dx))<p.w/2+3&&Math.abs(shot.y-(b.y+p.dy))<p.h/2+4){shot.hits.push(p.id);p.hp-=shot.dmg;p.hit=.10;if(p.hp<=0){p.dead=true;if(b.kind==="city"||b.kind==="storm")r.detach.push({x:b.x+p.dx,y:b.y+p.dy,w:p.w,h:p.h,name:p.name,life:2.4});burst(r,b.x+p.dx,b.y+p.dy,"#ffad55",55,1.4);r.score+=700;r.kills++;r.shake=7;sound(r,"boom");if(b.parts.every(x=>x.dead)){b.phase=2;b.fire=1.1;r.hostile=[];r.flash=.25;tell(r,b.kind==="city"?"LAST CAR DETACHED · LOCOMOTIVE EXPOSED":b.kind==="ice"?"ARMS DESTROYED · CORE EXPOSED":b.kind==="navy"?"FLIGHT DECK DISABLED · CORE EXPOSED":b.kind==="storm"?"ESCORTS DOWN · CORE EXPOSED":b.kind==="tunnel"?"HEADS SILENCED · CORE EXPOSED":"ARMOR BREACHED · CORE EXPOSED",3.5);sound(r,"warning")}}return true}}
+   for(const p of b.parts){if(!p.dead&&!shot.hits.includes(p.id)&&Math.abs(shot.x-(b.x+p.dx))<p.w/2+3&&Math.abs(shot.y-(b.y+p.dy))<p.h/2+4){shot.hits.push(p.id);if(b.kind==="fortress"&&!p.name.includes("FIELD NODE")&&b.parts.some(q=>!q.dead&&q.name.includes("FIELD NODE"))){burst(r,shot.x,shot.y,"#a9ddff",4,.4);return true}p.hp-=shot.dmg;p.hit=.10;if(p.hp<=0){p.dead=true;if(b.kind==="city"||b.kind==="storm")r.detach.push({x:b.x+p.dx,y:b.y+p.dy,w:p.w,h:p.h,name:p.name,life:2.4});burst(r,b.x+p.dx,b.y+p.dy,"#ffad55",55,1.4);r.score+=700;r.kills++;r.shake=7;sound(r,"boom");if(b.parts.every(x=>x.dead)){b.phase=2;b.fire=1.1;r.hostile=[];r.flash=.25;tell(r,b.kind==="city"?"LAST CAR DETACHED · LOCOMOTIVE EXPOSED":b.kind==="ice"?"ARMS DESTROYED · CORE EXPOSED":b.kind==="navy"?"FLIGHT DECK DISABLED · CORE EXPOSED":b.kind==="storm"?"ESCORTS DOWN · CORE EXPOSED":b.kind==="tunnel"?"HEADS SILENCED · CORE EXPOSED":b.kind==="dawn"?"MONARCH · REACTOR EXPOSED":b.kind==="fortress"?"GATE BREACHED · CORE EXPOSED":b.kind==="scrap"?"HULLS DISABLED · CORE EXPOSED":"ARMOR BREACHED · CORE EXPOSED",3.5);sound(r,"warning")}}return true}}
    // Shots can reach upper components through the decorative armored deck.
    // Only exposed functional components receive damage.
   }else if(!shot.hits.includes(99999)&&Math.abs(shot.x-b.x)<24&&Math.abs(shot.y-b.y)<33){
-   shot.hits.push(99999);if(b.armorClosed){burst(r,shot.x,shot.y,"#b2ddf1",3,.4);return true}b.hp-=shot.dmg;b.hit=.09;
-   if(b.hp<=0&&!r.winTimer){b.hp=0;r.winTimer=3;r.hostile=[];r.enemies=[];r.score+=4000;r.kills++;r.shake=18;r.flash=.6;for(let i=0;i<18;i++)burst(r,b.x+(random()-.5)*134,b.y+(random()-.5)*136,i%2?"#fff2b3":"#ff8953",20,1.8);sound(r,"boom")}
+   shot.hits.push(99999);if(b.armorClosed){burst(r,shot.x,shot.y,"#b2ddf1",3,.4);if(b.kind==="solar"&&b.reflect<=0){aim(r,b.x,b.y+20,0,160,"orb");b.reflect=.45}return true}b.hp-=shot.dmg;b.hit=.09;
+   if(b.kind==="dawn"&&b.phase===2&&b.hp<=b.maxHP*.42){b.hp=Math.ceil(b.maxHP*.42);b.phase=3;b.escape=1.4;b.armorClosed=true;b.fire=1.4;b.launch=4;r.hostile=[];r.enemies=[];r.flash=.37;r.shake=13;tell(r,"MONARCH · CORE EJECTED",3.5);sound(r,"warning");return true}
+   if(b.hp<=0&&!r.winTimer){b.hp=0;r.winTimer=b.kind==="dawn"?4:3;r.hostile=[];r.enemies=[];r.score+=4000;r.kills++;r.shake=18;r.flash=.6;for(let i=0;i<18;i++)burst(r,b.x+(random()-.5)*134,b.y+(random()-.5)*136,i%2?"#fff2b3":"#ff8953",20,1.8);sound(r,"boom")}
    return true
   }
   return false
@@ -247,18 +288,19 @@ function createSquadronEngine(random=Math.random){
   if(r.ship==="sovereign"){r.overdrive=8;r.fire=0;tell(r,"ARSENAL OVERDRIVE")}
   return true
  }
+ function targetable(b,p){return !p.dead&&(b.kind!=="fortress"||p.name.includes("FIELD NODE")||!b.parts.some(q=>!q.dead&&q.name.includes("FIELD NODE")))}
  function targets(r){
   const a=r.enemies.filter(e=>!e.dead).map(e=>({x:e.x,y:e.y,e})),b=r.boss;
-  if(b&&!r.winTimer&&b.y>=40){if(b.phase===1){for(const p of b.parts){if(!p.dead)a.push({x:b.x+p.dx,y:b.y+p.dy,b,p})}}else a.push({x:b.x,y:b.y,b})}return a
+  if(b&&!r.winTimer&&b.y>=40){if(b.phase===1){for(const p of b.parts){if(targetable(b,p))a.push({x:b.x+p.dx,y:b.y+p.dy,b,p})}}else a.push({x:b.x,y:b.y,b})}return a
  }
  function damageTarget(r,q,n){if(q.e&&!q.e.dead){q.e.hp-=n;q.e.hit=.1;if(q.e.hp<=0)destroy(r,q.e)}else if(q.b&&!r.winTimer)bossHit(r,q.b,{x:q.x,y:q.y,dmg:n,hits:[]})}
  function nearest(r,q){
   let best=null,d=Infinity;for(const e of r.enemies)if(!e.dead){const n=dist(e,q);if(n<d){best=e;d=n}}
-  const b=r.boss;if(b&&!r.winTimer){if(b.phase===1){for(const p of b.parts)if(!p.dead){const e={x:b.x+p.dx,y:b.y+p.dy};const n=dist(e,q);if(n<d){best=e;d=n}}}else{const n=dist(b,q);if(n<d)best=b}}
+  const b=r.boss;if(b&&!r.winTimer){if(b.phase===1){for(const p of b.parts)if(targetable(b,p)){const e={x:b.x+p.dx,y:b.y+p.dy};const n=dist(e,q);if(n<d){best=e;d=n}}}else{const n=dist(b,q);if(n<d)best=b}}
   return best
  }
  function bossTick(r,dt){
-  const b=r.boss;if(!b)return;b.age+=dt;b.hit=Math.max(0,b.hit-dt);
+  const b=r.boss;if(!b)return;b.age+=dt;b.hit=Math.max(0,b.hit-dt);b.reflect=Math.max(0,b.reflect-dt);
   if(r.winTimer){r.winTimer-=dt;b.y-=dt*14;if(r.winTimer<=0){r.winTimer=0;r.phase="cleared"}return}
   if(b.kind==="city"){
    b.y=Math.min(66,b.y+48*dt);b.x=160+Math.sin(b.age*.65)*48;
@@ -275,6 +317,21 @@ function createSquadronEngine(random=Math.random){
   }else if(b.kind==="tunnel"){
    b.y=Math.min(110,b.y+31*dt);b.x=160+Math.sin(b.age*.36)*19;
    for(const p of b.parts){if(p.name.includes("HEAD")){p.dy=p.baseDY+30*Math.sin(b.age*1.35+p.id*1.9);p.dx=p.baseDX+12*Math.sin(b.age*.92+p.id)}}
+  }else if(b.kind==="jungle"){
+   b.y=Math.min(109,b.y+31*dt);let legs=b.parts.filter(p=>!p.dead&&p.name.includes("LEG")).length;b.x=160+Math.sin(b.age*.6)*(8+legs*6);
+   for(const p of b.parts){if(p.name.includes("LEG")){let a=b.age*(1.2+legs*.17)+p.id*1.9;p.dx=p.baseDX+Math.sign(p.baseDX)*Math.sin(a)*11;p.dy=p.baseDY+Math.cos(a)*24}}
+  }else if(b.kind==="solar"){
+   b.y=Math.min(111,b.y+32*dt);b.x=160+Math.sin(b.age*.47)*22;
+   for(const p of b.parts){if(p.name.includes("MIRROR")){p.dx=p.baseDX+Math.sign(p.baseDX)*Math.sin(b.age*.95+p.id)*12;p.dy=p.baseDY+Math.cos(b.age*.95+p.id)*17}}
+   b.armorClosed=b.phase===2&&b.age%5.6<1.25
+  }else if(b.kind==="scrap"){
+   b.y=Math.min(111,b.y+30*dt);b.x=160+Math.sin(b.age*.36)*18;
+   for(const p of b.parts){let sign=Math.sign(p.baseDX),a=b.age*.8+sign*1.7;p.dx=p.baseDX+sign*(10+Math.sin(a)*19);p.dy=p.baseDY+Math.cos(a)*21}
+  }else if(b.kind==="fortress"){
+   b.y=Math.min(105,b.y+24*dt);b.x=160;
+  }else if(b.kind==="dawn"){
+   if(b.phase===3){b.escape=Math.max(0,b.escape-dt);b.armorClosed=b.escape>0;const tx=160+Math.sin(b.age*1.12)*89,ty=95+Math.cos(b.age*.83)*25;b.x+=(tx-b.x)*Math.min(1,dt*3.2);b.y+=(ty-b.y)*Math.min(1,dt*3.2)}
+   else{b.y=Math.min(119,b.y+29*dt);b.x=160+Math.sin(b.age*.42)*22}
   }else if(b.kind==="forge"){
    b.y=Math.min(112,b.y+30*dt);b.x=160+Math.sin(b.age*.48)*25;
    for(const p of b.parts){if(p.name.includes("HAMMER")){const f=(Math.sin(b.age*1.2+p.id)+1)/2;p.dy=p.baseDY+f*42;p.dx=p.baseDX+Math.sign(p.baseDX)*f*12}}
@@ -288,6 +345,7 @@ function createSquadronEngine(random=Math.random){
   if(b.beam){b.beam.t+=dt;if(b.beam.t>=b.beam.warn&&b.beam.t<b.beam.warn+b.beam.duration&&Math.abs(r.x-b.beam.x)<b.beam.w/2+5)hit(r);if(b.beam.t>=b.beam.warn+b.beam.duration)b.beam=null}
   if((b.kind==="forge"||b.kind==="orbit")&&b.phase===2&&!b.beam){b.launch-=dt;if(b.launch<=0){b.beam={x:clamp(r.x,25,W-25),w:b.kind==="orbit"?50:68,t:0,warn:1.25,duration:.8};b.launch=b.kind==="orbit"?4.8:5.7;tell(r,b.kind==="orbit"?"ORBITAL BEAM · EVADE":"THERMAL COLUMN · EVADE",1.25);sound(r,"warning")}}
 
+  if((b.kind==="fortress"&&b.phase===2||b.kind==="dawn"&&b.phase===3)&&!b.beam&&!b.armorClosed){b.launch-=dt;if(b.launch<=0){b.beam={x:clamp(r.x,28,W-28),w:b.kind==="dawn"?60:80,t:0,warn:1.55,duration:.62};b.launch=b.kind==="dawn"?4.7:5.6;tell(r,b.kind==="dawn"?"CROWN BEAM · EVADE":"GATE LANCE · EVADE",1.55);sound(r,"warning")}}
   if(b.phase===1){for(const p of b.parts){p.hit=Math.max(0,p.hit-dt);if(p.dead)continue;p.fire-=dt;if(p.fire<=0){const x=b.x+p.dx,y=b.y+p.dy;
    if(b.kind==="city"){
     if(p.name==="DRONE CAR"){if(r.enemies.length<5){spawn(r,"drone",x-26);spawn(r,"drone",x+26)}p.fire=5.3}
@@ -313,6 +371,26 @@ function createSquadronEngine(random=Math.random){
     else if(p.name==="RIGHT HEAD"){for(let i=-2;i<=2;i++)aim(r,x,y,i*.15,205,"heavy");p.fire=2.8}
     else if(p.name==="CENTER HEAD"){for(let i=-2;i<=2;i++)angle(r,x+i*9,y,Math.PI/2+i*.10,194,"heavy");p.fire=2.7}
     else{for(const a of [-.24,.24])aim(r,x,y,a,135);p.fire=3.5}
+   }else if(b.kind==="jungle"){
+    if(p.name.includes("LEG")){for(let i=-1;i<=1;i++)angle(r,x+i*6,y,Math.PI/2+i*.20,160,"heavy");p.fire=3.4}
+    else if(p.name==="DRONE HATCH"){if(r.enemies.length<6){spawn(r,"junglewing",clamp(x-18,20,W-20));r.enemies[r.enemies.length-1].y=y;spawn(r,"junglewing",clamp(x+18,20,W-20));r.enemies[r.enemies.length-1].y=y}p.fire=6}
+    else{for(let i=-3;i<=3;i++)aim(r,x,y,i*.16,177,"heavy");p.fire=3.3}
+   }else if(b.kind==="solar"){
+    if(p.name.includes("MIRROR")){for(let i=0;i<6;i++)angle(r,x,y,b.age*.7+i*Math.PI/3,135);p.fire=3.4}
+    else{for(let i=-2;i<=2;i++)aim(r,x,y,i*.18,176,"heavy");p.fire=3.2}
+   }else if(b.kind==="scrap"){
+    if(p.name.includes("FORGE")){for(let i=-2;i<=2;i++)angle(r,x+i*6,y,Math.PI/2+i*.15,168,"heavy");p.fire=3.3}
+    else if(p.name.includes("DRIVE")){for(let i=0;i<6;i++)angle(r,x,y,.3+i*.47,139);p.fire=3.5}
+    else{for(let i=-2;i<=2;i++)aim(r,x,y,i*.16,190);p.fire=2.8}
+   }else if(b.kind==="fortress"){
+    if(p.name.includes("FIELD NODE")){for(let i=0;i<8;i++)angle(r,x,y,b.age*.5+i*Math.PI/4,124);p.fire=3.7}
+    else if(p.name.includes("CANNON")){for(let i=-2;i<=2;i++)aim(r,x,y,i*.14,195,"heavy");p.fire=3.2}
+    else{for(let i=-3;i<=3;i++)angle(r,x+i*6,y,Math.PI/2+i*.14,167,"heavy");p.fire=3}
+   }else if(b.kind==="dawn"){
+    if(p.name.includes("HANGAR")){if(r.enemies.length<6){spawn(r,"royalguard",clamp(x,20,W-20));r.enemies[r.enemies.length-1].y=y+8}p.fire=5.6}
+    else if(p.name.includes("ENGINE")){for(let i=0;i<8;i++)angle(r,x,y,b.age*.68+i*Math.PI/4,142);p.fire=3.7}
+    else if(p.name.includes("LANCE")){for(let i=-2;i<=2;i++)aim(r,x,y,i*.15,191,"heavy");p.fire=3.4}
+    else{for(let i=-3;i<=3;i++)angle(r,x+i*6,y,Math.PI/2+i*.14,177,"heavy");p.fire=3.3}
    }else if(b.kind==="forge"){
     if(p.name.includes("HAMMER")){for(let i=-3;i<=3;i++)angle(r,x+i*6,y,Math.PI/2+i*.16,154,"heavy");p.fire=3.3}
     else if(p.name.includes("VENT")){for(let i=0;i<7;i++)angle(r,x,y,.3+i*.43,118);p.fire=3.1}
@@ -352,6 +430,29 @@ function createSquadronEngine(random=Math.random){
     if(wave===0){let gap=Math.floor(b.age*1.5)%10;for(let i=0;i<12;i++)if(i!==gap&&i!==gap+1)angle(r,14+i*26,b.y+48,Math.PI/2,161,"heavy")}
     if(wave===1)for(let i=-4;i<=4;i++)aim(r,b.x,b.y+37,i*.18,194,"heavy");
     if(wave===2)for(let i=0;i<14;i++)angle(r,b.x,b.y+20,b.age*.9+i*Math.PI/7,150);
+   }else if(b.kind==="jungle"){
+    if(wave===0)for(let i=-4;i<=4;i++)aim(r,b.x,b.y+32,i*.18,167,"heavy");
+    if(wave===1)for(let i=0;i<10;i++)angle(r,b.x,b.y+30,.15+i*.31,153);
+    if(wave===2)for(let i=0;i<12;i++)if(i!==Math.floor(b.age)%10&&i!==Math.floor(b.age)%10+1)angle(r,16+i*26,b.y+40,Math.PI/2,145,"heavy");
+   }else if(b.kind==="solar"){
+    if(wave===0)for(let i=0;i<14;i++)angle(r,b.x,b.y,b.age*.9+i*Math.PI/7,146);
+    if(wave===1)for(let i=-4;i<=4;i++)aim(r,b.x,b.y+30,i*.18,175,"heavy");
+    if(wave===2)for(let i=0;i<7;i++){angle(r,b.x-56,b.y,.25+i*.43,145);angle(r,b.x+56,b.y,.25+i*.43,145)}
+   }else if(b.kind==="scrap"){
+    if(wave===0)for(let i=-3;i<=3;i++){aim(r,b.x-36,b.y,i*.19,158);aim(r,b.x+36,b.y,i*.19,158)}
+    if(wave===1)for(let i=0;i<12;i++)angle(r,b.x,b.y+20,b.age*.7+i*Math.PI/6,157,"heavy");
+    if(wave===2)for(let i=0;i<12;i++)if(i!==Math.floor(b.age)%10&&i!==Math.floor(b.age)%10+1)angle(r,15+i*26,b.y+35,Math.PI/2,159);
+   }else if(b.kind==="fortress"){
+    if(wave===0){let gap=Math.floor(b.age*1.4)%10;for(let i=0;i<12;i++)if(i!==gap&&i!==gap+1)angle(r,14+i*26,b.y+45,Math.PI/2,165,"heavy")}
+    if(wave===1)for(let i=-4;i<=4;i++)aim(r,b.x,b.y+28,i*.18,195,"heavy");
+    if(wave===2)for(let i=0;i<8;i++){angle(r,b.x-64,b.y,.22+i*.37,148);angle(r,b.x+64,b.y,.22+i*.37,148)}
+   }else if(b.kind==="dawn"){
+    if(!b.armorClosed){
+     if(b.phase===3){for(let i=0;i<10;i++)angle(r,b.x,b.y,b.age*1.35+i*Math.PI/5,159);if(wave===1)for(const a of [-.23,0,.23])aim(r,b.x,b.y,a,197,"heavy")}
+     else if(wave===0)for(let i=-4;i<=4;i++)aim(r,b.x,b.y+33,i*.18,191,"heavy");
+     else if(wave===1)for(let i=0;i<14;i++)angle(r,b.x,b.y,b.age*.88+i*Math.PI/7,158);
+     else for(let i=0;i<12;i++)if(i!==Math.floor(b.age)%10&&i!==Math.floor(b.age)%10+1)angle(r,14+i*26,b.y+42,Math.PI/2,164,"heavy");
+    }
    }else if(b.kind==="forge"){
     if(wave===0)for(let i=-4;i<=4;i++)aim(r,b.x,b.y+45,i*.18,170,"heavy");
     if(wave===1)for(let i=0;i<11;i++)angle(r,18+i*28,b.y+50,Math.PI/2,132);
@@ -373,16 +474,16 @@ function createSquadronEngine(random=Math.random){
     if(wave===1)for(let i=-3;i<=3;i++)aim(r,b.x,b.y+36,i*.17,155);
     if(wave===2)for(let i=0;i<12;i++)angle(r,b.x,b.y+30,b.age*.6+i*Math.PI/6,112,"orb");
    }
-   b.fire=b.hp<b.maxHP*.35?.62:.95;
+   b.fire=b.kind==="dawn"&&b.phase===3?.72:b.hp<b.maxHP*.35?.62:.95;
   }}
  }
  function hazardTick(r,dt){
   if(r.bossSpawned)return;
-  const schedule=r.mission===9?[28,56,89,126,158]:r.mission===10?[25,52,88,122,156]:[];
+  const schedule=r.mission===9?[28,56,89,126,158]:r.mission===10?[25,52,88,122,156]:r.mission===12?[31,58,98,140,176]:r.mission===14?[28,59,98,139,179]:[];
   if(r.hazardEvent<schedule.length&&r.time>=schedule[r.hazardEvent]){
-   r.hazardEvent++;let storm=r.mission===9;
-   r.hazards.push(storm?{kind:"lightning",x:clamp(r.x,28,W-28),w:48,t:0,warn:1.65,duration:.48}:{kind:"shutter",gap:66+(r.hazardEvent%3)*94,w:102,t:0,warn:1.9,duration:.72});
-   tell(r,storm?"LIGHTNING LANE · EVADE":"SHUTTERS · FIND THE GAP",1.65);sound(r,"warning");
+   r.hazardEvent++;let storm=r.mission===9||r.mission===12;
+   r.hazards.push(storm?{kind:"lightning",solar:r.mission===12,x:clamp(r.x,28,W-28),w:48,t:0,warn:1.65,duration:.48}:{kind:"shutter",gap:66+(r.hazardEvent%3)*94,w:102,t:0,warn:1.9,duration:.72});
+   tell(r,storm?(r.mission===12?"SOLAR FLARE · EVADE":"LIGHTNING LANE · EVADE"):(r.mission===14?"DEFENSE GATE · FIND THE GAP":"SHUTTERS · FIND THE GAP"),1.65);sound(r,"warning");
   }
   for(const h of r.hazards){h.t+=dt;if(h.t>=h.warn&&h.t<h.warn+h.duration){if(h.kind==="lightning"?Math.abs(r.x-h.x)<h.w/2+5:Math.abs(r.x-h.gap)>h.w/2-5)hit(r)}}
   r.hazards=r.hazards.filter(h=>h.t<h.warn+h.duration)
@@ -409,7 +510,9 @@ function createSquadronEngine(random=Math.random){
    for(const t of r.spawnQueue)if(!t.done&&r.time>=t.at){spawn(r,t.kind,t.x,t.dir);t.done=true}r.spawnQueue=r.spawnQueue.filter(t=>!t.done)
   }
   for(const e of r.enemies){if(e.dead)continue;e.age+=dt;e.hit=Math.max(0,e.hit-dt);e.fire-=dt;const t=types[e.kind];
-   if(["frigate","crawler","skyfort","railguard","icewarden","forgeguard","orbitguard","carrierescort","stormguard","tunnelguard"].includes(e.kind)){e.y=Math.min(e.y+32*dt,104);e.x=160+Math.sin(e.age*(e.kind==="skyfort"?.95:.65))*(e.kind==="crawler"||e.kind==="railguard"?23:55)}
+   if(["frigate","crawler","skyfort","railguard","icewarden","forgeguard","orbitguard","carrierescort","stormguard","tunnelguard","junglefort","solarfort","scrapfort","gatefort","crownfort"].includes(e.kind)){e.y=Math.min(e.y+32*dt,104);e.x=160+Math.sin(e.age*(e.kind==="skyfort"?.95:.65))*(e.kind==="crawler"||e.kind==="railguard"?23:55)}
+   else if(e.kind==="junglewing"||e.kind==="royalguard"){e.y+=t.speed*dt;e.x=clamp(e.bx+Math.sin(e.age*2.3)*54*e.dir,17,W-17)}
+   else if(e.kind==="mirrorpod"||e.kind==="bastiondrone"){e.y+=t.speed*dt;e.x=clamp(e.bx+Math.sin(e.age*1.6)*35*e.dir,18,W-18)}
    else if(e.kind==="deckfighter"){e.y+=t.speed*dt;e.x=clamp(e.bx+Math.sin(e.age*2.5)*50*e.dir,15,W-15);e.launchGlow=Math.max(0,(e.launchGlow||0)-dt)}
    else if(e.kind==="stormjet"){e.y+=t.speed*dt;e.x=clamp(e.bx+Math.sin(e.age*2.9)*72*e.dir,15,W-15)}
    else if(e.kind==="ember"){e.y+=t.speed*dt;e.x=clamp(e.bx+Math.sin(e.age*3.2)*60*e.dir,15,W-15)}
@@ -434,7 +537,7 @@ function createSquadronEngine(random=Math.random){
    if(q.pierce>0&&r.boss&&!r.winTimer&&bossHit(r,r.boss,q))q.pierce--;
   }
   r.shots=r.shots.filter(q=>q.pierce>0&&q.life>0&&q.y>-40&&q.y<H+50&&q.x>-40&&q.x<W+40);if(r.shots.length>500)r.shots.splice(0,r.shots.length-500);
-  for(const e of r.enemies)if(!e.dead&&Math.abs(e.x-r.x)<e.w/2+6&&Math.abs(e.y-r.y)<e.h/2+7){hit(r);if(!["frigate","crawler","skyfort","railguard","icewarden","forgeguard","orbitguard","carrierescort","stormguard","tunnelguard"].includes(e.kind))destroy(r,e)}
+  for(const e of r.enemies)if(!e.dead&&Math.abs(e.x-r.x)<e.w/2+6&&Math.abs(e.y-r.y)<e.h/2+7){hit(r);if(!["frigate","crawler","skyfort","railguard","icewarden","forgeguard","orbitguard","carrierescort","stormguard","tunnelguard","junglefort","solarfort","scrapfort","gatefort","crownfort"].includes(e.kind))destroy(r,e)}
   r.enemies=r.enemies.filter(e=>!e.dead);
   for(const q of r.hostile){q.x+=q.vx*dt;q.y+=q.vy*dt;
    if(r.absorb>0&&dist(q,r)<69){q.dead=true;r.stored++;burst(r,q.x,q.y,"#a4ecdf",2,.4);continue}
@@ -594,6 +697,16 @@ function squadronUI(E){
  sprites.carrierescort=make(104,86,c=>{poly(c,[[52,1],[83,12],[98,25],[101,66],[85,84],[19,84],[3,66],[6,25],[21,12]],"#3b3945");poly(c,[[52,6],[80,17],[93,29],[95,64],[82,79],[22,79],[9,64],[11,29],[24,17]],"#898279");rect(c,25,14,54,62,"#a39989");rect(c,33,17,38,56,"#4f5660");for(let y=20;y<73;y+=11)rect(c,50,y,3,6,"#e4c797");for(const x of [14,78]){rect(c,x,35,12,21,"#464b57");rect(c,x+2,37,8,11,"#c2b4a0");rect(c,x+5,45,2,12,"#3a3d49")}rect(c,54,24,16,24,"#65707b");rect(c,56,27,12,5,"#d7d2ba")});
  sprites.stormguard=make(100,83,c=>{poly(c,[[50,1],[63,15],[92,19],[99,41],[84,71],[64,66],[56,82],[44,82],[36,66],[16,71],[1,41],[8,19],[37,15]],"#242c49");poly(c,[[50,8],[61,21],[88,24],[93,40],[81,65],[62,60],[54,75],[46,75],[38,60],[19,65],[7,40],[12,24],[39,21]],"#8494b2");rect(c,36,25,28,27,"#455370");rect(c,41,29,18,13,"#b6c6e8");for(const x of [16,68]){rect(c,x,31,16,24,"#39465f");rect(c,x+3,34,10,15,"#c1cee0");rect(c,x+5,50,6,4,"#a3c9ff")}rect(c,44,61,12,11,"#6b609d")});
  sprites.tunnelguard=make(104,90,c=>{for(const x of [2,82]){rect(c,x,10,20,70,"#35343c");for(let y=13;y<78;y+=6)rect(c,x+3,y,14,3,"#89887b")}rect(c,20,2,64,80,"#75685e");rect(c,25,6,54,72,"#b89c78");rect(c,30,13,44,26,"#4a4c50");rect(c,34,16,36,19,"#767d77");poly(c,[[39,36],[65,36],[65,63],[52,88],[39,63]],"#4b4a51");for(let y=41;y<73;y+=6)rect(c,42,y,20,2,"#d9c39b");for(const x of [26,70]){rect(c,x,45,8,21,"#513c3e");rect(c,x+2,49,4,11,"#f0ae66")}});
+ sprites.junglewing=make(36,34,c=>{poly(c,[[18,1],[23,9],[26,16],[34,10],[35,24],[28,29],[22,24],[20,33],[16,33],[14,24],[8,29],[1,24],[2,10],[10,16],[13,9]],"#293f39");poly(c,[[18,5],[21,12],[23,20],[31,15],[31,23],[27,25],[21,21],[18,30],[15,21],[9,25],[5,23],[5,15],[13,20],[15,12]],"#8ba478");rect(c,15,10,6,11,"#344f54");rect(c,16,11,3,7,"#c7e5c0");rect(c,7,19,4,3,"#d6bb77");rect(c,25,19,4,3,"#d6bb77")});
+ sprites.mirrorpod=make(36,30,c=>{poly(c,[[7,1],[28,1],[35,10],[35,20],[28,29],[7,29],[1,20],[1,10]],"#4d5261");poly(c,[[8,4],[27,4],[32,11],[32,19],[27,26],[8,26],[4,19],[4,11]],"#b6c4c9");for(const x of [7,21]){rect(c,x,7,8,16,"#54768c");rect(c,x+1,8,6,3,"#ddf1e9");rect(c,x+2,12,2,10,"#99ccd6")}rect(c,16,8,4,14,"#d8ae6a")});
+ sprites.salvage=make(37,40,c=>{rect(c,3,5,31,30,"#42393b");rect(c,5,8,11,23,"#9a7761");rect(c,20,4,13,27,"#777f7a");rect(c,9,12,18,21,"#b09276");rect(c,13,14,11,10,"#44494e");rect(c,16,20,5,18,"#484048");for(let i=0;i<4;i++){rect(c,6,9+i*5,6,2,"#dcb285");rect(c,25,7+i*5,6,2,"#a9aa91")}rect(c,15,24,7,3,"#e6ad65")});
+ sprites.bastiondrone=make(36,36,c=>{poly(c,[[9,1],[27,1],[35,9],[35,27],[27,35],[9,35],[1,27],[1,9]],"#35414d");poly(c,[[10,4],[26,4],[32,10],[32,26],[26,32],[10,32],[4,26],[4,10]],"#9aa9b0");rect(c,8,8,20,20,"#566878");rect(c,12,12,12,12,"#b2dbe2");rect(c,15,15,6,6,"#e4f1ec");rect(c,4,16,6,4,"#eab876");rect(c,26,16,6,4,"#eab876")});
+ sprites.royalguard=make(40,38,c=>{poly(c,[[20,1],[27,8],[30,15],[39,11],[39,29],[31,36],[26,30],[23,37],[17,37],[14,30],[9,36],[1,29],[1,11],[10,15],[13,8]],"#3b3549");poly(c,[[20,4],[25,11],[28,20],[36,16],[36,27],[31,32],[26,25],[22,34],[18,34],[14,25],[9,32],[4,27],[4,16],[12,20],[15,11]],"#aca189");rect(c,16,11,8,13,"#4e526d");rect(c,18,12,4,7,"#dbe1ff");for(const x of [7,28]){rect(c,x,18,5,10,"#686078");rect(c,x+1,19,3,6,"#ecd195")}rect(c,17,33,6,4,"#e5bd8c")});
+ sprites.junglefort=make(108,88,c=>{for(const x of [2,83]){rect(c,x,9,23,68,"#33423a");for(let y=12;y<76;y+=6)rect(c,x+3,y,17,3,"#788674")}poly(c,[[29,4],[79,4],[91,29],[83,76],[25,76],[17,29]],"#5b6753");rect(c,30,10,48,60,"#9d9d76");rect(c,37,18,34,30,"#486259");rect(c,43,23,22,15,"#abc4a1");rect(c,49,39,10,42,"#384a44");rect(c,52,40,4,37,"#d6c48c");for(const x of [25,72])rect(c,x,51,11,14,"#4b5950")});
+ sprites.solarfort=make(108,90,c=>{poly(c,[[54,1],[91,16],[106,43],[95,75],[54,89],[13,75],[2,43],[17,16]],"#394d60");poly(c,[[54,7],[87,21],[100,43],[90,71],[54,83],[18,71],[8,43],[21,21]],"#a4b9c0");for(const x of [14,70]){rect(c,x,32,24,25,"#527994");for(let i=0;i<4;i++)rect(c,x+2+i*5,34,3,21,"#b8d9e0")}rect(c,41,24,26,43,"#4a687d");rect(c,46,29,16,33,"#d5e8e0");rect(c,51,32,6,27,"#ecce80")});
+ sprites.scrapfort=make(110,88,c=>{rect(c,4,8,48,70,"#575054");rect(c,58,3,48,78,"#515d5e");rect(c,8,12,40,61,"#a68064");rect(c,62,8,40,68,"#88978f");for(const x of [10,70]){rect(c,x,18,29,26,"#4d5058");rect(c,x+3,21,23,13,"#b7b39a");rect(c,x+12,31,5,36,"#3d4148")}rect(c,48,24,14,35,"#b8a47e");rect(c,49,31,12,5,"#eea670")});
+ sprites.gatefort=make(112,94,c=>{rect(c,2,3,108,86,"#333f4c");rect(c,7,8,98,78,"#7f8d95");for(const x of [10,78]){rect(c,x,15,24,59,"#4f6576");for(let y=18;y<70;y+=8)rect(c,x+3,y,18,4,"#acc4c7")}rect(c,37,20,38,54,"#353f52");rect(c,43,25,26,44,"#a7c6ca");rect(c,49,30,14,36,"#465e77");rect(c,53,34,6,30,"#e9cf85")});
+ sprites.crownfort=make(114,94,c=>{poly(c,[[57,1],[77,12],[105,18],[113,46],[99,74],[78,70],[63,92],[51,92],[36,70],[15,74],[1,46],[9,18],[37,12]],"#3c3b50");poly(c,[[57,7],[73,19],[101,24],[106,46],[95,68],[77,63],[61,86],[53,86],[37,63],[19,68],[8,46],[13,24],[41,19]],"#aaa48e");rect(c,44,21,26,38,"#535973");rect(c,49,25,16,16,"#d4d8e2");for(const x of [17,82]){rect(c,x,31,15,26,"#676179");rect(c,x+3,34,9,17,"#e1cf9c")}rect(c,49,67,16,14,"#59566d")});
  // Pixel-textured scenery, pre-rendered once — no remote images or per-frame noise allocation.
  let seed=1987;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
  const ocean=make(320,480,c=>{rect(c,0,0,320,480,"#1d6179");for(let i=0;i<2600;i++){const x=rand()*320,y=rand()*480,w=3+rand()*16;rect(c,x,y,w,1,["#206a83","#246e87","#286f85","#368197","#19596f"][Math.floor(rand()*5)])}for(let i=0;i<120;i++){let x=rand()*320,y=rand()*480;rect(c,x,y,4+rand()*10,1,"#4b94a4");rect(c,x+3,y+1,3,1,"#2e7b91")}});
@@ -689,8 +802,43 @@ function squadronUI(E){
   for(const x of [62,252]){rect(c,x,0,6,480,"#222d38");rect(c,x+2,0,2,480,"#87928b");for(let y=0;y<480;y+=24)rect(c,x-3,y,12,3,"#77746a")}
   for(let i=0;i<150;i++){let x=75+rand()*170,y=rand()*480;rect(c,x,y,3+rand()*10,1,"#91918635")}
  });
+ const jungle=make(320,480,c=>{
+  rect(c,0,0,320,480,"#304a43");poly(c,[[104,0],[197,0],[216,70],[192,140],[215,215],[190,285],[210,360],[197,480],[104,480],[89,395],[112,315],[89,230],[114,150],[91,75]],"#446e6b");
+  for(let i=0;i<780;i++){let y=rand()*480,x=rand()*320;if(x>112&&x<192){rect(c,x,y,4+rand()*13,1,"#638c81");continue}let size=7+rand()*14,col=["#263f39","#3b6048","#527852","#698454","#8a9661"][Math.floor(rand()*5)];poly(c,[[x-size*.6,y],[x-size*.3,y-size*.55],[x+size*.2,y-size*.7],[x+size*.7,y-size*.14],[x+size*.45,y+size*.5],[x-size*.35,y+size*.4]],col)}
+  for(let i=0;i<4;i++){let x=i%2?242:15,y=i*115+22;rect(c,x,y,61,68,"#515d53");rect(c,x+4,y+4,53,60,"#8b9073");rect(c,x+9,y+9,43,50,"#536659");rect(c,x+14,y+14,33,40,"#a0a080");for(let j=0;j<4;j++)rect(c,x+17,y+17+j*9,27,3,"#65725f");rect(c,x+22,y+21,17,25,"#374e47")}
+ });
+ const solarField=make(320,480,c=>{
+  rect(c,0,0,320,480,"#d4c5a7");for(let i=0;i<300;i++){let x=rand()*320,y=rand()*480;line(c,x,y,x+12+rand()*10,y+4,"#b6aa95",1)}
+  for(let side=0;side<2;side++){for(let yy=12;yy<480;yy+=74){for(let i=0;i<3;i++){let x=side?219+i*27:9+i*27;rect(c,x-2,yy-2,25,50,"#757d7c");rect(c,x,yy,21,46,"#546d86");for(let j=0;j<4;j++)rect(c,x+2+j*5,yy+2,3,42,"#8caac0");for(let y=yy+6;y<yy+44;y+=9)rect(c,x+1,y,19,1,"#cfdae0")}}}
+  rect(c,139,0,42,480,"#aaa89b");rect(c,143,0,34,480,"#bab9ae");for(let y=0;y<480;y+=24)rect(c,159,y,2,13,"#f0e4b3")
+ });
+ const scrapField=make(320,480,c=>{
+  rect(c,0,0,320,480,"#756d65");for(let i=0;i<800;i++){let x=rand()*320,y=rand()*480;rect(c,x,y,3+rand()*12,1,["#5b5559","#a18b74","#8a7c70","#555b5d"][Math.floor(rand()*4)])}
+  for(let i=0;i<22;i++){let x=i%2?223+rand()*65:5+rand()*65,y=i*43%480,w=24+rand()*38,h=25+rand()*40;rect(c,x,y,w,h,"#4c484c");rect(c,x+3,y+3,w-6,h-6,i%2?"#9b8069":"#858d86");rect(c,x+6,y+8,w-12,h/3,"#5d6064");for(let j=0;j<4;j++)rect(c,x+5,y+h-17+j*4,w-10,2,"#b6a086")}
+  for(let y=12;y<480;y+=96){rect(c,100,y,120,5,"#4c4849");for(let x=102;x<220;x+=15){rect(c,x,y+5,7,6,"#8a7e6e")}}
+ });
+ const fortGround=make(320,480,c=>{
+  rect(c,0,0,320,480,"#555f66");rect(c,82,0,156,480,"#6f7879");for(let y=0;y<480;y+=44){rect(c,85,y+2,150,40,"#777f7e");rect(c,85,y+40,150,2,"#505d65");rect(c,157,y+6,6,25,"#acb6b1")}
+  for(const x of [0,250])for(let y=0;y<480;y+=80){rect(c,x,y,70,77,"#394853");rect(c,x+3,y+3,64,70,"#889499");rect(c,x+8,y+8,54,60,"#526773");for(let j=0;j<5;j++)rect(c,x+12,y+12+j*9,46,4,"#a2b4b8");rect(c,x+25,y+25,20,26,"#334858");rect(c,x+29,y+29,12,13,"#cfdecc")}
+  for(let y=20;y<480;y+=96){rect(c,70,y,12,27,"#2c3d4d");rect(c,238,y,12,27,"#2c3d4d");rect(c,74,y+4,4,14,"#cbe1d8");rect(c,242,y+4,4,14,"#cbe1d8")}
+ });
+ const dawnSky=make(320,480,c=>{
+  const sky=c.createLinearGradient(0,0,0,480);sky.addColorStop(0,"#453e58");sky.addColorStop(.22,"#725767");sky.addColorStop(.50,"#d3a18a");sky.addColorStop(.78,"#725767");sky.addColorStop(1,"#453e58");c.fillStyle=sky;c.fillRect(0,0,320,480);
+  // Distant ridges and high cloud decks, textured in pixel-scale bands.
+  for(let i=0;i<95;i++){let x=rand()*340-20,y=rand()*480,w=20+rand()*84,h=5+rand()*15;poly(c,[[x-w*.5,y],[x-w*.23,y-h],[x+6,y-h*.7],[x+w*.37,y-h*.4],[x+w*.5,y+4],[x-w*.15,y+7]],["#d6a99a55","#d9b7a777","#866a8666","#f0c6a34c"][Math.floor(rand()*4)])}
+  for(let i=0;i<100;i++){let x=rand()*320,y=rand()*150;rect(c,x,y,1,1,"#e7d1c0")}
+ });
+ const dawnStation=make(144,210,c=>{poly(c,[[72,2],[105,31],[137,71],[136,178],[105,208],[39,208],[8,178],[7,71],[39,31]],"#333c52");poly(c,[[72,11],[100,35],[129,75],[129,174],[101,201],[43,201],[15,174],[15,75],[44,35]],"#8d888d");for(let y=75;y<188;y+=23){rect(c,29,y,86,18,"#5a6475");for(let x=34;x<114;x+=12)rect(c,x,y+4,7,6,"#d7c39f")}rect(c,62,34,20,151,"#b9ada1");rect(c,66,45,12,110,"#777486")});
  function landscape(t,theme){
-  g.imageSmoothingEnabled=false;let y=((t*35)%480),tile=theme==="desert"?desert:theme==="mountain"?mountain:theme==="city"?city:theme==="ice"?iceSea:theme==="forge"?forge:theme==="orbit"?orbit:theme==="navy"?naval:theme==="storm"?stormSky:theme==="tunnel"?tunnel:ocean;g.drawImage(tile,0,y);g.drawImage(tile,0,y-480);
+  g.imageSmoothingEnabled=false;let y=((t*35)%480),tile=theme==="desert"?desert:theme==="mountain"?mountain:theme==="city"?city:theme==="ice"?iceSea:theme==="forge"?forge:theme==="orbit"?orbit:theme==="navy"?naval:theme==="storm"?stormSky:theme==="tunnel"?tunnel:theme==="jungle"?jungle:theme==="solar"?solarField:theme==="scrap"?scrapField:theme==="fortress"?fortGround:theme==="dawn"?dawnSky:ocean;g.drawImage(tile,0,y);g.drawImage(tile,0,y-480);
+  if(theme==="jungle"){
+   for(let i=0;i<22;i++){let xx=111+(i*37)%91,yy=(i*47+t*54)%H;rect(g,xx,yy,8,1,"#b5d2ae42")}
+   for(let i=0;i<4;i++){g.globalAlpha=.32;g.drawImage(stormCloud,(i*87)%W-28,(t*23+i*141)%550-70)}g.globalAlpha=1;return
+  }
+  if(theme==="solar"){for(let i=0;i<24;i++){let x=(i*71+Math.sin(t*.7+i)*6)%W,y=(i*37+t*42)%H;rect(g,x,y,2,1,"#f6edcf85")}return}
+  if(theme==="scrap"){for(let i=0;i<16;i++){let x=(i*67+t*11)%W,y=(i*41+t*37)%H;rect(g,x,y,4,2,"#d9bb8d40")}return}
+  if(theme==="fortress"){for(let i=0;i<6;i++){let y=(t*36+i*82)%H;g.globalAlpha=.36;line(g,71,y,96+Math.sin(t+i)*12,y+32,"#d2d7ad",2);line(g,249,y,224-Math.sin(t+i)*12,y+32,"#d2d7ad",2)}g.globalAlpha=1;return}
+  if(theme==="dawn"){for(let i=0;i<2;i++){g.globalAlpha=.50;sprite(g,dawnStation,i?288:32,((t*19+i*350)%770)-160,.66)}g.globalAlpha=1;for(let i=0;i<5;i++){g.globalAlpha=.4;g.drawImage(stormCloud,(i*81)%W-30,(t*53+i*111)%560-70)}g.globalAlpha=1;return}
   if(theme==="navy"){
    for(let i=0;i<4;i++){let x=i%2?280:40,yy=((t*26+i*175)%730)-140;g.globalAlpha=.45;for(let j=0;j<10;j++){line(g,x-15-j,yy+60+j*5,x+15+j,yy+60+j*5,"#c6c5b0",1)}g.globalAlpha=1;sprite(g,escortShip,x,yy,.82)}
    for(let i=0;i<27;i++){let xx=(i*73+Math.sin(t*.9+i)*16)%W,yy=(t*52+i*41)%H;rect(g,xx,yy,9+Math.sin(t+i)*4,1,"#e4bca06b")}return
@@ -718,10 +866,10 @@ function squadronUI(E){
  }
  function wake(x,y,w){for(let i=0;i<6;i++){const o=i*4;rect(g,x-w/2-o*.4,y+o,w+o*.8,1,"#b3e2dc"+["70","55","40","31","20","10"][i])}}
  function exhaust(x,y,col,t){let n=5+Math.sin(t*42)*2;rect(g,x-6,y+10,3,n,col);rect(g,x+3,y+10,3,n,col);rect(g,x-5,y+12,1,n,"#fff1b4");rect(g,x+4,y+12,1,n,"#fff1b4")}
- function drawEnemy(e,t){let im=sprites[e.kind];if(!im)return;let scale=["frigate","crawler","skyfort","railguard","icewarden","forgeguard","orbitguard","carrierescort","stormguard","tunnelguard"].includes(e.kind)?1:e.kind==="rover"?.9:e.kind==="gunship"?.9:e.kind==="drone"?.72:e.kind==="bomber"?.9:e.kind==="gunboat"?.86:e.kind==="helicopter"?.85:e.kind==="turret"?.85:.64;
+ function drawEnemy(e,t){let im=sprites[e.kind];if(!im)return;let scale=["frigate","crawler","skyfort","railguard","icewarden","forgeguard","orbitguard","carrierescort","stormguard","tunnelguard","junglefort","solarfort","scrapfort","gatefort","crownfort"].includes(e.kind)?1:e.kind==="rover"?.9:e.kind==="gunship"?.9:e.kind==="drone"?.72:e.kind==="bomber"?.9:e.kind==="gunboat"?.86:e.kind==="helicopter"?.85:e.kind==="turret"?.85:.64;
   if(e.kind==="gunboat"||e.kind==="frigate"||e.kind==="iceboat"||e.kind==="icewarden"||e.kind==="destroyer"||e.kind==="carrierescort")wake(e.x,e.y+e.h*.45,e.w*.8);
   g.globalAlpha=.23;sprite(g,im,e.x+7,e.y+8,scale);g.globalAlpha=1;
-  g.save();g.translate(Math.round(e.x),Math.round(e.y));if(["scout","interceptor","bomber","gunship","drone","skimmer","ember","deckfighter","stormjet"].includes(e.kind))g.rotate(Math.PI);sprite(g,im,0,0,scale);g.restore();
+  g.save();g.translate(Math.round(e.x),Math.round(e.y));if(["scout","interceptor","bomber","gunship","drone","skimmer","ember","deckfighter","stormjet","junglewing","royalguard"].includes(e.kind))g.rotate(Math.PI);sprite(g,im,0,0,scale);g.restore();
   if(e.launchGlow>0){g.globalAlpha=Math.min(1,e.launchGlow);rect(g,e.x-3,e.y-15,6,12,"#ffe2a2");rect(g,e.x-1,e.y-21,2,17,"#fff4d0");g.globalAlpha=1}
   if(e.kind==="helicopter"){g.save();g.translate(e.x,e.y-4);g.rotate(t*32);rect(g,-18,-1,36,2,"#d0dad29b");rect(g,-1,-18,2,36,"#d0dad29b");g.restore()}
   if(e.hit>0){rect(g,e.x-3,e.y-3,6,6,"#fff4c68c")}
@@ -865,7 +1013,68 @@ function squadronUI(E){
   }
   if(b.phase===2){rect(g,b.x-23,b.y-30,46,60,"#292c39");rect(g,b.x-16,b.y-24,32,48,b.kind==="storm"?"#7b91c2":"#c77b53");rect(g,b.x-9,b.y-17,18,34,b.hit>0?"#fff":b.kind==="storm"?"#cec3ff":"#ffdb91");rect(g,b.x-3,b.y-12,6,24,"#fff3dd")}
  }
+ const behemothHull=make(148,168,c=>{
+  poly(c,[[74,1],[113,14],[137,43],[145,111],[123,157],[25,157],[3,111],[11,43],[35,14]],"#303e37");
+  poly(c,[[74,7],[109,20],[131,46],[139,109],[119,151],[29,151],[9,109],[17,46],[39,20]],"#728477");
+  for(const x of [17,108]){rect(c,x,47,23,78,"#3e5951");for(let y=51;y<123;y+=9)rect(c,x+3,y,17,5,"#9ca580")}
+  rect(c,49,26,50,112,"#505c50");rect(c,54,31,40,100,"#acb088");for(let y=36;y<129;y+=11)rect(c,58,y,32,4,"#637361");rect(c,57,57,34,46,"#3c5750");rect(c,62,63,24,33,"#c1c1a0")
+ });
+ const heliostatHull=make(132,144,c=>{
+  poly(c,[[66,1],[100,14],[126,46],[130,91],[100,130],[66,142],[32,130],[2,91],[6,46],[32,14]],"#344760");
+  poly(c,[[66,7],[96,20],[120,50],[124,89],[96,125],[66,136],[36,125],[8,89],[12,50],[36,20]],"#b0c0c9");
+  c.fillStyle="#58768d";c.beginPath();c.ellipse(66,72,43,52,0,0,Math.PI*2);c.fill();c.strokeStyle="#dbe4d9";c.lineWidth=3;c.beginPath();c.ellipse(66,72,35,43,0,0,Math.PI*2);c.stroke();
+  for(let i=0;i<8;i++){let a=i*Math.PI/4;rect(c,66+Math.cos(a)*44-3,72+Math.sin(a)*54-3,7,7,"#d5c38e")}
+  rect(c,49,49,34,50,"#435f75");rect(c,53,53,26,42,"#c4dce2")
+ });
+ const revenantHalf=make(91,153,c=>{
+  poly(c,[[44,1],[74,12],[88,41],[86,115],[69,145],[24,150],[3,117],[4,34]],"#413a40");
+  poly(c,[[44,7],[70,17],[82,43],[80,113],[65,140],[28,144],[9,114],[10,38]],"#8d796c");
+  rect(c,16,26,59,38,"#59626a");rect(c,21,30,49,29,"#9a9c8b");rect(c,18,73,55,58,"#5b524f");for(let y=77;y<129;y+=9)rect(c,24,y,43,5,"#9d917f");rect(c,35,20,23,19,"#45505a");rect(c,38,23,17,5,"#cfbd9b");rect(c,33,126,26,12,"#45474e")
+ });
+ const aegisHull=make(232,180,c=>{
+  rect(c,2,11,228,158,"#2c3b4d");rect(c,7,16,218,148,"#778b96");rect(c,15,23,202,134,"#a5b3b7");
+  for(const x of [19,166]){rect(c,x,29,47,121,"#536977");for(let y=33;y<149;y+=11)rect(c,x+5,y,37,5,"#93a5ac")}
+  rect(c,72,20,88,142,"#404e60");rect(c,79,27,74,128,"#6e818c");for(let y=34;y<153;y+=12)rect(c,84,y,64,7,"#42596c");rect(c,111,31,10,120,"#c9baa0");rect(c,103,68,26,47,"#d5bd84")
+ });
+ const monarchHull=make(248,230,c=>{
+  poly(c,[[124,1],[156,15],[179,44],[231,63],[246,105],[234,167],[209,205],[171,188],[149,228],[99,228],[77,188],[39,205],[14,167],[2,105],[17,63],[69,44],[92,15]],"#38374c");
+  poly(c,[[124,8],[152,21],[174,50],[226,69],[239,105],[228,163],[205,197],[169,181],[145,221],[103,221],[79,181],[43,197],[20,163],[9,105],[22,69],[74,50],[96,21]],"#8f8ca0");
+  poly(c,[[124,9],[124,216],[103,216],[81,178],[44,193],[24,158],[15,105],[27,74],[78,52],[99,25]],"#c0b8ae");poly(c,[[124,9],[149,25],[170,52],[222,74],[233,105],[224,158],[204,191],[170,178],[145,216],[124,216]],"#9992a4");
+  for(const x of [32,180]){rect(c,x,89,36,78,"#53536b");for(let y=94;y<165;y+=11){rect(c,x+4,y,28,5,"#aaa6ad");rect(c,x+8,y+1,20,2,"#e1d1af")}}
+  rect(c,99,42,50,132,"#4b4b65");rect(c,105,48,38,120,"#b5ac9d");rect(c,109,54,30,29,"#4e5a76");rect(c,113,58,22,8,"#c5d6e5");for(let y=93;y<165;y+=9)rect(c,109,y,30,4,"#66627a");rect(c,114,183,20,27,"#5d536b")
+ });
+ const crownCore=make(88,94,c=>{poly(c,[[44,1],[63,11],[84,36],[86,61],[65,86],[44,93],[23,86],[2,61],[4,36],[25,11]],"#41415c");poly(c,[[44,7],[60,17],[78,39],[79,59],[61,81],[44,87],[27,81],[9,59],[10,39],[28,17]],"#b3a9b6");for(let i=0;i<8;i++){let a=i*Math.PI/4;rect(c,44+Math.cos(a)*31-4,47+Math.sin(a)*34-4,8,8,"#d9c78e")}c.fillStyle="#52516f";c.beginPath();c.ellipse(44,47,25,30,0,0,Math.PI*2);c.fill();c.fillStyle="#d4b8ff";c.beginPath();c.ellipse(44,47,16,22,0,0,Math.PI*2);c.fill();c.fillStyle="#fff1ce";c.beginPath();c.ellipse(44,47,7,13,0,0,Math.PI*2);c.fill()});
+ function drawFinalCampaignBoss(b,t){
+  if(b.kind==="dawn"&&b.phase===3){sprite(g,crownCore,b.x,b.y);g.strokeStyle=b.armorClosed?"#ffe6a7":"#d3bdff";g.lineWidth=2;g.beginPath();g.ellipse(b.x,b.y,44+Math.sin(t*7)*3,47,0,0,Math.PI*2);g.stroke();
+   for(let i=0;i<4;i++){let a=t*4+i*Math.PI/2;let x=b.x+Math.cos(a)*36,y=b.y+Math.sin(a)*37;rect(g,x-4,y-4,8,8,"#e6ceff");rect(g,x-1,y-1,3,3,"#fff0d8")}
+  }else{
+   if(b.kind==="jungle"){
+    for(const p of b.parts.filter(q=>q.name.includes("LEG"))){let x=b.x+p.dx,y=b.y+p.dy,sign=Math.sign(p.dx),sx=b.x+sign*39,sy=b.y+p.baseDY*.5,kx=sx+sign*23,ky=y-15;line(g,sx,sy,kx,ky,"#35433c",16);line(g,sx,sy,kx,ky,"#91a086",10);if(!p.dead){line(g,kx,ky,x,y,"#35433c",15);line(g,kx,ky,x,y,"#718675",9)}}
+    sprite(g,behemothHull,b.x,b.y)
+   }else if(b.kind==="solar"){sprite(g,heliostatHull,b.x,b.y)}
+   else if(b.kind==="scrap"){
+    for(const sign of [-1,1]){let p=b.parts.find(p=>Math.sign(p.baseDX)===sign),x=b.x+p.dx,y=b.y+p.dy-p.baseDY;g.save();g.translate(x,y);if(sign===1)g.scale(-1,1);sprite(g,revenantHalf,0,0);g.restore();line(g,b.x,b.y,x,y,"#4c4c52",7);line(g,b.x,b.y,x,y,"#b3a08a",2)}
+    if(b.phase===2)sprite(g,crownCore,b.x,b.y,.66);
+   }else if(b.kind==="fortress"){sprite(g,aegisHull,b.x,b.y)}
+   else sprite(g,monarchHull,b.x,b.y);
+   for(const p of b.parts){let x=b.x+p.dx,y=b.y+p.dy,w=p.w,h=p.h;
+    if(p.dead){rect(g,x-w/2,y-h/2,w,h,"#30343c");rect(g,x-w/2+4,y-h/2+4,w-8,h-8,"#24272e");for(let j=0;j<6;j++)rect(g,x-w/2+5+(j*11)%Math.max(1,w-9),y-h/2+5+(j*7)%Math.max(1,h-9),3,3,"#76564d");rect(g,x-2,y-2,4,4,"#ffad69");continue}
+    if(p.name.includes("MIRROR")){g.save();g.translate(x,y);g.rotate(Math.sin(t*1.1+p.id)*.36);rect(g,-w/2,-h/2,w,h,"#415973");rect(g,-w/2+3,-h/2+3,w-6,h-6,p.hit>0?"#fff": "#82adc5");for(let k=0;k<5;k++)rect(g,-w/2+5+k*(w-10)/5,-h/2+5,3,h-10,"#ceebed");line(g,-w/2+4,h/2-4,w/2-4,-h/2+4,"#f3f3dc",2);g.restore()}
+    else{rect(g,x-w/2-2,y-h/2-2,w+4,h+4,"#343c48");rect(g,x-w/2,y-h/2,w,h,p.hit>0?"#fff2d2":b.kind==="jungle"?"#9da78a":b.kind==="dawn"?"#c0b5a1":"#a8aaa5");rect(g,x-w/2+3,y-h/2+3,w-6,h-6,"#4e5662");
+     if(p.name.includes("FIELD NODE")){g.fillStyle="#6cadcf";g.beginPath();g.arc(x,y,11,0,Math.PI*2);g.fill();g.fillStyle="#ddf9fc";g.beginPath();g.arc(x,y,5+Math.sin(t*6+p.id)*2,0,Math.PI*2);g.fill()}
+     else if(p.name.includes("HANGAR")||p.name==="DRONE HATCH"){for(let j=0;j<4;j++)rect(g,x-w/2+5,y-h/2+5+j*(h-10)/4,w-10,2,"#a2a5b7");rect(g,x-2,y-h/2+4,4,h-8,"#d6c196")}
+     else if(p.name.includes("TURRET")||p.name.includes("CANNON")||p.name.includes("LANCE")){g.save();g.translate(x,y);g.rotate(Math.atan2(run.y-y,run.x-x)-Math.PI/2);rect(g,-9,-8,18,16,"#a2a4a1");rect(g,-5,-1,3,20,"#343f4d");rect(g,2,-1,3,20,"#343f4d");g.restore()}
+     else for(let j=0;j<4;j++)rect(g,x-w/2+5,y-h/2+5+j*(h-10)/4,w-10,2,p.name.includes("LEG")?"#bbbf9b":"#d8c9a7")
+    }
+    rect(g,x-w/2,y-h/2-5,w,2,"#25303b");rect(g,x-w/2,y-h/2-5,w*Math.max(0,p.hp/p.maxHP),2,"#ffce80")
+   }
+   if(b.kind==="fortress"&&b.phase===1&&b.parts.some(p=>!p.dead&&p.name.includes("FIELD NODE"))){g.strokeStyle="#9fdfff9d";g.lineWidth=2;g.beginPath();g.ellipse(b.x,b.y-8,112,86,0,0,Math.PI*2);g.stroke();rect(g,b.x-44,b.y-36,88,66,"#91d4ff20")}
+   if(b.phase===2){rect(g,b.x-23,b.y-30,46,60,"#242e40");rect(g,b.x-16,b.y-24,32,48,b.hit>0?"#fff":"#b88071");rect(g,b.x-8,b.y-16,16,32,b.kind==="solar"?"#ffeea5":"#e7bbd2");rect(g,b.x-3,b.y-11,6,22,"#fff4d4");if(b.armorClosed){g.strokeStyle="#d6f5ff";g.lineWidth=3;g.beginPath();g.ellipse(b.x,b.y,30,36,0,0,Math.PI*2);g.stroke();rect(g,b.x-18,b.y-25,36,50,"#b7e0f06b")}}
+  }
+  if(b.beam){let q=b.beam,active=q.t>=q.warn;rect(g,q.x-q.w/2,b.y+27,q.w,H-b.y-27,active?"#e8c3ff91":"#ff946a35");line(g,q.x-q.w/2,b.y+27,q.x-q.w/2,H,"#ffb987",2);line(g,q.x+q.w/2,b.y+27,q.x+q.w/2,H,"#ffb987",2);if(active){rect(g,q.x-q.w/4,b.y+27,q.w/2,H-b.y-27,"#fff4d5bc");rect(g,q.x-3,b.y+27,6,H-b.y-27,"#fff")}}
+ }
  function drawBoss(b,t){
+  if(["jungle","solar","scrap","fortress","dawn"].includes(b.kind)){drawFinalCampaignBoss(b,t);return}
   if(b.kind==="navy"||b.kind==="storm"||b.kind==="tunnel"){drawCampaignBoss(b,t);return}
   if(b.kind==="forge"||b.kind==="orbit"){drawNewBoss(b,t);return}
   if(b.kind==="city"){drawTrain(b,t);return}if(b.kind==="ice"){drawKraken(b,t);return}
@@ -886,7 +1095,7 @@ function squadronUI(E){
  function draw(t){
   landscape(run?run.time:t*.7,E.missions[run?run.mission:mission].theme);if(!run||screen==="hangar"||screen==="records")return;
   g.save();if(run.shake>0)g.translate((Math.random()-.5)*run.shake,(Math.random()-.5)*run.shake);
-  for(const h of run.hazards){let active=h.t>=h.warn;if(h.kind==="lightning"){rect(g,h.x-h.w/2,0,h.w,H,active?"#b6d3ff99":"#ff7c8138");line(g,h.x-h.w/2,0,h.x-h.w/2,H,"#ffc0a7",2);line(g,h.x+h.w/2,0,h.x+h.w/2,H,"#ffc0a7",2);if(active){let px=h.x,py=0;for(let k=1;k<=12;k++){let x=h.x+Math.sin(k*8+t*30)*12,y=k*H/12;line(g,px,py,x,y,"#f2f5ff",5);px=x;py=y}}}
+  for(const h of run.hazards){let active=h.t>=h.warn;if(h.kind==="lightning"){rect(g,h.x-h.w/2,0,h.w,H,active?(h.solar?"#ffe2a099":"#b6d3ff99"):"#ff7c8138");line(g,h.x-h.w/2,0,h.x-h.w/2,H,"#ffc0a7",2);line(g,h.x+h.w/2,0,h.x+h.w/2,H,"#ffc0a7",2);if(active){let px=h.x,py=0;for(let k=1;k<=12;k++){let x=h.x+Math.sin(k*8+t*30)*12,y=k*H/12;line(g,px,py,x,y,"#f2f5ff",5);px=x;py=y}}}
    else{let l=h.gap-h.w/2,r=h.gap+h.w/2;rect(g,0,0,l,H,active?"#6e737dc9":"#f49a6735");rect(g,r,0,W-r,H,active?"#6e737dc9":"#f49a6735");for(let y=0;y<H;y+=24){if(active){rect(g,0,y,l,3,"#343e49");rect(g,r,y,W-r,3,"#343e49")}rect(g,l-3,y,3,10,"#ffd58c");rect(g,r,y,3,10,"#ffd58c")}line(g,l,0,l,H,"#f7d58c",2);line(g,r,0,r,H,"#f7d58c",2)}
   }
   for(const e of run.enemies)drawEnemy(e,t);if(run.boss)drawBoss(run.boss,t);
@@ -914,7 +1123,7 @@ function squadronUI(E){
  function hud(){
   $("score").textContent=run?fmt(run.score):fmt(save.bestScore);$("hp").textContent=run?"▰".repeat(run.hp)+"▱".repeat(run.maxHP-run.hp):"—";$("weapon").textContent=run?"LV "+run.weapon+(run.shield?" • S"+run.shield:""):"—";$("timer").textContent=run?clock(run.time):String(mission).padStart(2,"0");$("meter").style.width=(run?run.charge*100:0)+"%";$("special").disabled=screen!=="playing"||!run||run.charge<1;$("special").querySelector("b").textContent=run?E.ships[run.ship].special:"SPECIAL";
   $("notice").textContent=run&&run.noticeTime>0?run.notice:"";$("combo").textContent=run&&run.combo>2?"×"+(1+Math.min(4,Math.floor(run.combo/5)))+"  /  "+run.combo+" CHAIN":"";
-  $("bossHUD").hidden=!(run&&run.boss&&run.phase==="playing");if(run&&run.boss){let b=run.boss,p=b.phase===1?b.parts.reduce((a,p)=>a+Math.max(0,p.hp),0)/b.parts.reduce((a,p)=>a+p.maxHP,0):b.hp/b.maxHP;$("bossFill").style.width=Math.max(0,p*100)+"%";$("bossLabel").textContent=b.phase===1?b.name+"  /  COMPONENTS "+b.parts.filter(p=>!p.dead).length+"/"+b.parts.length:b.name+"  /  "+(b.armorClosed?"ARMOR SEALED":"EXPOSED CORE")}
+  $("bossHUD").hidden=!(run&&run.boss&&run.phase==="playing");if(run&&run.boss){let b=run.boss,p=b.phase===1?b.parts.reduce((a,p)=>a+Math.max(0,p.hp),0)/b.parts.reduce((a,p)=>a+p.maxHP,0):b.hp/b.maxHP;$("bossFill").style.width=Math.max(0,p*100)+"%";$("bossLabel").textContent=b.phase===1?b.name+"  /  "+(b.kind==="fortress"&&b.parts.some(p=>!p.dead&&p.name.includes("FIELD NODE"))?"FIELD NODES ACTIVE":"COMPONENTS "+b.parts.filter(p=>!p.dead).length+"/"+b.parts.length):b.name+"  /  "+(b.phase===3?"FINAL FORM":b.armorClosed?"ARMOR SEALED":"EXPOSED CORE")}
  }
  const shipKeys=Object.keys(E.ships),missionKeys=Object.keys(E.missions).map(Number);
  const shift=(list,value,delta)=>list[(list.indexOf(value)+delta+list.length)%list.length];
@@ -941,7 +1150,7 @@ function squadronUI(E){
   }else if(screen==="paused"){$("panel").innerHTML='<div class="titlemark">FLIGHT PAUSED</div><h2>Awaiting orders</h2><p>'+E.missions[run.mission].short+' · '+clock(run.time)+' · '+fmt(run.score)+'</p><button class="launch" id="resume">RESUME FLIGHT ▶</button><button class="wide" id="hangar">RETURN TO HANGAR</button>';$("resume").onclick=()=>{unlockSound();screen="playing";renderPanel()};$("hangar").onclick=()=>{report();run=null;screen="hangar";renderPanel();hud()}}
   else{const won=run.phase==="cleared",next=won&&run.mission<Object.keys(E.missions).length&&E.missionUnlocked(save,run.mission+1);
    const earned=Object.keys(E.shipGate).filter(k=>E.shipGate[k]===run.mission&&E.shipUnlocked(save,k)),avail=won&&earned.length;
-   $("panel").innerHTML='<div class="titlemark">'+(won?"OPERATION COMPLETE":"AIRCRAFT LOST")+'</div><h2>'+ (won?E.missions[run.mission].boss+" DOWN":"SORTIE FAILED")+'</h2><div class="rank">'+(won?E.rank(run):"—")+'</div><div class="resultgrid"><div>SCORE<b>'+fmt(run.score)+'</b></div><div>TIME<b>'+clock(run.time)+'</b></div><div>KILLS<b>'+run.kills+'</b></div><div>CHAIN<b>'+run.maxCombo+'</b></div></div>'+(avail?'<div class="unlockmsg">HANGAR ACCESS · '+earned.map(k=>E.ships[k].name).join(' · ')+'</div>':'')+(next?'<button class="launch" id="nextmission">NEXT MISSION ▶</button>':'')+'<button class="'+(next?"wide":"launch")+'" id="retry">FLY AGAIN ▶</button><button class="wide" id="hangar">HANGAR</button>';
+   $("panel").innerHTML='<div class="titlemark">'+(won?(run.mission===15?"CAMPAIGN COMPLETE":"OPERATION COMPLETE"):"AIRCRAFT LOST")+'</div><h2>'+ (won?E.missions[run.mission].boss+" DOWN":"SORTIE FAILED")+'</h2><div class="rank">'+(won?E.rank(run):"—")+'</div><div class="resultgrid"><div>SCORE<b>'+fmt(run.score)+'</b></div><div>TIME<b>'+clock(run.time)+'</b></div><div>KILLS<b>'+run.kills+'</b></div><div>CHAIN<b>'+run.maxCombo+'</b></div></div>'+(won&&run.mission===15?'<div class="unlockmsg">MONARCH FALLEN · THE SKIES ARE FREE</div>':'')+(avail?'<div class="unlockmsg">HANGAR ACCESS · '+earned.map(k=>E.ships[k].name).join(' · ')+'</div>':'')+(next?'<button class="launch" id="nextmission">NEXT MISSION ▶</button>':'')+'<button class="'+(next?"wide":"launch")+'" id="retry">FLY AGAIN ▶</button><button class="wide" id="hangar">HANGAR</button>';
    if(next)$("nextmission").onclick=()=>{mission=run.mission+1;run=null;screen="hangar";renderPanel();hud()};$("retry").onclick=start;$("hangar").onclick=()=>{run=null;screen="hangar";renderPanel();hud()}
   }
  }
