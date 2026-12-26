@@ -1,7 +1,7 @@
 // Variables used by Scriptable.
 // icon-color: deep-blue; icon-glyph: plane;
 // @pocket-arcade {"title":"Pocket Squadron","genre":"Arcade shooter","icon":"space"}
-// POCKET SQUADRON — Five-mission campaign | development build 0.3.0
+// POCKET SQUADRON — Seven-mission campaign | development build 0.4.0
 // Original aircraft, environments and fictional adversaries; no external assets.
 function createSquadronEngine(random=Math.random){
  const W=320,H=480,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -14,7 +14,10 @@ function createSquadronEngine(random=Math.random){
   barracuda:{name:"B-06 BARRACUDA",role:"Guided missile fighter",hp:5,speed:210,rate:.42,damage:1.9,charge:24,special:"MISSILE SWARM",color:"#f6aa85",desc:"Twin seeking missiles. Releases a huge swarm of guided projectiles."},
   phantom:{name:"P-07 PHANTOM",role:"Holographic strike fighter",hp:4,speed:305,rate:.19,damage:1.15,charge:20,special:"MIRROR FLIGHT",color:"#9bc4fa",desc:"Agile pulse cannons. Two holographic wingmen attract fire and shoot for seven seconds."},
   cyclone:{name:"C-08 CYCLONE",role:"Rotary weapons fighter",hp:5,speed:235,rate:.24,damage:1.15,charge:22,special:"CYCLONE BARRAGE",color:"#ffc58e",desc:"Forward gun and rotating side cannons. A sustained 360-degree special."},
-  sentinel:{name:"S-09 SENTINEL",role:"Defensive energy fighter",hp:6,speed:195,rate:.25,damage:1.2,charge:25,special:"ABSORB & RELEASE",color:"#a4ecdf",desc:"Regenerating shield. Absorb nearby projectiles, then release their energy in a burst."}
+  sentinel:{name:"S-09 SENTINEL",role:"Defensive energy fighter",hp:6,speed:195,rate:.25,damage:1.2,charge:25,special:"ABSORB & RELEASE",color:"#a4ecdf",desc:"Regenerating shield. Absorb nearby projectiles, then release their energy in a burst."},
+  inferno:{name:"I-10 INFERNO",role:"Close-range plasma fighter",hp:7,speed:255,rate:.18,damage:2.6,charge:19,special:"PLASMA NOVA",color:"#ff996b",desc:"Short-lived plasma rounds hit hardest up close. A wide, advancing plasma wave burns through enemies."},
+  eclipse:{name:"E-11 ECLIPSE",role:"Beam weapons specialist",hp:4,speed:225,rate:.36,damage:2.8,charge:22,special:"SOLAR LANCE",color:"#d6b8ff",desc:"Twin piercing beam emitters. Charges a broad, sustained energy lance that cuts through the firing lane."},
+  sovereign:{name:"S-12 SOVEREIGN",role:"Experimental multi-role fighter",hp:6,speed:265,rate:.25,damage:1.45,charge:26,special:"ARSENAL OVERDRIVE",color:"#f4dda0",desc:"Alternates rail, spread and homing fire. Overdrive combines all three weapon systems for eight seconds."}
  };
  const types={
   scout:{hp:2,w:18,h:22,speed:74,score:100,rate:2.5},
@@ -33,7 +36,12 @@ function createSquadronEngine(random=Math.random){
   sentry:{hp:10,w:27,h:27,speed:38,score:280,rate:1.45},
   iceboat:{hp:11,w:25,h:42,speed:40,score:290,rate:1.6},
   railguard:{hp:210,w:64,h:90,speed:32,score:2100,rate:.85},
-  icewarden:{hp:230,w:96,h:80,speed:31,score:2300,rate:.85}
+  icewarden:{hp:230,w:96,h:80,speed:31,score:2300,rate:.85},
+  ember:{hp:5,w:22,h:22,speed:100,score:180,rate:1.5},
+  foundry:{hp:15,w:32,h:34,speed:40,score:350,rate:1.6},
+  satellite:{hp:7,w:30,h:20,speed:63,score:240,rate:1.65},
+  forgeguard:{hp:250,w:94,h:90,speed:31,score:2500,rate:.9},
+  orbitguard:{hp:265,w:100,h:80,speed:31,score:2700,rate:.83}
  };
  const modes={CADET:{enemySpeed:.78,damage:.80,health:.85},ACE:{enemySpeed:1,damage:1,health:1},VETERAN:{enemySpeed:1.23,damage:1.22,health:1.26}};
  const timeline=[
@@ -53,12 +61,20 @@ function createSquadronEngine(random=Math.random){
  const iceTimeline=[
   [3,"iceboat",4,"line"],[11,"drone",7,"vee"],[18,"skimmer",6,"cross"],[25,"helicopter",5,"sweep"],[32,"iceboat",5,"line"],[40,"sentry",5,"line"],[48,"bomber",4,"vee"],[56,"gunship",4,"sweep"],[65,"icewarden",1,"center","MINIBOSS · ICEWARDEN"],[76,"iceboat",5,"line"],[84,"drone",9,"sweep"],[92,"interceptor",7,"cross"],[101,"gunship",5,"line"],[109,"sentry",6,"line"],[118,"iceboat",5,"vee"],[127,"skimmer",8,"cross"],[136,"bomber",5,"line"],[145,"drone",9,"vee"],[154,"gunship",5,"sweep"],[162,"iceboat",5,"line"]
  ];
+ const forgeTimeline=[
+  [3,"ember",7,"vee"],[10,"foundry",4,"line"],[18,"gunship",4,"sweep"],[26,"ember",8,"cross"],[34,"turret",5,"line"],[43,"foundry",5,"vee"],[51,"bomber",5,"line"],[61,"forgeguard",1,"center","MINIBOSS · CRUCIBLE"],[74,"ember",9,"sweep"],[83,"foundry",5,"line"],[92,"interceptor",8,"cross"],[101,"sentry",5,"line"],[111,"gunship",5,"vee"],[122,"ember",9,"cross"],[132,"foundry",6,"line"],[142,"bomber",5,"vee"],[153,"ember",9,"vee"],[165,"gunship",5,"sweep"]
+ ];
+ const orbitTimeline=[
+  [3,"satellite",5,"line"],[12,"interceptor",7,"cross"],[22,"drone",9,"vee"],[31,"satellite",6,"sweep"],[41,"gunship",5,"line"],[51,"bomber",5,"vee"],[63,"orbitguard",1,"center","MINIBOSS · PARALLAX"],[76,"satellite",7,"line"],[86,"drone",9,"cross"],[96,"interceptor",8,"sweep"],[107,"gunship",5,"vee"],[118,"satellite",7,"sweep"],[129,"bomber",6,"line"],[140,"drone",10,"vee"],[151,"satellite",7,"line"],[162,"gunship",6,"cross"],[171,"interceptor",8,"vee"]
+ ];
  const missions={
   1:{name:"OPERATION BREAKWATER",short:"BREAKWATER",area:"Coastal advance",boss:"LEVIATHAN",miniboss:"IRONCLAD",theme:"ocean",timeline,end:160,force:175,core:280,parts:[["PORT TURRET",-57,-29,32,28,46],["STARBOARD TURRET",57,-29,32,28,46],["PORT BATTERY",-57,20,30,36,55],["STARBOARD BATTERY",57,20,30,36,55],["FORWARD TURRET",0,-55,32,28,54],["HANGAR",0,43,42,29,62]]},
   2:{name:"OPERATION DUST MERIDIAN",short:"DUST MERIDIAN",area:"Desert canyon siege",boss:"BASTION",miniboss:"SANDCRUSHER",theme:"desert",timeline:desertTimeline,end:154,force:169,core:330,parts:[["LEFT TREAD",-64,20,27,64,72],["RIGHT TREAD",64,20,27,64,72],["SIEGE CANNON",0,-53,36,35,81],["LEFT ROCKET POD",-43,-37,25,28,56],["RIGHT ROCKET POD",43,-37,25,28,56],["COOLANT ARRAY",0,49,38,25,65]]},
   3:{name:"OPERATION SKY CITADEL",short:"SKY CITADEL",area:"High-altitude mountain fortress",boss:"MANTICORE",miniboss:"STRATOFORT",theme:"mountain",timeline:mountainTimeline,end:162,force:180,core:390,parts:[["LEFT ENGINE",-68,20,30,43,68],["RIGHT ENGINE",68,20,30,43,68],["LEFT PULSE WING",-63,-35,32,28,60],["RIGHT PULSE WING",63,-35,32,28,60],["FORWARD ARRAY",0,-48,39,29,84],["DRONE BAY",0,49,42,30,80]]},
   4:{name:"OPERATION BLACKOUT",short:"BLACKOUT",area:"Neon industrial metropolis",boss:"GOLIATH",miniboss:"SWITCHBACK",theme:"city",timeline:cityTimeline,end:162,force:179,core:415,parts:[["SIGNAL CAR",0,26,44,35,66],["FLAK CAR",0,68,48,35,83],["PULSE CAR",0,110,48,35,87],["DRONE CAR",0,152,48,35,78],["GUARD CAR",0,194,48,35,82]]},
-  5:{name:"OPERATION WHITEOUT",short:"WHITEOUT",area:"Arctic sea & research ruins",boss:"KRAKEN",miniboss:"ICEWARDEN",theme:"ice",timeline:iceTimeline,end:168,force:186,core:440,parts:[["LEFT CLAW",-65,-35,36,32,75],["RIGHT CLAW",65,-35,36,32,75],["LEFT ARM",-85,12,30,38,72],["RIGHT ARM",85,12,30,38,72],["LEFT TENDRIL",-54,70,28,40,65],["RIGHT TENDRIL",54,70,28,40,65]]}
+  5:{name:"OPERATION WHITEOUT",short:"WHITEOUT",area:"Arctic sea & research ruins",boss:"KRAKEN",miniboss:"ICEWARDEN",theme:"ice",timeline:iceTimeline,end:168,force:186,core:440,parts:[["LEFT CLAW",-65,-35,36,32,75],["RIGHT CLAW",65,-35,36,32,75],["LEFT ARM",-85,12,30,38,72],["RIGHT ARM",85,12,30,38,72],["LEFT TENDRIL",-54,70,28,40,65],["RIGHT TENDRIL",54,70,28,40,65]]},
+  6:{name:"OPERATION EMBERFALL",short:"EMBERFALL",area:"Volcanic industrial foundry",boss:"COLOSSUS",miniboss:"CRUCIBLE",theme:"forge",timeline:forgeTimeline,end:174,force:190,core:470,parts:[["LEFT HAMMER",-76,25,34,43,80],["RIGHT HAMMER",76,25,34,43,80],["LEFT VENT",-42,-35,30,28,70],["RIGHT VENT",42,-35,30,28,70],["FURNACE",-0,-58,48,30,95],["COOLANT BANK",0,65,42,30,83]]},
+  7:{name:"OPERATION EVENT HORIZON",short:"EVENT HORIZON",area:"Orbital defense perimeter",boss:"ZENITH",miniboss:"PARALLAX",theme:"orbit",timeline:orbitTimeline,end:181,force:198,core:520,parts:[["ARRAY A",78,0,32,28,85],["ARRAY B",39,52,32,28,85],["ARRAY C",-39,52,32,28,85],["ARRAY D",-78,0,32,28,85],["ARRAY E",-39,-52,32,28,85],["ARRAY F",39,-52,32,28,85]]}
  };
  const rankValue={"—":0,B:1,A:2,S:3};
  function initialSave(){return {version:1,ship:"falcon",difficulty:"CADET",mission:1,bestScore:0,bestByShip:Object.fromEntries(Object.keys(ships).map(k=>[k,0])),clears:0,flights:0,bestTime:null,bestRank:"—",last:null,reported:[],missionRecords:{},clearedMissions:[],legacyImported:false}}
@@ -75,12 +91,12 @@ function createSquadronEngine(random=Math.random){
   if(!missions[s.mission])s.mission=1;return s
  }
  function missionUnlocked(s,m){return m===1||s.clearedMissions.includes(m-1)}
- const shipGate={viper:1,tempest:2,barracuda:3,phantom:4,cyclone:5,sentinel:5};
- function shipUnlocked(s,k){if(!ships[k])return false;if(k==="sentinel")return s.clearedMissions.includes(5)&&Object.keys(s.missionRecords).some(key=>/^[45]\|/.test(key)&&s.missionRecords[key].bestRank==="S");return !shipGate[k]||s.clearedMissions.includes(shipGate[k])}
- function unlockHint(k){return k==="sentinel"?"CLEAR 05 + S ON 04/05":"CLEAR "+String(shipGate[k]||1).padStart(2,"0")}
+ const shipGate={viper:1,tempest:2,barracuda:3,phantom:4,cyclone:5,sentinel:5,inferno:6,eclipse:7,sovereign:7};
+ function shipUnlocked(s,k){if(!ships[k])return false;if(k==="sovereign")return s.clearedMissions.includes(7)&&Object.keys(s.missionRecords).some(key=>/^[67]\|/.test(key)&&s.missionRecords[key].bestRank==="S");if(k==="sentinel")return s.clearedMissions.includes(5)&&Object.keys(s.missionRecords).some(key=>/^[45]\|/.test(key)&&s.missionRecords[key].bestRank==="S");return !shipGate[k]||s.clearedMissions.includes(shipGate[k])}
+ function unlockHint(k){return k==="sovereign"?"CLEAR 07 + S ON 06/07":k==="sentinel"?"CLEAR 05 + S ON 04/05":"CLEAR "+String(shipGate[k]||1).padStart(2,"0")}
  function newRun(ship="falcon",difficulty="CADET",id=Date.now().toString(36)+"-"+Math.floor(random()*1e9).toString(36),mission=1){
   ship=ships[ship]?ship:"falcon";difficulty=modes[difficulty]?difficulty:"CADET";mission=missions[mission]?Number(mission):1;const s=ships[ship];
-  return {id,ship,difficulty,mission,phase:"playing",time:0,score:0,kills:0,hp:s.hp,maxHP:s.hp,weapon:1,charge:1,shield:ship==="sentinel"?1:0,inv:2,cloak:0,x:W/2,y:H-65,tx:W/2,ty:H-65,fire:0,events:0,spawnQueue:[],enemies:[],shots:[],hostile:[],drops:[],particles:[],boss:null,notice:missions[mission].name,noticeTime:3,nextId:1,combo:0,comboTime:0,maxCombo:0,shake:0,flash:0,sound:[],bossSpawned:false,winTimer:0,damageTaken:0,lance:0,lanceTick:0,arcs:[],decoy:0,decoyFire:0,decoys:[],spin:0,spinFire:0,absorb:0,stored:0,shieldTimer:0,pulse:0,detach:[]};
+  return {id,ship,difficulty,mission,phase:"playing",time:0,score:0,kills:0,hp:s.hp,maxHP:s.hp,weapon:1,charge:1,shield:ship==="sentinel"?1:0,inv:2,cloak:0,x:W/2,y:H-65,tx:W/2,ty:H-65,fire:0,events:0,spawnQueue:[],enemies:[],shots:[],hostile:[],drops:[],particles:[],boss:null,notice:missions[mission].name,noticeTime:3,nextId:1,combo:0,comboTime:0,maxCombo:0,shake:0,flash:0,sound:[],bossSpawned:false,winTimer:0,damageTaken:0,lance:0,lanceTick:0,arcs:[],decoy:0,decoyFire:0,decoys:[],spin:0,spinFire:0,absorb:0,stored:0,shieldTimer:0,pulse:0,detach:[],nova:0,overdrive:0,volley:0,solar:0,solarTick:0,solarCharge:0};
  }
  const tell=(r,s,t=2.5)=>{r.notice=s;r.noticeTime=t};
  const sound=(r,s)=>{if(r.sound.length<8)r.sound.push(s)};
@@ -116,6 +132,9 @@ function createSquadronEngine(random=Math.random){
   if(r.ship==="phantom"){for(const x of [-7,7])projectile(r,r.x+x,r.y-12,0,-490,p.damage,{kind:"pulse"});if(n>=2)projectile(r,r.x,r.y-16,0,-580,p.damage*1.1,{kind:"pulse",pierce:2});if(n===3)for(const v of [-72,72])projectile(r,r.x,r.y-10,v,-450,p.damage*.8,{kind:"pulse"})}
   if(r.ship==="cyclone"){projectile(r,r.x,r.y-14,0,-455,p.damage*1.4,{kind:"heavy"});let a=r.time*6.8;for(let i=0;i<2+n;i++){let z=a+i*Math.PI*2/(2+n);projectile(r,r.x+Math.cos(z)*9,r.y+Math.sin(z)*9,Math.cos(z)*300,Math.sin(z)*300,p.damage,{kind:"heavy",life:1.6})}if(n>1)for(const x of [-8,8])projectile(r,r.x+x,r.y-12,0,-420,p.damage)}
   if(r.ship==="sentinel"){for(const x of [-8,8])projectile(r,r.x+x,r.y-12,0,-410,p.damage,{kind:"pulse",pierce:1+Math.floor(n/2)});if(n>=2)projectile(r,r.x,r.y-14,0,-490,p.damage*1.4,{kind:"rail"});if(n===3)for(const v of [-65,65])projectile(r,r.x,r.y-5,v,-390,p.damage*.9,{kind:"pulse"})}
+  if(r.ship==="inferno"){for(const v of [-105,-45,0,45,105])projectile(r,r.x+v/13,r.y-12,v,-430,p.damage*(1+.17*(n-1)),{kind:"plasma",pierce:2,life:1.3});}
+  if(r.ship==="eclipse"){for(const x of [-9,9])projectile(r,r.x+x,r.y-14,0,-650,p.damage*(1+.25*(n-1)),{kind:"beam",pierce:3+n});}
+  if(r.ship==="sovereign"){let mode=r.volley++%3,all=r.overdrive>0;if(mode===0||all)projectile(r,r.x,r.y-14,0,-610,p.damage*2,{kind:"rail",pierce:3+n});if(mode===1||all)for(let i=-n;i<=n;i++)projectile(r,r.x+i*5,r.y-10,i*48,-440,p.damage,{kind:"heavy"});if(mode===2||all)for(const x of [-12,12])projectile(r,r.x+x,r.y-7,x*6,-260,p.damage*1.5,{kind:"missile",homing:true,life:4});}
   sound(r,"fire");if(r.shots.length>500)r.shots.splice(0,r.shots.length-500)
  }
  function aim(r,x,y,spread=0,speed=125,kind="orb"){
@@ -127,6 +146,11 @@ function createSquadronEngine(random=Math.random){
   if(r.hostile.length<300){speed*=modes[r.difficulty].enemySpeed;r.hostile.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,kind})}
  }
  function enemyFire(r,e){
+  if(e.kind==="ember"){for(const a of [-.14,.14])aim(r,e.x,e.y+8,a,185);return}
+  if(e.kind==="foundry"){for(let i=-2;i<=2;i++)angle(r,e.x+i*6,e.y+10,Math.PI/2+i*.13,152,"heavy");return}
+  if(e.kind==="satellite"){for(let i=0;i<6;i++)angle(r,e.x,e.y,e.age*1.1+i*Math.PI/3,126);return}
+  if(e.kind==="forgeguard"){for(let i=-3;i<=3;i++)aim(r,e.x+i*9,e.y+35,i*.18,162,"heavy");return}
+  if(e.kind==="orbitguard"){for(let i=0;i<12;i++)angle(r,e.x,e.y,e.age*.85+i*Math.PI/6,140);return}
   if(e.kind==="railguard"){for(let i=-2;i<=2;i++)angle(r,e.x+i*10,e.y+36,Math.PI/2+i*.16,148,"heavy");return}
   if(e.kind==="icewarden"){for(let i=0;i<10;i++)angle(r,e.x,e.y+28,.22+i*(Math.PI-.44)/9,132,"orb");return}
   if(e.kind==="skimmer"){aim(r,e.x,e.y+8,0,178);return}
@@ -146,15 +170,15 @@ function createSquadronEngine(random=Math.random){
  function drop(r,x,y,kind){r.drops.push({x,y,kind,age:0})}
  function destroy(r,e){
   if(e.dead)return;e.dead=true;r.kills++;r.combo++;r.maxCombo=Math.max(r.maxCombo,r.combo);r.comboTime=3.5;r.score+=types[e.kind].score*(1+Math.min(4,Math.floor(r.combo/5)));
-  burst(r,e.x,e.y,"#ffbd68",["frigate","crawler","skyfort","railguard","icewarden"].includes(e.kind)?85:22,["frigate","crawler","skyfort","railguard","icewarden"].includes(e.kind)?1.5:1);burst(r,e.x,e.y,"#f8efda",8);
-  if(["frigate","crawler","skyfort","railguard","icewarden"].includes(e.kind)){r.shake=12;tell(r,missions[r.mission].miniboss+" DESTROYED");drop(r,e.x-20,e.y,"repair");drop(r,e.x+20,e.y,"power");sound(r,"boom")}
+  burst(r,e.x,e.y,"#ffbd68",["frigate","crawler","skyfort","railguard","icewarden","forgeguard","orbitguard"].includes(e.kind)?85:22,["frigate","crawler","skyfort","railguard","icewarden","forgeguard","orbitguard"].includes(e.kind)?1.5:1);burst(r,e.x,e.y,"#f8efda",8);
+  if(["frigate","crawler","skyfort","railguard","icewarden","forgeguard","orbitguard"].includes(e.kind)){r.shake=12;tell(r,missions[r.mission].miniboss+" DESTROYED");drop(r,e.x-20,e.y,"repair");drop(r,e.x+20,e.y,"power");sound(r,"boom")}
   else if(random()<.19){const n=random();drop(r,e.x,e.y,n<.40?"power":n<.65?"charge":n<.86?"shield":"repair")}
   sound(r,"pop");
  }
  function spawnBoss(r){
   r.bossSpawned=true;r.spawnQueue=[];r.hostile=[];r.enemies=[];r.drops=[];
   const h=modes[r.difficulty].health,m=missions[r.mission],parts=m.parts;
-  r.boss={kind:m.theme,name:m.boss,x:160,y:m.theme==="city"?-235:-104,age:0,phase:1,hp:Math.round(m.core*h),maxHP:Math.round(m.core*h),fire:2,launch:5,hit:0,parts:parts.map((p,i)=>({id:10000+i,name:p[0],dx:p[1],dy:p[2],baseDX:p[1],baseDY:p[2],w:p[3],h:p[4],hp:Math.round(p[5]*h),maxHP:Math.round(p[5]*h),fire:1.1+i*.34,hit:0,dead:false}))};
+  r.boss={kind:m.theme,name:m.boss,x:160,y:m.theme==="city"?-235:-104,age:0,phase:1,hp:Math.round(m.core*h),maxHP:Math.round(m.core*h),fire:2,launch:5,hit:0,beam:null,parts:parts.map((p,i)=>({id:10000+i,name:p[0],dx:p[1],dy:p[2],baseDX:p[1],baseDY:p[2],w:p[3],h:p[4],hp:Math.round(p[5]*h),maxHP:Math.round(p[5]*h),fire:1.1+i*.34,hit:0,dead:false}))};
   r.hp=Math.min(r.maxHP,r.hp+1);r.charge=1;r.inv=2;r.ty=Math.max(r.ty,m.theme==="city"?305:210);tell(r,"WARNING · "+m.boss,4);sound(r,"warning")
  }
  function bossHit(r,b,shot){
@@ -164,7 +188,7 @@ function createSquadronEngine(random=Math.random){
    // Shots can reach upper components through the decorative armored deck.
    // Only exposed functional components receive damage.
   }else if(!shot.hits.includes(99999)&&Math.abs(shot.x-b.x)<24&&Math.abs(shot.y-b.y)<33){
-   shot.hits.push(99999);if(b.kind==="ice"&&b.armorClosed){burst(r,shot.x,shot.y,"#b2ddf1",3,.4);return true}b.hp-=shot.dmg;b.hit=.09;
+   shot.hits.push(99999);if(b.armorClosed){burst(r,shot.x,shot.y,"#b2ddf1",3,.4);return true}b.hp-=shot.dmg;b.hit=.09;
    if(b.hp<=0&&!r.winTimer){b.hp=0;r.winTimer=3;r.hostile=[];r.enemies=[];r.score+=4000;r.kills++;r.shake=18;r.flash=.6;for(let i=0;i<18;i++)burst(r,b.x+(random()-.5)*134,b.y+(random()-.5)*136,i%2?"#fff2b3":"#ff8953",20,1.8);sound(r,"boom")}
    return true
   }
@@ -183,11 +207,14 @@ function createSquadronEngine(random=Math.random){
   if(r.ship==="phantom"){r.decoy=7;r.decoyFire=0;r.decoys=[{x:clamp(r.x-35,12,W-12),y:r.y+13},{x:clamp(r.x+35,12,W-12),y:r.y+13}];tell(r,"MIRROR FLIGHT")}
   if(r.ship==="cyclone"){r.spin=6;r.spinFire=0;tell(r,"CYCLONE BARRAGE")}
   if(r.ship==="sentinel"){r.absorb=4;r.stored=0;tell(r,"ABSORPTION FIELD")}
+  if(r.ship==="inferno"){r.nova=1.4;for(let i=0;i<21;i++){let a=-Math.PI/2+(i-10)*.09;projectile(r,r.x,r.y-8,Math.cos(a)*360,Math.sin(a)*360,10,{kind:"plasma",pierce:4,life:1.6})}r.hostile=r.hostile.filter(q=>dist(q,r)>88);r.shake=7;tell(r,"PLASMA NOVA")}
+  if(r.ship==="eclipse"){r.solarCharge=.85;r.solar=0;r.solarTick=0;tell(r,"SOLAR LANCE · CHARGING")}
+  if(r.ship==="sovereign"){r.overdrive=8;r.fire=0;tell(r,"ARSENAL OVERDRIVE")}
   return true
  }
  function targets(r){
   const a=r.enemies.filter(e=>!e.dead).map(e=>({x:e.x,y:e.y,e})),b=r.boss;
-  if(b&&!r.winTimer&&b.y>=40){if(b.phase===1)for(const p of b.parts){if(!p.dead)a.push({x:b.x+p.dx,y:b.y+p.dy,b,p})}else a.push({x:b.x,y:b.y,b})}return a
+  if(b&&!r.winTimer&&b.y>=40){if(b.phase===1){for(const p of b.parts){if(!p.dead)a.push({x:b.x+p.dx,y:b.y+p.dy,b,p})}}else a.push({x:b.x,y:b.y,b})}return a
  }
  function damageTarget(r,q,n){if(q.e&&!q.e.dead){q.e.hp-=n;q.e.hit=.1;if(q.e.hp<=0)destroy(r,q.e)}else if(q.b&&!r.winTimer)bossHit(r,q.b,{x:q.x,y:q.y,dmg:n,hits:[]})}
  function nearest(r,q){
@@ -205,8 +232,19 @@ function createSquadronEngine(random=Math.random){
    b.y=Math.min(103,b.y+30*dt);b.x=160+Math.sin(b.age*.43)*28;
    for(const p of b.parts){if(p.dead)continue;const sign=Math.sign(p.baseDX),a=b.age*1.6+p.id*.9;p.dx=p.baseDX+sign*(Math.sin(a)*19);p.dy=p.baseDY+Math.cos(a)*21}
    b.armorClosed=b.phase===2&&(b.age%5.5)<1.45;
+  }else if(b.kind==="forge"){
+   b.y=Math.min(112,b.y+30*dt);b.x=160+Math.sin(b.age*.48)*25;
+   for(const p of b.parts){if(p.name.includes("HAMMER")){const f=(Math.sin(b.age*1.2+p.id)+1)/2;p.dy=p.baseDY+f*42;p.dx=p.baseDX+Math.sign(p.baseDX)*f*12}}
+   b.armorClosed=false;
+  }else if(b.kind==="orbit"){
+   b.y=Math.min(106,b.y+29*dt);b.x=160+Math.sin(b.age*.38)*22;
+   for(const p of b.parts){let a=b.age*.65+(p.id-10000)*Math.PI/3;p.dx=Math.cos(a)*88;p.dy=Math.sin(a)*70}
   }else{b.y=Math.min(113,b.y+32*dt);b.x=160+Math.sin(b.age*(b.kind==="mountain"?.67:.43))*(b.kind==="desert"?18:b.kind==="mountain"?39:29)}
   if(b.y<64)return;
+  // A locked firing lane is telegraphed before the beam becomes dangerous.
+  if(b.beam){b.beam.t+=dt;if(b.beam.t>=b.beam.warn&&b.beam.t<b.beam.warn+b.beam.duration&&Math.abs(r.x-b.beam.x)<b.beam.w/2+5)hit(r);if(b.beam.t>=b.beam.warn+b.beam.duration)b.beam=null}
+  if((b.kind==="forge"||b.kind==="orbit")&&b.phase===2&&!b.beam){b.launch-=dt;if(b.launch<=0){b.beam={x:clamp(r.x,25,W-25),w:b.kind==="orbit"?50:68,t:0,warn:1.25,duration:.8};b.launch=b.kind==="orbit"?4.8:5.7;tell(r,b.kind==="orbit"?"ORBITAL BEAM · EVADE":"THERMAL COLUMN · EVADE",1.25);sound(r,"warning")}}
+
   if(b.phase===1){for(const p of b.parts){p.hit=Math.max(0,p.hit-dt);if(p.dead)continue;p.fire-=dt;if(p.fire<=0){const x=b.x+p.dx,y=b.y+p.dy;
    if(b.kind==="city"){
     if(p.name==="DRONE CAR"){if(r.enemies.length<5){spawn(r,"drone",x-26);spawn(r,"drone",x+26)}p.fire=5.3}
@@ -218,6 +256,12 @@ function createSquadronEngine(random=Math.random){
     if(p.name.includes("CLAW")){for(let i=-2;i<=2;i++)aim(r,x,y,i*.22,142,"heavy");p.fire=3.2}
     else if(p.name.includes("ARM")){for(let i=0;i<8;i++)angle(r,x,y,.22+i*(Math.PI-.44)/7,112,"orb");p.fire=3.5}
     else {for(let i=-1;i<=1;i++)aim(r,x,y,i*.27,182);p.fire=2.7}
+   }else if(b.kind==="forge"){
+    if(p.name.includes("HAMMER")){for(let i=-3;i<=3;i++)angle(r,x+i*6,y,Math.PI/2+i*.16,154,"heavy");p.fire=3.3}
+    else if(p.name.includes("VENT")){for(let i=0;i<7;i++)angle(r,x,y,.3+i*.43,118);p.fire=3.1}
+    else{for(let i=-2;i<=2;i++)aim(r,x,y,i*.15,174,"heavy");p.fire=2.7}
+   }else if(b.kind==="orbit"){
+    for(let i=0;i<5;i++)angle(r,x,y,b.age*.65+i*Math.PI*2/5,130,"orb");p.fire=3.4
    }else if(b.kind==="desert"){
     if(p.name.includes("TREAD")){for(let i=-1;i<=1;i++)angle(r,x+i*5,y,Math.PI/2+i*.10,125,"heavy");p.fire=2.6}
     else if(p.name.includes("POD")){for(let i=-2;i<=2;i++)aim(r,x,y,i*.18,105,"heavy");p.fire=3.5}
@@ -239,6 +283,14 @@ function createSquadronEngine(random=Math.random){
     if(wave===0)for(let i=0;i<14;i++)angle(r,b.x,b.y+25,b.age*.8+i*Math.PI/7,134,"orb");
     if(wave===1)for(let i=-4;i<=4;i++)aim(r,b.x,b.y+40,i*.19,154,"heavy");
     if(wave===2)for(let i=0;i<9;i++){angle(r,b.x-32,b.y,.22+i*.34,143);angle(r,b.x+32,b.y,.22+i*.34,143)}
+   }else if(b.kind==="forge"){
+    if(wave===0)for(let i=-4;i<=4;i++)aim(r,b.x,b.y+45,i*.18,170,"heavy");
+    if(wave===1)for(let i=0;i<11;i++)angle(r,18+i*28,b.y+50,Math.PI/2,132);
+    if(wave===2)for(let i=0;i<12;i++)angle(r,b.x,b.y+28,b.age*.8+i*Math.PI/6,133,"heavy");
+   }else if(b.kind==="orbit"){
+    if(wave===0)for(let i=0;i<14;i++)angle(r,b.x,b.y,b.age*1.1+i*Math.PI/7,148);
+    if(wave===1)for(let i=-4;i<=4;i++)aim(r,b.x,b.y+20,i*.19,187);
+    if(wave===2)for(let i=0;i<7;i++){angle(r,b.x-55,b.y,.26+i*.43,130);angle(r,b.x+55,b.y,.26+i*.43,130)}
    }else if(b.kind==="desert"){
     if(wave===0){let gap=Math.floor((b.age*1.7)%9);for(let i=0;i<11;i++)if(i!==gap&&i!==gap+1)angle(r,25+i*27,b.y+56,Math.PI/2,145,"heavy")}
     if(wave===1)for(let i=-4;i<=4;i++)aim(r,b.x,b.y+36,i*.15,165,"heavy");
@@ -266,7 +318,9 @@ function createSquadronEngine(random=Math.random){
   if(r.decoy>0){r.decoy=Math.max(0,r.decoy-dt);r.decoys=[{x:clamp(r.x-37+Math.sin(r.time*4)*6,12,W-12),y:clamp(r.y+14,16,H-12)},{x:clamp(r.x+37+Math.cos(r.time*4)*6,12,W-12),y:clamp(r.y+14,16,H-12)}];r.decoyFire-=dt;if(r.decoyFire<=0){r.decoyFire=.26;for(const q of r.decoys)projectile(r,q.x,q.y-12,0,-470,1.45,{kind:"pulse"})}}else r.decoys=[];
   if(r.spin>0){r.spin=Math.max(0,r.spin-dt);r.spinFire-=dt;if(r.spinFire<=0){r.spinFire=.24;for(let i=0;i<14;i++){const a=r.time*7+i*Math.PI*2/14;projectile(r,r.x,r.y,Math.cos(a)*360,Math.sin(a)*360,2.5,{kind:"heavy",pierce:2,life:1.65})}for(let i=-1;i<=1;i++)projectile(r,r.x+i*7,r.y-12,i*28,-500,2,{kind:"heavy"})}}
   if(r.ship==="sentinel"){r.shieldTimer+=dt;if(r.shieldTimer>=11&&r.shield<2){r.shield++;r.shieldTimer=0;sound(r,"shield")}if(r.absorb>0){r.absorb=Math.max(0,r.absorb-dt);if(!r.absorb){let n=16+Math.min(22,r.stored),damage=2.4+Math.min(5,r.stored*.22);for(let i=0;i<n;i++){let a=i*Math.PI*2/n;projectile(r,r.x,r.y,Math.cos(a)*350,Math.sin(a)*350,damage,{kind:"pulse",pierce:2,life:1.7})}for(let i=-2;i<=2;i++)projectile(r,r.x+i*5,r.y-8,i*35,-490,damage,{kind:"pulse",pierce:2});r.pulse=.75;r.shake=4;tell(r,"ENERGY RELEASE · "+r.stored);sound(r,"special")}}}
-  r.fire-=dt;if(r.fire<=0){fire(r);r.fire=ships[r.ship].rate}
+  r.nova=Math.max(0,r.nova-dt);r.overdrive=Math.max(0,r.overdrive-dt);
+  if(r.solarCharge>0){r.solarCharge=Math.max(0,r.solarCharge-dt);if(!r.solarCharge){r.solar=3.4;r.solarTick=0;tell(r,"SOLAR LANCE");sound(r,"special")}}
+  r.fire-=dt;if(r.fire<=0){fire(r);r.fire=ships[r.ship].rate*(r.overdrive>0?.66:1)}
   const mission=missions[r.mission],timeline=mission.timeline;
   if(!r.bossSpawned){
    if(r.time>mission.end&&r.enemies.length===0&&r.spawnQueue.length===0)spawnBoss(r);
@@ -275,7 +329,9 @@ function createSquadronEngine(random=Math.random){
    for(const t of r.spawnQueue)if(!t.done&&r.time>=t.at){spawn(r,t.kind,t.x,t.dir);t.done=true}r.spawnQueue=r.spawnQueue.filter(t=>!t.done)
   }
   for(const e of r.enemies){if(e.dead)continue;e.age+=dt;e.hit=Math.max(0,e.hit-dt);e.fire-=dt;const t=types[e.kind];
-   if(["frigate","crawler","skyfort","railguard","icewarden"].includes(e.kind)){e.y=Math.min(e.y+32*dt,104);e.x=160+Math.sin(e.age*(e.kind==="skyfort"?.95:.65))*(e.kind==="crawler"||e.kind==="railguard"?23:55)}
+   if(["frigate","crawler","skyfort","railguard","icewarden","forgeguard","orbitguard"].includes(e.kind)){e.y=Math.min(e.y+32*dt,104);e.x=160+Math.sin(e.age*(e.kind==="skyfort"?.95:.65))*(e.kind==="crawler"||e.kind==="railguard"?23:55)}
+   else if(e.kind==="ember"){e.y+=t.speed*dt;e.x=clamp(e.bx+Math.sin(e.age*3.2)*60*e.dir,15,W-15)}
+   else if(e.kind==="satellite"){e.y+=t.speed*dt;e.x=clamp(e.bx+Math.sin(e.age*1.1)*30,18,W-18)}
    else if(e.kind==="skimmer"){e.y+=t.speed*dt;e.x=clamp(e.bx+Math.sin(e.age*2.8)*72*e.dir,15,W-15)}
    else if(e.kind==="drone"){e.y+=t.speed*dt;e.x=clamp(e.bx+Math.sin(e.age*3.8)*46*e.dir,14,W-14)}
    else if(e.kind==="gunship"){e.y+=t.speed*dt;e.x=clamp(e.bx+Math.sin(e.age*1.2)*32,20,W-20)}
@@ -288,14 +344,15 @@ function createSquadronEngine(random=Math.random){
   }
   bossTick(r,dt);
   if(r.lance>0){r.lance=Math.max(0,r.lance-dt);r.lanceTick-=dt;if(r.lanceTick<=0){r.lanceTick=.12;for(const q of targets(r))if(Math.abs(q.x-r.x)<25&&q.y<r.y)damageTarget(r,q,9);r.hostile=r.hostile.filter(q=>!(Math.abs(q.x-r.x)<17&&q.y<r.y))}}
+  if(r.solar>0){r.solar=Math.max(0,r.solar-dt);r.solarTick-=dt;if(r.solarTick<=0){r.solarTick=.12;for(const q of targets(r))if(Math.abs(q.x-r.x)<32&&q.y<r.y)damageTarget(r,q,10);r.hostile=r.hostile.filter(q=>!(Math.abs(q.x-r.x)<24&&q.y<r.y))}}
   for(const q of r.shots){q.life-=dt;
    if(q.homing){const e=nearest(r,q);if(e){const a=Math.atan2(e.y-q.y,e.x-q.x),v=375;q.vx+=(Math.cos(a)*v-q.vx)*Math.min(1,dt*9);q.vy+=(Math.sin(a)*v-q.vy)*Math.min(1,dt*9)}}
-   q.x+=q.vx*dt;q.y+=q.vy*dt;
+   q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.kind==="plasma"&&q.life<.8)q.dmg*=Math.pow(.40,dt);
    for(const e of r.enemies){if(q.pierce<=0)break;if(!e.dead&&!q.hits.includes(e.id)&&Math.abs(q.x-e.x)<e.w/2+3&&Math.abs(q.y-e.y)<e.h/2+3){q.hits.push(e.id);q.pierce--;e.hp-=q.dmg;e.hit=.09;if(e.hp<=0)destroy(r,e);else burst(r,q.x,q.y,"#f6df91",3,.5)}}
    if(q.pierce>0&&r.boss&&!r.winTimer&&bossHit(r,r.boss,q))q.pierce--;
   }
   r.shots=r.shots.filter(q=>q.pierce>0&&q.life>0&&q.y>-40&&q.y<H+50&&q.x>-40&&q.x<W+40);if(r.shots.length>500)r.shots.splice(0,r.shots.length-500);
-  for(const e of r.enemies)if(!e.dead&&Math.abs(e.x-r.x)<e.w/2+6&&Math.abs(e.y-r.y)<e.h/2+7){hit(r);if(!["frigate","crawler","skyfort","railguard","icewarden"].includes(e.kind))destroy(r,e)}
+  for(const e of r.enemies)if(!e.dead&&Math.abs(e.x-r.x)<e.w/2+6&&Math.abs(e.y-r.y)<e.h/2+7){hit(r);if(!["frigate","crawler","skyfort","railguard","icewarden","forgeguard","orbitguard"].includes(e.kind))destroy(r,e)}
   r.enemies=r.enemies.filter(e=>!e.dead);
   for(const q of r.hostile){q.x+=q.vx*dt;q.y+=q.vy*dt;
    if(r.absorb>0&&dist(q,r)<69){q.dead=true;r.stored++;burst(r,q.x,q.y,"#a4ecdf",2,.4);continue}
@@ -411,6 +468,24 @@ function squadronUI(E){
   rect(c,20,11,8,11,"#285361");rect(c,21,12,3,7,"#9cf8e5");for(const x of [8,32]){rect(c,x,22,8,10,"#416f78");rect(c,x+1,24,6,5,"#a8ffe3");rect(c,x+2,25,4,3,"#effff4");rect(c,x+1,31,6,3,"#749b9b")}
   rect(c,20,35,8,6,"#315460");rect(c,21,41,6,3,"#9cf8e5");
  });
+ sprites.inferno=make(46,44,c=>{
+  poly(c,[[23,0],[29,11],[30,17],[42,19],[45,31],[40,40],[30,34],[27,43],[19,43],[16,34],[6,40],[1,31],[4,19],[16,17],[17,11]],"#452e33");
+  poly(c,[[23,4],[27,13],[28,24],[40,23],[42,30],[38,35],[28,29],[25,40],[21,40],[18,29],[8,35],[4,30],[6,23],[18,24],[19,13]],"#a84f3d");
+  poly(c,[[23,6],[23,38],[18,28],[8,32],[8,25],[19,20]],"#ecae73");poly(c,[[23,6],[27,20],[38,25],[38,32],[28,28],[23,38]],"#c77d55");
+  rect(c,20,12,6,11,"#513b48");rect(c,21,13,3,7,"#ffd6a4");for(const x of [7,32]){rect(c,x,21,7,10,"#652f32");rect(c,x+1,22,5,6,"#ffb45d");rect(c,x+2,23,3,4,"#fff0af")}rect(c,18,35,10,5,"#5d3b3c");rect(c,20,40,6,3,"#ff8e49")
+ });
+ sprites.eclipse=make(44,48,c=>{
+  poly(c,[[22,0],[28,10],[30,25],[41,12],[43,18],[40,39],[29,34],[26,46],[18,46],[15,34],[4,39],[1,18],[3,12],[14,25],[16,10]],"#292944");
+  poly(c,[[22,5],[26,14],[28,30],[38,20],[37,34],[29,30],[24,43],[20,43],[15,30],[7,34],[6,20],[16,30],[18,14]],"#76679e");
+  poly(c,[[22,5],[22,43],[17,29],[8,32],[7,23],[17,26],[19,13]],"#c1acce");rect(c,19,13,6,14,"#413e68");rect(c,20,15,2,8,"#b9bbff");
+  for(const x of [5,32]){rect(c,x,9,7,26,"#53517b");rect(c,x+1,10,5,21,"#b3a5e8");rect(c,x+2,11,3,16,"#e1d1ff");rect(c,x+3,7,1,14,"#f9e8ff")}rect(c,18,39,8,5,"#484260");rect(c,20,44,4,3,"#c8aaff")
+ });
+ sprites.sovereign=make(50,46,c=>{
+  poly(c,[[25,0],[31,8],[33,16],[45,12],[49,20],[47,34],[38,42],[31,36],[28,45],[22,45],[19,36],[12,42],[3,34],[1,20],[5,12],[17,16],[19,8]],"#333c42");
+  poly(c,[[25,4],[29,11],[30,23],[43,17],[45,21],[44,32],[38,37],[30,31],[26,42],[24,42],[20,31],[12,37],[6,32],[5,21],[7,17],[20,23],[21,11]],"#8c927e");
+  poly(c,[[25,5],[25,41],[20,28],[13,34],[8,30],[8,20],[20,23],[22,12]],"#d6cfad");poly(c,[[25,5],[29,14],[30,23],[42,20],[42,31],[38,34],[31,28],[25,41]],"#b9ac82");
+  rect(c,21,11,8,12,"#324f69");rect(c,23,12,3,7,"#a7f0f7");for(const x of [8,35]){rect(c,x,19,7,13,"#56594f");rect(c,x+1,20,5,4,"#ffe0a1");rect(c,x+2,25,3,6,"#b6d9da")}rect(c,19,35,12,5,"#424a4c");rect(c,20,41,3,4,"#f7d991");rect(c,27,41,3,4,"#9de3f0")
+ });
  sprites.helicopter=make(35,42,c=>{rect(c,16,5,3,17,"#312c30");rect(c,13,5,9,3,"#a98769");poly(c,[[12,13],[23,13],[27,23],[24,35],[17,40],[10,35],[8,23]],"#322d32");poly(c,[[14,15],[22,15],[24,24],[21,34],[17,37],[13,34],[11,24]],"#a17b59");rect(c,14,25,7,8,"#3c4c5b");rect(c,15,30,4,2,"#82bdce");rect(c,4,20,8,6,"#634737");rect(c,23,20,8,6,"#634737");rect(c,15,17,5,5,"#dfbb85");rect(c,16,18,3,3,"#242f39")});
  sprites.gunboat=make(30,44,c=>{poly(c,[[11,1],[19,1],[26,12],[27,33],[23,41],[7,41],[3,33],[4,12]],"#263b48");poly(c,[[12,4],[18,4],[23,13],[23,35],[20,38],[10,38],[7,35],[7,13]],"#738b8e");rect(c,9,12,12,18,"#9da9a2");rect(c,11,13,8,8,"#3c5860");rect(c,12,14,6,3,"#cee0d6");rect(c,10,24,10,8,"#506769");rect(c,13,26,4,10,"#303e48");rect(c,10,33,10,3,"#a1bdb6");rect(c,8,38,4,2,"#364e58");rect(c,18,38,4,2,"#364e58")});
  sprites.turret=make(28,28,c=>{rect(c,3,3,22,22,"#4c4c48");rect(c,5,5,18,18,"#7c857d");rect(c,7,7,14,14,"#aeb8ae");rect(c,9,10,10,10,"#56676a");rect(c,12,15,4,11,"#283d43");rect(c,13,15,1,10,"#c2d0c0");for(let i=0;i<4;i++)rect(c,5+(i%2)*16,5+Math.floor(i/2)*16,2,2,"#e3d3a4")});
@@ -425,6 +500,11 @@ function squadronUI(E){
  sprites.iceboat=make(30,48,c=>{poly(c,[[15,0],[26,12],[27,36],[23,45],[7,45],[3,36],[4,12]],"#314b64");poly(c,[[15,4],[23,14],[23,34],[20,42],[10,42],[7,34],[7,14]],"#a8bec7");rect(c,9,16,12,18,"#6c8c9e");rect(c,11,18,8,8,"#36566c");rect(c,12,19,6,3,"#b4deea");rect(c,10,28,10,8,"#d7e2e0");rect(c,13,30,4,11,"#4b7187");rect(c,8,39,14,2,"#c2d9dc")});
  sprites.railguard=make(64,90,c=>{rect(c,5,1,54,87,"#27343e");rect(c,9,4,46,81,"#52667a");rect(c,12,7,40,75,"#9d9d98");for(let y=9;y<80;y+=14){rect(c,13,y,38,2,"#57616a");rect(c,15,y+4,5,6,"#e1b575");rect(c,44,y+4,5,6,"#e1b575")}rect(c,20,16,24,28,"#4c5965");rect(c,23,19,18,15,"#c0c9c5");rect(c,28,29,8,38,"#35424d");rect(c,30,30,3,35,"#b4cbd0");rect(c,19,69,26,10,"#5b6872")});
  sprites.icewarden=make(96,80,c=>{poly(c,[[48,1],[69,10],[88,27],[94,51],[80,75],[16,75],[2,51],[8,27],[27,10]],"#213c55");poly(c,[[48,5],[66,14],[83,29],[88,50],[75,70],[21,70],[8,50],[13,29],[30,14]],"#7d9aab");poly(c,[[48,8],[48,66],[23,65],[15,48],[19,30],[31,17]],"#bfced0");rect(c,31,21,34,39,"#466b81");rect(c,36,25,24,16,"#c5e8e8");rect(c,38,27,20,8,"#497f9c");for(const x of [16,69]){rect(c,x,33,12,20,"#3e5b70");rect(c,x+3,37,6,13,"#a9e5fa");rect(c,x+5,51,3,14,"#d0eef0")}rect(c,36,59,24,6,"#334c64")});
+ sprites.ember=make(28,28,c=>{poly(c,[[14,1],[26,11],[22,23],[14,26],[6,23],[2,11]],"#542f39");poly(c,[[14,5],[22,12],[19,21],[14,23],[9,21],[6,12]],"#bd654d");rect(c,11,9,6,9,"#523b48");rect(c,12,11,4,4,"#ffcf88");rect(c,4,15,4,5,"#f49f69");rect(c,20,15,4,5,"#f49f69")});
+ sprites.foundry=make(36,38,c=>{rect(c,3,4,30,31,"#382d35");rect(c,6,7,24,27,"#855e50");for(const x of [6,24]){rect(c,x,8,6,24,"#53454a");for(let y=10;y<31;y+=5)rect(c,x+1,y,4,2,"#df9b66")}rect(c,13,9,10,18,"#bb9775");rect(c,16,17,4,18,"#502e35");rect(c,17,18,2,15,"#ffb35e")});
+ sprites.satellite=make(36,24,c=>{rect(c,0,5,11,14,"#374361");rect(c,25,5,11,14,"#374361");for(const x of [2,7,27,32]){rect(c,x,6,3,12,"#8797d1");rect(c,x,11,3,1,"#d0c6ec")}rect(c,10,10,16,3,"#b6a8bd");poly(c,[[18,1],[24,6],[24,18],[18,23],[12,18],[12,6]],"#777d9f");rect(c,15,7,6,10,"#41455f");rect(c,17,9,2,6,"#dccfff")});
+ sprites.forgeguard=make(94,90,c=>{poly(c,[[47,1],[76,15],[91,37],[86,76],[69,87],[25,87],[8,76],[3,37],[18,15]],"#412e35");poly(c,[[47,7],[72,20],[85,39],[80,73],[66,81],[28,81],[14,73],[9,39],[22,20]],"#a27760");rect(c,31,20,32,43,"#573b3d");for(let y=23;y<61;y+=7){rect(c,34,y,26,4,"#ffac58");rect(c,39,y+1,16,2,"#ffe0a0")}for(const x of [14,65]){rect(c,x,33,15,36,"#57454b");rect(c,x+3,36,9,22,"#c2a27d");rect(c,x+5,48,5,21,"#412d38")}rect(c,23,74,48,4,"#e2a375")});
+ sprites.orbitguard=make(100,80,c=>{poly(c,[[50,1],[67,14],[91,20],[98,40],[91,61],[67,67],[50,79],[33,67],[9,61],[2,40],[9,20],[33,14]],"#353650");poly(c,[[50,7],[64,20],[87,24],[92,40],[87,57],[64,61],[50,73],[36,61],[13,57],[8,40],[13,24],[36,20]],"#7883a6");for(const x of [13,68]){rect(c,x,29,19,23,"#474d72");for(let i=0;i<4;i++)rect(c,x+2+i*4,31,2,19,"#bcb9e8")}rect(c,38,23,24,35,"#3b496d");rect(c,43,29,14,23,"#d7c8ff");rect(c,47,33,6,15,"#f2e6ff")});
  // Pixel-textured scenery, pre-rendered once — no remote images or per-frame noise allocation.
  let seed=1987;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
  const ocean=make(320,480,c=>{rect(c,0,0,320,480,"#1d6179");for(let i=0;i<2600;i++){const x=rand()*320,y=rand()*480,w=3+rand()*16;rect(c,x,y,w,1,["#206a83","#246e87","#286f85","#368197","#19596f"][Math.floor(rand()*5)])}for(let i=0;i<120;i++){let x=rand()*320,y=rand()*480;rect(c,x,y,4+rand()*10,1,"#4b94a4");rect(c,x+3,y+1,3,1,"#2e7b91")}});
@@ -492,8 +572,22 @@ function squadronUI(E){
   rect(c,7,172,82,76,"#6b879a");rect(c,11,177,74,66,"#c4d5d7");rect(c,15,181,66,57,"#778f9f");rect(c,18,185,60,13,"#cbd7d9");for(let x=22;x<74;x+=11)rect(c,x,188,7,6,"#355b78");rect(c,27,204,37,27,"#42677d");for(let y=207;y<229;y+=6)rect(c,30,y,31,2,"#b6cbd0");rect(c,21,234,48,3,"#e6ab73")
  });
  const snow=make(320,480,c=>{for(let i=0;i<260;i++){let x=rand()*320,y=rand()*480;rect(c,x,y,rand()<.12?2:1,1,"#d5edf17c")}});
+ const forge=make(320,480,c=>{
+  rect(c,0,0,320,480,"#352b32");for(let i=0;i<1000;i++){let x=rand()*320,y=rand()*480;rect(c,x,y,3+rand()*16,1,["#4b3436","#5d3c38","#3c3034","#65473d"][Math.floor(rand()*4)])}
+  for(let i=0;i<4;i++){let y=i*120;poly(c,[[0,y+7],[62,y+17],[83,y+52],[151,y+57],[191,y+81],[242,y+80],[320,y+110],[320,y+127],[240,y+95],[181,y+97],[145,y+72],[72,y+70],[46,y+33],[0,y+21]],"#8b4537");line(c,0,y+14,55,y+25,"#f19a51",5);line(c,55,y+25,79,y+60,"#f19a51",5);line(c,79,y+60,148,y+65,"#f3a759",5);line(c,148,y+65,187,y+90,"#f3a759",5);line(c,187,y+90,242,y+87,"#f6bf69",4);line(c,242,y+87,320,y+117,"#f19a51",5)}
+  for(let side=0;side<2;side++){let x=side?240:8;for(let y=17;y<480;y+=118){rect(c,x,y,72,79,"#2b2d35");rect(c,x+3,y+4,66,69,"#6d625c");rect(c,x+7,y+7,58,12,"#9e826c");for(let i=0;i<6;i++)rect(c,x+10,y+24+i*6,50,3,"#3d3c44");for(const dx of [8,57]){rect(c,x+dx,y+58,7,14,"#4b3536");rect(c,x+dx+2,y+61,3,8,"#eaa169")}}}
+ });
+ const orbit=make(320,480,c=>{
+  rect(c,0,0,320,480,"#11192f");for(let i=0;i<330;i++){let x=rand()*320,y=rand()*480;rect(c,x,y,rand()<.10?2:1,1,["#394863","#61738e","#b6c4da","#f0dbce"][Math.floor(rand()*4)])}
+  for(let i=0;i<55;i++){let x=rand()*320,y=rand()*480;rect(c,x,y,1,2,"#7777ab")}
+  gPlanet(c);
+ });
+ function gPlanet(c){c.fillStyle="#253955";c.beginPath();c.arc(258,222,166,0,Math.PI*2);c.fill();c.save();c.beginPath();c.arc(258,222,162,0,Math.PI*2);c.clip();for(let i=0;i<26;i++){let y=61+i*13;poly(c,[[92,y],[164,y+7],[201,y-5],[268,y+9],[338,y-3],[415,y+8],[415,y+18],[338,y+11],[268,y+21],[201,y+6],[164,y+18],[92,y+10]],i%2?"#374f6e":"#435b76")}for(let i=0;i<12;i++){let x=138+rand()*270,y=76+rand()*300;poly(c,[[x,y],[x+26,y-9],[x+65,y+4],[x+58,y+15],[x+18,y+20]],"#8192a266")}c.restore();c.strokeStyle="#89b1ca";c.lineWidth=2;c.beginPath();c.arc(258,222,165,0,Math.PI*2);c.stroke()}
+ const starLayer=make(320,480,c=>{for(let i=0;i<100;i++){let x=rand()*320,y=rand()*480;rect(c,x,y,1,rand()<.15?2:1,"#d7e3f4ad")}})
  function landscape(t,theme){
-  g.imageSmoothingEnabled=false;let y=((t*35)%480),tile=theme==="desert"?desert:theme==="mountain"?mountain:theme==="city"?city:theme==="ice"?iceSea:ocean;g.drawImage(tile,0,y);g.drawImage(tile,0,y-480);
+  g.imageSmoothingEnabled=false;let y=((t*35)%480),tile=theme==="desert"?desert:theme==="mountain"?mountain:theme==="city"?city:theme==="ice"?iceSea:theme==="forge"?forge:theme==="orbit"?orbit:ocean;g.drawImage(tile,0,y);g.drawImage(tile,0,y-480);
+  if(theme==="forge"){for(let i=0;i<14;i++){let x=(i*71+t*5)%W,yy=(i*47+t*56)%H;rect(g,x,yy,2,2,"#ffbd7380")}return}
+  if(theme==="orbit"){let sy=(t*80)%H;g.globalAlpha=.8;g.drawImage(starLayer,0,sy);g.drawImage(starLayer,0,sy-H);g.globalAlpha=1;return}
   if(theme==="city"){for(let i=0;i<2;i++){g.save();if(i){g.translate(W,0);g.scale(-1,1)}let cy=((t*45+i*300)%730)-320;g.drawImage(industrial,-32,cy);g.restore()}return}
   if(theme==="ice"){for(let i=0;i<2;i++){g.save();if(i){g.translate(W,0);g.scale(-1,1)}let cy=((t*39+i*360)%850)-430;g.drawImage(glacier,-44,cy);g.restore()}let dy=(t*82)%480;g.globalAlpha=.52;g.drawImage(snow,0,dy);g.drawImage(snow,0,dy-480);g.globalAlpha=1;return}
   if(theme==="desert"){for(let i=0;i<2;i++){g.save();if(i){g.translate(W,0);g.scale(-1,1)}let cy=(t*39+i*225)%480;g.drawImage(canyon,-20,cy);g.drawImage(canyon,-20,cy-480);g.restore()}return}
@@ -507,10 +601,10 @@ function squadronUI(E){
  }
  function wake(x,y,w){for(let i=0;i<6;i++){const o=i*4;rect(g,x-w/2-o*.4,y+o,w+o*.8,1,"#b3e2dc"+["70","55","40","31","20","10"][i])}}
  function exhaust(x,y,col,t){let n=5+Math.sin(t*42)*2;rect(g,x-6,y+10,3,n,col);rect(g,x+3,y+10,3,n,col);rect(g,x-5,y+12,1,n,"#fff1b4");rect(g,x+4,y+12,1,n,"#fff1b4")}
- function drawEnemy(e,t){let im=sprites[e.kind];if(!im)return;let scale=["frigate","crawler","skyfort","railguard","icewarden"].includes(e.kind)?1:e.kind==="rover"?.9:e.kind==="gunship"?.9:e.kind==="drone"?.72:e.kind==="bomber"?.9:e.kind==="gunboat"?.86:e.kind==="helicopter"?.85:e.kind==="turret"?.85:.64;
+ function drawEnemy(e,t){let im=sprites[e.kind];if(!im)return;let scale=["frigate","crawler","skyfort","railguard","icewarden","forgeguard","orbitguard"].includes(e.kind)?1:e.kind==="rover"?.9:e.kind==="gunship"?.9:e.kind==="drone"?.72:e.kind==="bomber"?.9:e.kind==="gunboat"?.86:e.kind==="helicopter"?.85:e.kind==="turret"?.85:.64;
   if(e.kind==="gunboat"||e.kind==="frigate"||e.kind==="iceboat"||e.kind==="icewarden")wake(e.x,e.y+e.h*.45,e.w*.8);
   g.globalAlpha=.23;sprite(g,im,e.x+7,e.y+8,scale);g.globalAlpha=1;
-  g.save();g.translate(Math.round(e.x),Math.round(e.y));if(["scout","interceptor","bomber","gunship","drone","skimmer"].includes(e.kind))g.rotate(Math.PI);sprite(g,im,0,0,scale);g.restore();
+  g.save();g.translate(Math.round(e.x),Math.round(e.y));if(["scout","interceptor","bomber","gunship","drone","skimmer","ember"].includes(e.kind))g.rotate(Math.PI);sprite(g,im,0,0,scale);g.restore();
   if(e.kind==="helicopter"){g.save();g.translate(e.x,e.y-4);g.rotate(t*32);rect(g,-18,-1,36,2,"#d0dad29b");rect(g,-1,-18,2,36,"#d0dad29b");g.restore()}
   if(e.hit>0){rect(g,e.x-3,e.y-3,6,6,"#fff4c68c")}
   if(e.maxHP>5){rect(g,e.x-e.w/2,e.y-e.h/2-6,e.w,2,"#153442");rect(g,e.x-e.w/2,e.y-e.h/2-6,e.w*Math.max(0,e.hp/e.maxHP),2,"#ffae78")}
@@ -581,7 +675,37 @@ function squadronUI(E){
   sprite(g,krakenHull,b.x,b.y);
   if(b.phase===2){rect(g,b.x-24,b.y-32,48,64,"#2b4c61");if(b.armorClosed){for(let i=0;i<4;i++){rect(g,b.x-20,b.y-26+i*13,40,10,"#7896a8");rect(g,b.x-18,b.y-24+i*13,36,2,"#d3e6e9")}g.strokeStyle="#b9f0ff";g.lineWidth=2;g.beginPath();g.ellipse(b.x,b.y,29,37,0,0,Math.PI*2);g.stroke()}else{rect(g,b.x-18,b.y-25,36,50,b.hit>0?"#fff7d8":"#376583");rect(g,b.x-11,b.y-19,22,38,"#63a7c5");rect(g,b.x-6,b.y-14,12,28,"#b4ffff");rect(g,b.x-2,b.y-10,4,20,"#effff7")}}
  }
+ const forgeHull=make(156,172,c=>{
+  poly(c,[[78,0],[111,15],[135,42],[151,84],[140,139],[112,166],[44,166],[16,139],[5,84],[21,42],[45,15]],"#422e35");
+  poly(c,[[78,5],[107,20],[130,45],[145,84],[134,135],[109,160],[47,160],[22,135],[11,84],[26,45],[49,20]],"#876456");
+  for(const x of [18,111]){rect(c,x,61,27,55,"#4d3c3c");for(let y=65;y<115;y+=8)rect(c,x+3,y,21,4,"#be9779")}
+  rect(c,48,38,60,92,"#51383b");rect(c,53,43,50,82,"#b17b55");for(let y=49;y<123;y+=11){rect(c,58,y,40,6,"#532f35");rect(c,62,y+1,32,4,"#f2ab5d")}rect(c,50,137,56,11,"#c1a17c");
+ });
+ const orbitHull=make(102,112,c=>{
+  poly(c,[[51,0],[76,14],[96,38],[100,66],[84,92],[51,111],[18,92],[2,66],[6,38],[26,14]],"#292b48");poly(c,[[51,5],[73,19],[91,41],[94,65],[80,88],[51,105],[22,88],[8,65],[11,41],[29,19]],"#7886a7");
+  for(let i=0;i<8;i++){let a=i*Math.PI/4;rect(c,51+Math.cos(a)*36-4,56+Math.sin(a)*39-4,8,8,"#d1c6ed")}
+  c.fillStyle="#3d4569";c.beginPath();c.arc(51,56,30,0,Math.PI*2);c.fill();c.fillStyle="#9b90c7";c.beginPath();c.arc(51,56,23,0,Math.PI*2);c.fill();c.fillStyle="#242e4e";c.beginPath();c.arc(51,56,16,0,Math.PI*2);c.fill()
+ });
+ function drawNewBoss(b,t){
+  if(b.kind==="forge"){
+   for(const p of b.parts.filter(q=>q.name.includes("HAMMER"))){let x=b.x+p.dx,y=b.y+p.dy;line(g,b.x+Math.sign(p.dx)*34,b.y,x,y,"#3b353b",18);line(g,b.x+Math.sign(p.dx)*34,b.y,x,y,"#8c7261",11)}
+   sprite(g,forgeHull,b.x,b.y);
+  }else{
+   g.strokeStyle="#766f9d";g.lineWidth=5;g.beginPath();g.ellipse(b.x,b.y,88,70,0,0,Math.PI*2);g.stroke();g.strokeStyle="#c2bce8";g.lineWidth=1;g.beginPath();g.ellipse(b.x,b.y,88,70,0,0,Math.PI*2);g.stroke();
+   sprite(g,orbitHull,b.x,b.y)
+  }
+  for(const p of b.parts){let x=b.x+p.dx,y=b.y+p.dy,w=p.w,h=p.h;if(p.dead){rect(g,x-8,y-6,16,12,"#36313c");continue}
+   rect(g,x-w/2-2,y-h/2-2,w+4,h+4,"#333745");
+   rect(g,x-w/2,y-h/2,w,h,p.hit>0?"#fff2d3":b.kind==="forge"?"#a67b60":"#9595bd");
+   rect(g,x-w/2+3,y-h/2+3,w-6,h-6,b.kind==="forge"?"#563c41":"#454a70");
+   for(let i=0;i<4;i++)rect(g,x-w/2+5,y-h/2+5+i*(h-10)/4,w-10,2,b.kind==="forge"?"#f6a85d":"#cec1ff");
+   rect(g,x-w/2,y-h/2-5,w,2,"#222c40");rect(g,x-w/2,y-h/2-5,w*Math.max(0,p.hp/p.maxHP),2,"#ffce80")
+  }
+  if(b.phase===2){let col=b.kind==="forge"?"#ff9c5d":"#bcb1ff";g.fillStyle=col;g.beginPath();g.ellipse(b.x,b.y,18,25,0,0,Math.PI*2);g.fill();g.fillStyle=b.hit>0?"#ffffff":"#fff1d5";g.beginPath();g.ellipse(b.x,b.y,8+Math.sin(t*8)*2,15,0,0,Math.PI*2);g.fill()}
+  if(b.beam){let q=b.beam,active=q.t>=q.warn;rect(g,q.x-q.w/2,b.y+34,q.w,H-b.y-34,active?"#ffc19c88":"#ff6d7730");if(active){rect(g,q.x-q.w/4,b.y+34,q.w/2,H-b.y-34,"#fff4c9b0");rect(g,q.x-2,b.y+34,4,H-b.y-34,"#ffffff")}else{line(g,q.x-q.w/2,b.y+34,q.x-q.w/2,H,"#ff9a80",2);line(g,q.x+q.w/2,b.y+34,q.x+q.w/2,H,"#ff9a80",2)}}
+ }
  function drawBoss(b,t){
+  if(b.kind==="forge"||b.kind==="orbit"){drawNewBoss(b,t);return}
   if(b.kind==="city"){drawTrain(b,t);return}if(b.kind==="ice"){drawKraken(b,t);return}
   const im=b.kind==="desert"?bastionHull:b.kind==="mountain"?manticoreHull:hull;if(b.kind==="ocean")wake(b.x,b.y+80,108);g.globalAlpha=.23;sprite(g,im,b.x+7,b.y+8);g.globalAlpha=1;sprite(g,im,b.x,b.y);
   for(const p of b.parts){const x=b.x+p.dx,y=b.y+p.dy,w=p.w,h=p.h;
@@ -601,8 +725,12 @@ function squadronUI(E){
   landscape(run?run.time:t*.7,E.missions[run?run.mission:mission].theme);if(!run||screen==="hangar"||screen==="records")return;
   g.save();if(run.shake>0)g.translate((Math.random()-.5)*run.shake,(Math.random()-.5)*run.shake);
   for(const e of run.enemies)drawEnemy(e,t);if(run.boss)drawBoss(run.boss,t);
-  for(const q of run.shots){if(q.kind==="missile"){rect(g,q.x-2,q.y-4,4,8,"#b8e4e3");rect(g,q.x-1,q.y+3,2,5,"#ffac70")}else{let c=q.kind==="rail"?"#d5b7ff":q.kind==="spark"?"#f4b8ff":q.kind==="pulse"?"#b1ffe5":q.kind==="heavy"?"#ffd083":"#9ceaff";rect(g,q.x-1,q.y-5,q.kind==="heavy"?4:3,10,c);rect(g,q.x,q.y-4,1,8,"#fff8df")}}
+  for(const q of run.shots){if(q.kind==="missile"){rect(g,q.x-2,q.y-4,4,8,"#b8e4e3");rect(g,q.x-1,q.y+3,2,5,"#ffac70")}else{let c=q.kind==="plasma"?"#ff9c65":q.kind==="beam"?"#e1c6ff":q.kind==="rail"?"#d5b7ff":q.kind==="spark"?"#f4b8ff":q.kind==="pulse"?"#b1ffe5":q.kind==="heavy"?"#ffd083":"#9ceaff";rect(g,q.x-1,q.y-5,q.kind==="heavy"?4:3,10,c);rect(g,q.x,q.y-4,1,8,"#fff8df")}}
   if(run.lance>0){rect(g,run.x-12,0,24,run.y,"#99ffbf55");rect(g,run.x-5,0,10,run.y,"#caffcaa8");rect(g,run.x-1,0,3,run.y,"#fffde3")}
+  if(run.solarCharge>0){g.strokeStyle="#d8baff";g.lineWidth=2;g.beginPath();g.arc(run.x,run.y,22+run.solarCharge*12,0,Math.PI*2);g.stroke()}
+  if(run.solar>0){rect(g,run.x-28,0,56,run.y,"#bf9dff50");rect(g,run.x-14,0,28,run.y,"#e6d0ffb0");rect(g,run.x-4,0,8,run.y,"#fff8ff")}
+  if(run.nova>0){g.strokeStyle="#ffb36f";g.lineWidth=3;g.beginPath();g.arc(run.x,run.y,25+80*(1-run.nova/1.4),Math.PI,Math.PI*2);g.stroke()}
+  if(run.overdrive>0){for(let i=0;i<3;i++){let a=t*5+i*Math.PI*2/3;rect(g,run.x+Math.cos(a)*25-2,run.y+Math.sin(a)*25-2,4,4,["#b9e5ff","#ffd28c","#d5bbff"][i])}}
   for(const a of run.arcs){g.globalAlpha=Math.min(1,a.life*2);let ox=a.x,oy=a.y;for(let i=1;i<=6;i++){let f=i/6,x=a.x+(a.ex-a.x)*f+(i===6?0:Math.sin(i*17+t*25)*6),y=a.y+(a.ey-a.y)*f;line(g,ox,oy,x,y,"#e7abff",4);line(g,ox,oy,x,y,"#fff8fa",1);ox=x;oy=y}g.globalAlpha=1}
   for(const q of run.hostile){rect(g,q.x-3,q.y-3,6,6,"#c55349");rect(g,q.x-2,q.y-2,4,4,q.kind==="heavy"?"#ffb87c":"#ff9a82");rect(g,q.x-1,q.y-1,2,2,"#fff2c6")}
   for(const d of run.drops){let c={power:"#ffe08e",charge:"#bfaeff",shield:"#a3deff",repair:"#9ff3b6"}[d.kind];rect(g,d.x-8,d.y-8,16,16,"#173e47");rect(g,d.x-7,d.y-7,14,14,c);rect(g,d.x-5,d.y-5,10,10,"#23434c");g.fillStyle=c;g.font="bold 10px monospace";g.textAlign="center";g.fillText({power:"P",charge:"E",shield:"S",repair:"+"}[d.kind],d.x,d.y+4)}
@@ -623,18 +751,28 @@ function squadronUI(E){
   $("notice").textContent=run&&run.noticeTime>0?run.notice:"";$("combo").textContent=run&&run.combo>2?"×"+(1+Math.min(4,Math.floor(run.combo/5)))+"  /  "+run.combo+" CHAIN":"";
   $("bossHUD").hidden=!(run&&run.boss&&run.phase==="playing");if(run&&run.boss){let b=run.boss,p=b.phase===1?b.parts.reduce((a,p)=>a+Math.max(0,p.hp),0)/b.parts.reduce((a,p)=>a+p.maxHP,0):b.hp/b.maxHP;$("bossFill").style.width=Math.max(0,p*100)+"%";$("bossLabel").textContent=b.phase===1?b.name+"  /  COMPONENTS "+b.parts.filter(p=>!p.dead).length+"/"+b.parts.length:b.name+"  /  "+(b.armorClosed?"ARMOR SEALED":"EXPOSED CORE")}
  }
- function choose(s){if(E.shipUnlocked(save,s)){ship=s;renderPanel()}else{$("status").textContent="Unlock: "+E.unlockHint(s)}}
- function chooseMission(m){if(E.missionUnlocked(save,m)){mission=m;renderPanel();hud()}else $("status").textContent="Clear the preceding mission first"}
+ const shipKeys=Object.keys(E.ships),missionKeys=Object.keys(E.missions).map(Number);
+ const shift=(list,value,delta)=>list[(list.indexOf(value)+delta+list.length)%list.length];
+ function choose(s){if(!E.ships[s])return;ship=s;renderPanel();hud()}
+ function chooseMission(m){if(!E.missions[m])return;mission=m;renderPanel();hud()}
  function rankCell(m,d,k){let rec=save.missionRecords[E.recordKey(m,d,k)];return rec||{bestRank:"—",bestScore:0,bestTime:null,clears:0}}
+ function missionOptions(value,records=false){return missionKeys.map(m=>'<option value="'+m+'"'+(m===value?' selected':'')+'>'+String(m).padStart(2,"0")+' · '+E.missions[m].short+(records?'':E.missionUnlocked(save,m)?'':' · LOCKED')+'</option>').join("")}
+ function carouselCard(k,center=false){let a=E.ships[k],unlocked=E.shipUnlocked(save,k);return '<div class="craftcard '+(center?'current':'neighbor')+(unlocked?'':' locked')+'"><canvas width="84" height="64" data-preview="'+k+'"></canvas><b>'+a.name.split(" ")[1]+'</b><small>'+(unlocked?rankCell(mission,difficulty,k).bestRank:'LOCKED')+'</small></div>'}
  function renderPanel(){
   const o=$("overlay");o.hidden=screen==="playing";$("pause").disabled=screen!=="playing"&&screen!=="paused";if(screen==="playing")return;
   if(screen==="hangar"){
-   if(!E.shipUnlocked(save,ship))ship="falcon";if(!E.missionUnlocked(save,mission))mission=1;const a=E.ships[ship],m=E.missions[mission],r=rankCell(mission,difficulty,ship);
-   $("panel").innerHTML='<div class="titlemark">POCKET ARCADE / SQUADRON</div><h1>POCKET <span>SQUADRON</span></h1><div class="mission"><span>MISSION '+String(mission).padStart(2,"0")+'</span><b>'+m.name+'</b><small>'+m.area+' · '+m.boss+'</small></div><div class="missionstrip">'+Object.keys(E.missions).map(k=>'<button class="'+(mission===Number(k)?"selected":"")+'" data-mission="'+k+'">'+(E.missionUnlocked(save,Number(k))?'0'+k:'🔒 0'+k)+'<small>'+E.missions[k].short+'</small></button>').join("")+'</div><div class="label">HANGAR · '+Object.keys(E.ships).filter(k=>E.shipUnlocked(save,k)).length+'/'+Object.keys(E.ships).length+'</div><div class="aircraft">'+Object.keys(E.ships).map(k=>{const unlocked=E.shipUnlocked(save,k);return '<button class="plane '+(ship===k?"selected":"")+(unlocked?'':' locked')+'" data-ship="'+k+'"><canvas width="64" height="54" data-preview="'+k+'"></canvas><b>'+E.ships[k].name.split(" ")[1]+'</b><small>'+ (unlocked?rankCell(mission,difficulty,k).bestRank:E.unlockHint(k))+'</small></button>'}).join("")+'</div><div class="craftinfo"><strong style="color:'+a.color+'">'+a.name+'</strong><p>'+a.desc+'</p><div class="ministats"><span>HULL '+a.hp+'</span><span>SPD '+Math.round(a.speed/3.5)+'</span><span>ATK '+Math.round((a.damage/a.rate)*10)+'</span></div></div><div class="difficulty">'+Object.keys(E.modes).map(d=>'<button class="'+(d===difficulty?"selected":"")+'" data-mode="'+d+'">'+d+'</button>').join("")+'</div><button class="launch" id="launch">SORTIE 0'+mission+' <span>▶</span></button><button class="recordbutton" id="records">FLIGHT RECORDS · '+r.bestRank+' / '+fmt(r.bestScore)+'</button>';
-   document.querySelectorAll("[data-ship]").forEach(b=>b.onclick=()=>choose(b.dataset.ship));document.querySelectorAll("[data-mission]").forEach(b=>b.onclick=()=>chooseMission(Number(b.dataset.mission)));document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{difficulty=b.dataset.mode;renderPanel()});document.querySelectorAll("[data-preview]").forEach(c=>sprite(c.getContext("2d"),sprites[c.dataset.preview],32,27,1.08));$("launch").onclick=start;$("records").onclick=()=>{recordMission=mission;recordMode=difficulty;screen="records";renderPanel()};
+   if(!E.ships[ship])ship="falcon";if(!E.missions[mission])mission=1;
+   const a=E.ships[ship],m=E.missions[mission],r=rankCell(mission,difficulty,ship),unlocked=E.shipUnlocked(save,ship),missionOpen=E.missionUnlocked(save,mission),prev=shift(shipKeys,ship,-1),next=shift(shipKeys,ship,1);
+   $("panel").innerHTML='<h1>POCKET <span>SQUADRON</span></h1><div class="sectionhead"><span>MISSION</span><span>'+String(mission).padStart(2,"0")+' / '+missionKeys.length+'</span></div><div class="missionnav"><button id="prevmission" aria-label="Previous mission">‹</button><select id="missionselect" aria-label="Select mission">'+missionOptions(mission)+'</select><button id="nextmissionselect" aria-label="Next mission">›</button></div><div class="missiondetail"><b>'+m.name+'</b><small>'+m.area+' · '+m.boss+(missionOpen?'':' · LOCKED')+'</small></div><div class="sectionhead"><span>HANGAR · '+shipKeys.filter(k=>E.shipUnlocked(save,k)).length+'/'+shipKeys.length+' UNLOCKED</span><span>'+String(shipKeys.indexOf(ship)+1).padStart(2,"0")+' / '+shipKeys.length+'</span></div><div class="carousel" id="shipcarousel" aria-label="Swipe to browse aircraft"><button class="cararrow" id="prevship" aria-label="Previous aircraft">‹</button>'+carouselCard(prev)+carouselCard(ship,true)+carouselCard(next)+'<button class="cararrow" id="nextship" aria-label="Next aircraft">›</button></div><div class="craftinfo"><strong style="color:'+a.color+'">'+a.name+' · '+a.special+'</strong><p>'+a.desc+'</p><div class="ministats"><span>HULL '+a.hp+'</span><span>SPD '+Math.round(a.speed/3.5)+'</span><span>ATK '+Math.round((a.damage/a.rate)*10)+'</span></div>'+(!unlocked?'<div class="gate">'+E.unlockHint(ship)+'</div>':'')+'</div><div class="difficulty">'+Object.keys(E.modes).map(d=>'<button class="'+(d===difficulty?"selected":"")+'" data-mode="'+d+'">'+d+'</button>').join("")+'</div><button class="launch" id="launch" '+(!unlocked||!missionOpen?'disabled':'')+'>'+(!unlocked?'AIRCRAFT LOCKED':!missionOpen?'MISSION LOCKED':'SORTIE '+String(mission).padStart(2,"0")+' <span>▶</span>')+'</button><button class="recordbutton" id="records">FLIGHT RECORDS · '+r.bestRank+' / '+fmt(r.bestScore)+'</button>';
+   $("prevmission").onclick=()=>chooseMission(shift(missionKeys,mission,-1));$("nextmissionselect").onclick=()=>chooseMission(shift(missionKeys,mission,1));$("missionselect").onchange=e=>chooseMission(Number(e.target.value));
+   $("prevship").onclick=()=>choose(prev);$("nextship").onclick=()=>choose(next);
+   let swipe=null,car=$("shipcarousel");car.onpointerdown=e=>{if(e.target&&e.target.closest&&e.target.closest("button"))return;swipe={x:e.clientX,y:e.clientY,id:e.pointerId};try{car.setPointerCapture(e.pointerId)}catch(_){}};
+   car.onpointerup=e=>{if(!swipe||e.pointerId!==swipe.id)return;let dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;swipe=null;if(Math.abs(dx)>28&&Math.abs(dx)>Math.abs(dy)*1.3)choose(dx<0?next:prev)};car.onpointercancel=()=>swipe=null;
+   document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{difficulty=b.dataset.mode;renderPanel()});document.querySelectorAll("[data-preview]").forEach(c=>sprite(c.getContext("2d"),sprites[c.dataset.preview],42,32,c.dataset.preview===ship?1.27:.85));
+   $("launch").onclick=start;$("records").onclick=()=>{recordMission=mission;recordMode=difficulty;screen="records";renderPanel()};
   }else if(screen==="records"){
-   $("panel").innerHTML='<div class="titlemark">PERSISTENT CAMPAIGN DATA</div><h2>Flight records</h2><div class="records">BEST '+fmt(save.bestScore)+' · CLEARS '+save.clears+' · RANK '+save.bestRank+'</div><div class="missionstrip">'+Object.keys(E.missions).map(k=>'<button data-recordmission="'+k+'" class="'+(Number(k)===recordMission?"selected":"")+'">0'+k+'<small>'+E.missions[k].short+'</small></button>').join("")+'</div><div class="difficulty">'+Object.keys(E.modes).map(d=>'<button data-recordmode="'+d+'" class="'+(d===recordMode?"selected":"")+'">'+d+'</button>').join("")+'</div><div class="recordlist">'+Object.keys(E.ships).map(k=>{let rec=rankCell(recordMission,recordMode,k);return '<div class="recordrow"><span>'+E.ships[k].name.split(" ")[1]+'</span><b class="rank'+rec.bestRank+'">'+rec.bestRank+'</b><span>'+fmt(rec.bestScore)+'</span><span>'+(rec.bestTime==null?"—":clock(rec.bestTime))+'</span></div>'}).join("")+'</div><div class="records">Aircraft · Rank · Score · Fastest clear</div>'+(save.legacyImported?'<p class="legacy">Earlier aggregate totals retained. Only the last available legacy result could be imported individually.</p>':'')+'<button class="launch" id="hangar">BACK TO HANGAR</button>';
-   document.querySelectorAll("[data-recordmission]").forEach(b=>b.onclick=()=>{recordMission=Number(b.dataset.recordmission);renderPanel()});document.querySelectorAll("[data-recordmode]").forEach(b=>b.onclick=()=>{recordMode=b.dataset.recordmode;renderPanel()});$("hangar").onclick=()=>{screen="hangar";renderPanel()};
+   $("panel").innerHTML='<div class="titlemark">PERSISTENT CAMPAIGN DATA</div><h2>Flight records</h2><div class="records">BEST '+fmt(save.bestScore)+' · CLEARS '+save.clears+' · RANK '+save.bestRank+'</div><div class="missionnav"><button id="recordprev" aria-label="Previous record mission">‹</button><select id="recordselect" aria-label="Record mission">'+missionOptions(recordMission,true)+'</select><button id="recordnext" aria-label="Next record mission">›</button></div><div class="difficulty">'+Object.keys(E.modes).map(d=>'<button data-recordmode="'+d+'" class="'+(d===recordMode?"selected":"")+'">'+d+'</button>').join("")+'</div><div class="recordlist">'+shipKeys.map(k=>{let rec=rankCell(recordMission,recordMode,k);return '<div class="recordrow"><span>'+E.ships[k].name.split(" ")[1]+'</span><b class="rank'+rec.bestRank+'">'+rec.bestRank+'</b><span>'+fmt(rec.bestScore)+'</span><span>'+(rec.bestTime==null?"—":clock(rec.bestTime))+'</span></div>'}).join("")+'</div><div class="records">Aircraft · Rank · Score · Fastest clear</div>'+(save.legacyImported?'<p class="legacy">Earlier aggregate totals retained. Only the last available legacy result could be imported individually.</p>':'')+'<button class="launch" id="hangar">BACK TO HANGAR</button>';
+   $("recordprev").onclick=()=>{recordMission=shift(missionKeys,recordMission,-1);renderPanel()};$("recordnext").onclick=()=>{recordMission=shift(missionKeys,recordMission,1);renderPanel()};$("recordselect").onchange=e=>{let v=Number(e.target.value);if(E.missions[v]){recordMission=v;renderPanel()}};document.querySelectorAll("[data-recordmode]").forEach(b=>b.onclick=()=>{recordMode=b.dataset.recordmode;renderPanel()});$("hangar").onclick=()=>{screen="hangar";renderPanel()};
   }else if(screen==="paused"){$("panel").innerHTML='<div class="titlemark">FLIGHT PAUSED</div><h2>Awaiting orders</h2><p>'+E.missions[run.mission].short+' · '+clock(run.time)+' · '+fmt(run.score)+'</p><button class="launch" id="resume">RESUME FLIGHT ▶</button><button class="wide" id="hangar">RETURN TO HANGAR</button>';$("resume").onclick=()=>{unlockSound();screen="playing";renderPanel()};$("hangar").onclick=()=>{report();run=null;screen="hangar";renderPanel();hud()}}
   else{const won=run.phase==="cleared",next=won&&run.mission<Object.keys(E.missions).length&&E.missionUnlocked(save,run.mission+1);
    const earned=Object.keys(E.shipGate).filter(k=>E.shipGate[k]===run.mission&&E.shipUnlocked(save,k)),avail=won&&earned.length;
@@ -657,10 +795,14 @@ function squadronUI(E){
 }
 
 const PAGE = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>Pocket Squadron</title><style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;background:#101d28;color:#dce8e3;color-scheme:dark;font:12px ui-monospace,Menlo,monospace;user-select:none;-webkit-user-select:none}body{--native-top:max(56px,calc(env(safe-area-inset-top,0px) + 12px));--native-bottom:max(8px,env(safe-area-inset-bottom,0px));min-height:100vh;min-height:100dvh;padding:var(--native-top) 10px var(--native-bottom)}main{width:min(100%,420px,calc((100dvh - var(--native-top) - var(--native-bottom) - 112px)*.6667));min-width:0;margin:auto}header{display:flex;align-items:center;justify-content:space-between;height:28px;gap:6px}.brand{font-weight:900;color:#e7e6cf;letter-spacing:1.5px;font-size:13px}button{font:inherit;font-weight:800;cursor:pointer;border:1px solid #526f79;border-radius:4px;background:#263b46;color:#dee8e2;touch-action:manipulation;min-height:38px;padding:8px}button:disabled{opacity:.50}header button{font-size:9px;min-height:24px;padding:4px 7px}.hud{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:6px 2px;font-size:9px;color:#96acb1}.hud b{display:block;font-size:13px;color:#f2e3b6;line-height:1.4}.hud #hp{color:#c9e3af;font-size:12px;letter-spacing:-1px}.stage{position:relative;border:2px solid #718b8b;box-shadow:0 0 0 3px #22343d;overflow:hidden;background:#245f78;touch-action:none}#game{display:block;width:100%;height:auto;aspect-ratio:320/480;image-rendering:pixelated;touch-action:none}.overlay{position:absolute;inset:0;background:linear-gradient(#102c39e8,#132536ed);display:flex;align-items:center;justify-content:center;padding:10px;overflow-y:auto;touch-action:pan-y}.overlay[hidden]{display:none}.panel{width:100%;text-align:center;max-height:100%;overflow:auto;padding:10px 3px;color:#e1e5d7}.titlemark{font-size:9px;letter-spacing:1.7px;color:#9cb6b6;margin-bottom:5px}h1{font-size:clamp(28px,8vw,42px);line-height:.91;margin:0 0 12px;letter-spacing:-1px;color:#e3e0bf;text-shadow:2px 3px #1a242d}h1 span{color:#e1b675;letter-spacing:.3px}h2{font-size:23px;color:#e8d5a6;margin:12px 0}.mission{display:flex;flex-direction:column;border:1px solid #65828a;background:#203d49;padding:7px 2px;margin:8px 0}.mission span{font-size:8px;color:#a9bfbd;letter-spacing:2px}.mission b{font-size:13px;margin:3px 0;color:#f2e4bf}.mission small{color:#a5b5b3;font-size:9px}.label{font-size:9px;letter-spacing:1.5px;color:#a5b9bb;text-align:left;margin:7px 0 4px}.aircraft,.difficulty{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.plane{padding:1px 0 4px;background:#1d3039;min-width:0;font-size:10px}.plane canvas{display:block;width:100%;max-width:64px;height:auto;margin:auto;image-rendering:pixelated}.selected{border-color:#e4c17e!important;color:#f7dc9e!important;background:#394b47!important;box-shadow:inset 0 0 0 1px #e4c17e55}.craftinfo{text-align:left;border-bottom:1px solid #47636b;padding:7px 3px 5px}.craftinfo strong{font-size:11px}.craftinfo p{font-size:9px;margin:4px 0;color:#bdcdca;line-height:1.3}.ministats{font-size:8px;display:flex;justify-content:space-between;color:#e5d6ac}.difficulty button{min-height:29px;font-size:9px;padding:5px}.launch{width:100%;margin-top:9px;background:#e1b977;color:#182b35;border-color:#f1dbab;font-size:15px;min-height:38px;box-shadow:0 3px #986f46}.launch span{float:right}.wide{width:100%;margin-top:9px}.records{font-size:8px;color:#a7bab8;margin-top:7px}.notice{position:absolute;top:21%;left:0;right:0;text-align:center;font-size:12px;font-weight:900;letter-spacing:.8px;text-shadow:1px 2px #122838;color:#fff2cb;pointer-events:none}.combo{position:absolute;left:7px;top:29px;font-size:10px;color:#ffe4a7;pointer-events:none;text-shadow:1px 1px #162938}.bossHUD{position:absolute;left:10px;right:10px;top:6px;pointer-events:none;text-shadow:1px 1px #112534}.bossHUD[hidden]{display:none}.bossHUD div{font-size:9px;font-weight:900;color:#ffdbb2;margin-bottom:3px}.bossHUD aside{height:6px;border:1px solid #ad7d65;background:#2b3e46}.bossHUD i{height:100%;display:block;background:linear-gradient(90deg,#d2665d,#ffb879)}.controls{display:flex;gap:6px;margin-top:9px;align-items:stretch}.controls button{flex:1}.controls #special{flex:3;position:relative;overflow:hidden;padding:5px;min-height:44px;font-size:10px}.controls #special b{position:relative;z-index:1;display:block}.meter{height:4px;background:#172a34;margin-top:5px}.meter i{height:100%;display:block;background:#e9c082}.status{text-align:center;margin-top:5px;font-size:8px;color:#9eb4b7;min-height:10px}.rank{color:#e9c183;font-size:56px;font-weight:900;line-height:1}.resultgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0}.resultgrid div{padding:9px 2px;border:1px solid #536e77;font-size:9px}.resultgrid b{display:block;font-size:17px;color:#e8d3a1;margin-top:4px}.panel p{color:#b7c9c7}.error{position:absolute;left:8px;right:8px;bottom:8px;z-index:10;color:#fff1d0;background:#772e33;padding:8px;display:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;background:#101d28;color:#dce8e3;color-scheme:dark;font:12px ui-monospace,Menlo,monospace;user-select:none;-webkit-user-select:none}body{--native-top:max(56px,calc(env(safe-area-inset-top,0px) + 12px));--native-bottom:max(8px,env(safe-area-inset-bottom,0px));min-height:100vh;min-height:100dvh;padding:var(--native-top) 10px var(--native-bottom)}main{width:min(100%,420px,calc((100dvh - var(--native-top) - var(--native-bottom) - 112px)*.6667));min-width:0;margin:auto}header{display:flex;align-items:center;justify-content:space-between;height:28px;gap:6px}.brand{font-weight:900;color:#e7e6cf;letter-spacing:1.5px;font-size:13px}button{font:inherit;font-weight:800;cursor:pointer;border:1px solid #526f79;border-radius:4px;background:#263b46;color:#dee8e2;touch-action:manipulation;min-height:38px;padding:8px}button:disabled{opacity:.50}header button{font-size:9px;min-height:24px;padding:4px 7px}.hud{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:6px 2px;font-size:9px;color:#96acb1}.hud b{display:block;font-size:13px;color:#f2e3b6;line-height:1.4}.hud #hp{color:#c9e3af;font-size:12px;letter-spacing:-1px}.stage{position:relative;border:2px solid #718b8b;box-shadow:0 0 0 3px #22343d;overflow:hidden;background:#245f78;touch-action:auto}#game{display:block;width:100%;height:auto;aspect-ratio:320/480;image-rendering:pixelated;touch-action:none}.overlay{position:absolute;inset:0;background:linear-gradient(#102c39e8,#132536ed);display:flex;align-items:center;justify-content:center;padding:10px;overflow-y:auto;touch-action:pan-y}.overlay[hidden]{display:none}.panel{width:100%;text-align:center;max-height:100%;overflow:auto;padding:10px 3px;color:#e1e5d7}.titlemark{font-size:9px;letter-spacing:1.7px;color:#9cb6b6;margin-bottom:5px}h1{font-size:clamp(28px,8vw,42px);line-height:.91;margin:0 0 12px;letter-spacing:-1px;color:#e3e0bf;text-shadow:2px 3px #1a242d}h1 span{color:#e1b675;letter-spacing:.3px}h2{font-size:23px;color:#e8d5a6;margin:12px 0}.mission{display:flex;flex-direction:column;border:1px solid #65828a;background:#203d49;padding:7px 2px;margin:8px 0}.mission span{font-size:8px;color:#a9bfbd;letter-spacing:2px}.mission b{font-size:13px;margin:3px 0;color:#f2e4bf}.mission small{color:#a5b5b3;font-size:9px}.label{font-size:9px;letter-spacing:1.5px;color:#a5b9bb;text-align:left;margin:7px 0 4px}.aircraft,.difficulty{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.plane{padding:1px 0 4px;background:#1d3039;min-width:0;font-size:10px}.plane canvas{display:block;width:100%;max-width:64px;height:auto;margin:auto;image-rendering:pixelated}.selected{border-color:#e4c17e!important;color:#f7dc9e!important;background:#394b47!important;box-shadow:inset 0 0 0 1px #e4c17e55}.craftinfo{text-align:left;border-bottom:1px solid #47636b;padding:7px 3px 5px}.craftinfo strong{font-size:11px}.craftinfo p{font-size:9px;margin:4px 0;color:#bdcdca;line-height:1.3}.ministats{font-size:8px;display:flex;justify-content:space-between;color:#e5d6ac}.difficulty button{min-height:29px;font-size:9px;padding:5px}.launch{width:100%;margin-top:9px;background:#e1b977;color:#182b35;border-color:#f1dbab;font-size:15px;min-height:38px;box-shadow:0 3px #986f46}.launch span{float:right}.wide{width:100%;margin-top:9px}.records{font-size:8px;color:#a7bab8;margin-top:7px}.notice{position:absolute;top:21%;left:0;right:0;text-align:center;font-size:12px;font-weight:900;letter-spacing:.8px;text-shadow:1px 2px #122838;color:#fff2cb;pointer-events:none}.combo{position:absolute;left:7px;top:29px;font-size:10px;color:#ffe4a7;pointer-events:none;text-shadow:1px 1px #162938}.bossHUD{position:absolute;left:10px;right:10px;top:6px;pointer-events:none;text-shadow:1px 1px #112534}.bossHUD[hidden]{display:none}.bossHUD div{font-size:9px;font-weight:900;color:#ffdbb2;margin-bottom:3px}.bossHUD aside{height:6px;border:1px solid #ad7d65;background:#2b3e46}.bossHUD i{height:100%;display:block;background:linear-gradient(90deg,#d2665d,#ffb879)}.controls{display:flex;gap:6px;margin-top:9px;align-items:stretch}.controls button{flex:1}.controls #special{flex:3;position:relative;overflow:hidden;padding:5px;min-height:44px;font-size:10px}.controls #special b{position:relative;z-index:1;display:block}.meter{height:4px;background:#172a34;margin-top:5px}.meter i{height:100%;display:block;background:#e9c082}.status{text-align:center;margin-top:5px;font-size:8px;color:#9eb4b7;min-height:10px}.rank{color:#e9c183;font-size:56px;font-weight:900;line-height:1}.resultgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0}.resultgrid div{padding:9px 2px;border:1px solid #536e77;font-size:9px}.resultgrid b{display:block;font-size:17px;color:#e8d3a1;margin-top:4px}.panel p{color:#b7c9c7}.error{position:absolute;left:8px;right:8px;bottom:8px;z-index:10;color:#fff1d0;background:#772e33;padding:8px;display:none}
 @media(max-height:720px){main{width:min(100%,420px,calc((100dvh - var(--native-top) - var(--native-bottom) - 105px)*.6667))}.panel{padding:5px 1px}.plane canvas{max-width:45px}h1{font-size:28px;margin-bottom:5px}.mission{padding:3px;margin:5px 0}.craftinfo{padding:4px 2px}.label{margin:5px 0 3px}.launch{min-height:31px;margin-top:5px}.records{margin-top:4px}.titlemark{margin-bottom:3px}}
 .panel h1{font-size:clamp(23px,6.8vw,31px);line-height:1.0;margin:0 0 6px;letter-spacing:-1.5px}.missionstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:4px 0}.missionstrip button{font-size:11px;padding:4px 1px;min-height:36px;white-space:nowrap;overflow:hidden}.missionstrip small,.plane small{display:block;font-size:7px;color:#b3c4bc;line-height:1.3;letter-spacing:-.2px}.aircraft{grid-template-columns:repeat(3,minmax(0,1fr))}.plane canvas{max-width:49px}.plane b{font-size:9px}.plane small{color:#dfc78c}.plane.locked{opacity:.64}.plane.locked canvas{filter:grayscale(1);opacity:.5}.plane.locked small{color:#d5b99b}.recordbutton{font-size:8px;min-height:27px;margin-top:5px;width:100%;padding:4px}.recordlist{margin-top:10px;display:grid;gap:4px}.recordrow{display:grid;grid-template-columns:1.2fr .5fr 1fr .65fr;gap:3px;align-items:center;font-size:10px;border:1px solid #526d75;padding:8px 3px;background:#203946;text-align:left}.recordrow b{font-size:15px;text-align:center}.rankS{color:#f6d177}.rankA{color:#b8e4bd}.rankB{color:#bfd7ed}.legacy{font-size:9px;line-height:1.3;color:#a8bcb9}.unlockmsg{font-size:10px;color:#e7d8a8;padding:6px;border:1px solid #a78e61;background:#3d4a42}.panel{scrollbar-width:thin}@media(max-height:720px){.plane canvas{max-width:39px}.panel h1{font-size:22px}.recordrow{padding:5px 3px}}
 .missionstrip{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.missionstrip small{font-size:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.missionstrip button{font-size:10px;min-height:32px}.plane canvas{max-width:38px}.plane small{font-size:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.plane{min-height:52px}.recordrow{font-size:9px;padding:6px 3px}@media(max-height:720px){.plane canvas{max-width:32px}.plane{min-height:43px}.recordrow{padding:4px 2px}}
+
+/* Hangar layout is constant-size as the campaign grows. */
+.panel h1{font-size:clamp(22px,6.7vw,30px);margin:0 0 9px;letter-spacing:-1.5px}.sectionhead{display:flex;justify-content:space-between;align-items:center;color:#9eb9b9;font-size:9px;letter-spacing:.3px;margin:8px 0 4px}.missionnav{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;gap:4px;align-items:stretch;margin:4px 0}.missionnav button,.cararrow{font-size:24px;line-height:1;min-height:34px;padding:0}.missionnav select{width:100%;min-width:0;font:800 10px ui-monospace,Menlo,monospace;color:#f3dfad;background:#2c424c;border:1px solid #67838a;border-radius:4px;padding:5px 3px;min-height:35px}.missiondetail{display:flex;flex-direction:column;gap:3px;padding:5px 3px;background:#203944;border:1px solid #42616b}.missiondetail b{font-size:10px;color:#f2e4bf}.missiondetail small{font-size:8px;color:#b3c4bd}.carousel{display:grid;grid-template-columns:30px minmax(0,.7fr) minmax(0,1.35fr) minmax(0,.7fr) 30px;gap:3px;align-items:center;touch-action:pan-y}.cararrow{height:48px;min-height:44px}.craftcard{min-width:0;background:#1b3039;border:1px solid #47616b;border-radius:4px;padding:3px 0;text-align:center;overflow:hidden}.craftcard.current{background:#344646;border:1px solid #e4c17e;box-shadow:inset 0 0 0 1px #e4c17e33}.craftcard canvas{display:block;width:100%;height:auto;max-width:84px;image-rendering:pixelated;margin:auto}.craftcard b,.craftcard small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.craftcard b{font-size:9px;color:#e4dfcc}.craftcard small{font-size:8px;color:#e8c580;margin-top:2px}.craftcard.neighbor{opacity:.66}.craftcard.neighbor canvas{max-width:49px}.craftcard.neighbor b{font-size:7px}.craftcard.locked canvas{filter:grayscale(1);opacity:.48}.craftinfo{min-height:75px;padding:8px 2px 6px;margin-bottom:4px}.craftinfo strong{font-size:10px}.craftinfo p{font-size:9px;line-height:1.3;margin:4px 0}.gate{color:#f1b98b;font-size:8px;margin-top:4px}.launch:disabled{box-shadow:none}.recordbutton{min-height:31px}.difficulty button{min-height:32px}.recordlist{max-height:220px;overflow:auto;touch-action:pan-y}.panel{touch-action:pan-y}.overlay{touch-action:pan-y}
+@media(max-height:720px){.panel h1{font-size:21px;margin-bottom:5px}.sectionhead{margin:5px 0 3px}.missionnav button,.missionnav select{min-height:29px}.missiondetail{padding:3px}.craftcard.current canvas{max-width:65px}.craftcard.neighbor canvas{max-width:40px}.craftinfo{min-height:65px;padding:5px 1px}.difficulty button{min-height:28px}.recordbutton{min-height:25px}.carousel{grid-template-columns:27px minmax(0,.7fr) minmax(0,1.35fr) minmax(0,.7fr) 27px}.recordlist{max-height:165px}}
 </style></head><body><main><header><span class="brand">SQUADRON</span><button id="mute">SFX ON</button></header><div class="hud"><div>SCORE<b id="score">0000000</b></div><div>HULL<b id="hp">—</b></div><div>WEAPON<b id="weapon">—</b></div><div>FLIGHT<b id="timer">01</b></div></div><div class="stage"><canvas id="game" width="320" height="480"></canvas><div class="bossHUD" id="bossHUD" hidden><div id="bossLabel"></div><aside><i id="bossFill"></i></aside></div><div class="notice" id="notice"></div><div class="combo" id="combo"></div><div id="overlay" class="overlay"><div class="panel" id="panel">Loading hangar…</div></div><div id="error" class="error"></div></div><div class="controls"><button id="special"><b>SPECIAL</b><div class="meter"><i id="meter"></i></div></button><button id="pause">Ⅱ</button></div><div class="status" id="status">OFFLINE · FLIGHT RECORD</div></main><script>window.onerror=function(m,s,l){var e=document.getElementById("error");e.textContent="Game error: "+m+" ("+l+")";e.style.display="block"};__INITIAL__;const E=(__ENGINE__)();(__UI__)(E);</script></body></html>`;
 
 // Native save pair recognized by Pocket Arcade V2.2. Keep outside cartridge.
