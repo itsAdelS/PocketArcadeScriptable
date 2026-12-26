@@ -1,5 +1,11 @@
 # Pocket Arcade V2 changelog
 
+## Official cartridge release — Pocket Bowling 0.3.1
+
+- Original 3D bowling, solo/CPU and 2–4 player pass-and-play, six alleys, 24 balls, eight pin sets, ten trail options, thirty achievements and strike replays.
+- Ships the device-approved ribbon-trail build unchanged in the V2.2 catalog. Matching test installations can adopt the official cartridge in place; native saves and records are retained.
+- No firmware, legacy catalog or Museum changes.
+
 ## Official cartridge release — Pocket Squadron 0.7.0
 
 - Fifteen campaign missions, twelve aircraft, thirty major/miniboss encounters, three difficulties and unlockable Endless Survival and Boss Rush.
