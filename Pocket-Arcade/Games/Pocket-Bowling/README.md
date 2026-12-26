@@ -1,5 +1,5 @@
 # Pocket Bowling — Ribbon Trails (v0.3.1)
-An original offline 3D bowling cartridge for Pocket Arcade V2.2. This feature-branch release adds the Pro Shop and replay; please test on iPhone before official promotion.
+An original offline 3D bowling cartridge for Pocket Arcade V2.2. This device-approved release adds the Pro Shop, strike replay and flowing ribbon trails. Install or adopt it from the official V2.2 store after the release PR merges.
 
 - Adjust PLACE (horizontal starting point), AIM (degrees) and SPIN (left/right hook). Drag sideways across the lane to reposition the ball. Swipe upward to release; swipe distance and speed affect power, and horizontal release direction adds a small steering angle. Alternatively tap BOWL for a fixed 70% starting power.
 - Follow the rolling ball from a low tracking camera, then see pin impact from behind the deck. Each pin is a rigid body with a multi-sphere collision approximation, angular impulse, floor contact, friction and damping. Shots are deterministic; strikes are not preselected. Hook uses a controlled backend acceleration approximation, not a calibrated oil simulation.
@@ -11,7 +11,7 @@ An original offline 3D bowling cartridge for Pocket Arcade V2.2. This feature-br
 ## v0.3.1 — Ribbon Trails
 - Replaced separate sphere particles with continuous indexed mesh strips, tapered ends, a soft alpha mask and additive glow. The narrow bright core and two crossed ribbons create a flowing volume behind the ball; Prism changes color along the path.
 - The trail follows real ball positions, uses fixed-size reusable buffers, clips to a short path and fades as it ages. No changes to physics, equipment unlocks or local save schema. CPU/None remain trail-free; the replay remains unchanged.
-- Geometry and lifecycle verified in the mocked renderer using real Three.js buffer meshes. Actual mobile WebGL appearance awaits device testing.
+- Geometry and lifecycle verified in the mocked renderer using real Three.js buffer meshes. The ribbon-trail appearance was approved during iPhone playtesting.
  
 ## v0.3.0 — Pro Shop
 - Shop button and in-mode menu, with compact equipment carousel, locked-item requirements, and scrollable achievement list. No purchases, currency, or network required.
