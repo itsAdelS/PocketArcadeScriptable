@@ -65,3 +65,34 @@ assert(E.missionUnlocked(progression,15));assert(progression.clearedMissions.inc
 let r=E.newRun("wraith","VETERAN");r.inv=0;r.hp=1;r.hostile.push({x:r.x,y:r.y,vx:0,vy:0,kind:"orb"});E.tick(r,.02);assert.equal(r.phase,"down");
 assert(E.report(progression,{type:"report",id:"fail",ship:"wraith",difficulty:"VETERAN",mission:1,score:0,time:3,phase:"down",rank:"—"}));assert.equal(progression.missionRecords["1|VETERAN|wraith"].bestRank,"—");
 console.log("PASS: all 180 aircraft/mission combinations, Veteran boss, legacy migration, progression gates, rank isolation, duplicate prevention and fail state.");
+// Post-game modes: locked for 0–14 clears, unlocked by all 15 regardless of difficulty.
+const locked=E.initialSave(),arc=(r)=>({type:"report",id:r.id,ship:r.ship,difficulty:r.difficulty,mission:r.mission,mode:r.playMode,waves:r.wavesCleared,bosses:r.bossesDefeated,score:Math.floor(r.score),time:r.time,phase:r.phase,rank:E.rank(r)});
+assert(!E.modeUnlocked(locked,"survival"));assert(!E.modeUnlocked(locked,"bossrush"));
+const rush=E.newRun("eclipse","CADET","rush-test",15,"bossrush");assert.equal(rush.mission,1);
+assert(!E.report(locked,arc(rush)));locked.clearedMissions=Array.from({length:14},(_,i)=>i+1);
+assert(!E.modeUnlocked(locked,"survival"));assert(!E.report(locked,arc(rush)));locked.clearedMissions.push(15);assert(E.modeUnlocked(locked,"survival"));assert(E.modeUnlocked(locked,"bossrush"));
+assert(!E.report(locked,arc(E.newRun("sovereign","CADET","ship-locked",1,"bossrush"))));
+const campaignBefore=JSON.stringify([progression.missionRecords,progression.clearedMissions,progression.clears,progression.bestScore,progression.flights,progression.last,progression.mission]);
+assert(E.report(progression,arc(rush)));assert(E.report(progression,arc(rush)));
+function pilot(r){r.inv=100;const b=r.boss;if(b){const p=b.phase===1?b.parts.find(p=>!p.dead):null;E.target(r,b.x+(p?p.dx:0),r.ship==="inferno"?Math.max(220,b.y+(p?p.dy:0)+80):E.H-45)}else{const e=r.enemies.find(e=>!e.dead);if(e)E.target(r,e.x,E.H-40)}if(r.charge>=1)E.special(r);E.tick(r,.05);assert(r.shots.length<=500&&r.hostile.length<=300&&r.particles.length<=400)}
+for(const ship of ["eclipse","titan"]){
+ const r=ship==="eclipse"?rush:E.newRun(ship,"ACE","rush-titan",1,"bossrush");let seen=[],i=0;
+ while(r.phase==="playing"&&i++<20*6000){pilot(r);if(r.boss&&!seen.includes(r.boss.name))seen.push(r.boss.name)}
+ assert.equal(r.phase,"cleared",ship+" rushed "+r.bossesDefeated+" at "+r.time);assert.equal(r.bossesDefeated,15);assert.equal(seen.join("|"),Object.values(E.missions).map(m=>m.boss).join("|"));assert(E.report(progression,arc(r)));assert(E.report(progression,arc(r)));let rec=E.arcadeRecord(progression,"bossrush",r.difficulty,ship);assert.equal(rec.clears,1);assert.equal(rec.attempts,1);assert.equal(rec.bestProgress,15);assert.equal(rec.bestRank,"S");console.log("PASS: full 15-boss rush",ship,r.difficulty,Math.round(r.time)+"s");
+}
+// Accelerate boss and miniboss kills only to stress the endless transition and sector wrap.
+const sr=E.newRun("falcon","VETERAN","survival-test",1,"survival");let names=[],prev=0;
+for(let i=0;sr.wavesCleared<80&&i<20*5000;i++){
+ sr.inv=100;
+ if(sr.boss&&!sr.winTimer){let b=sr.boss;if(b.y>=40){b.parts.forEach(p=>{p.dead=true;p.hp=0});b.phase= b.kind==="dawn"?3:2;b.armorClosed=false;E.bossHit(sr,b,{x:b.x,y:b.y,dmg:999999,hits:[]})}if(!names.includes(b.name))names.push(b.name)}
+ if(sr.wave%5===4)for(const e of sr.enemies)if(E.missions[sr.mission].timeline.some(t=>t[4]&&t[1]===e.kind))e.dead=true;
+ E.tick(sr,.05);assert(sr.shots.length<=500&&sr.hostile.length<=300&&sr.spawnQueue.length<100&&sr.enemies.length<100);
+ if(sr.wavesCleared!==prev){prev=sr.wavesCleared;assert(E.report(progression,arc(sr)))}
+}
+assert.equal(sr.wavesCleared,80);assert.equal(sr.bossesDefeated,16);assert.equal(sr.mission,1);assert.equal(names.length,15);
+sr.inv=0;sr.hp=1;sr.shield=0;sr.hostile.push({x:sr.x,y:sr.y,vx:0,vy:0,kind:"orb"});E.tick(sr,.02);assert.equal(sr.phase,"down");assert(E.report(progression,arc(sr)));let rec=E.arcadeRecord(progression,"survival","VETERAN","falcon");assert.equal(rec.bestProgress,80);assert.equal(rec.attempts,1);assert.equal(rec.clears,0);
+assert(!E.report(progression,{...arc(sr),id:"invalid",bosses:17}));assert(!E.report(progression,{...arc(rush),id:"invalid-rush",bosses:14}));assert(!E.report(progression,{...arc(rush),id:"unknown",mode:"unknown"}));
+assert.equal(JSON.stringify([progression.missionRecords,progression.clearedMissions,progression.clears,progression.bestScore,progression.flights,progression.last,progression.mission]),campaignBefore);
+assert.equal(E.arcadeRecord(progression,"bossrush","VETERAN","eclipse").bestProgress,0);
+const copy=JSON.parse(JSON.stringify(progression));E.migrate(copy);assert.equal(E.arcadeRecord(copy,"survival","VETERAN","falcon").bestProgress,80);
+console.log("PASS: gated arcade modes, save migration, 80 survival waves and 16 bosses with accelerated kills, sector wrap, bounded queues, death, independent records and deduplication.");
