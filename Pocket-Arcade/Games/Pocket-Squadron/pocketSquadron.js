@@ -1,7 +1,7 @@
 // Variables used by Scriptable.
 // icon-color: deep-blue; icon-glyph: plane;
 // @pocket-arcade {"title":"Pocket Squadron","genre":"Arcade shooter","icon":"space"}
-// POCKET SQUADRON — Complete fifteen-mission campaign | development build 0.6.0
+// POCKET SQUADRON — Campaign + post-game arcade modes | development build 0.7.0
 // Original aircraft, environments and fictional adversaries; no external assets.
 function createSquadronEngine(random=Math.random){
  const W=320,H=480,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -126,7 +126,7 @@ function createSquadronEngine(random=Math.random){
   15:{name:"OPERATION LAST DAWN",short:"LAST DAWN",area:"Dawn above the command citadel",boss:"MONARCH",miniboss:"REGENT",theme:"dawn",timeline:dawnTimeline,end:216,force:235,core:860,parts:[["LEFT ENGINE",-93,45,34,47,140],["RIGHT ENGINE",93,45,34,47,140],["LEFT LANCE",-85,-35,37,38,132],["RIGHT LANCE",85,-35,37,38,132],["CROWN ARRAY",0,-76,52,36,155],["LEFT HANGAR",-41,11,39,37,130],["RIGHT HANGAR",41,11,39,37,130],["REACTOR LOCK",0,78,48,33,145]]}
  };
  const rankValue={"—":0,B:1,A:2,S:3};
- function initialSave(){return {version:1,ship:"falcon",difficulty:"CADET",mission:1,bestScore:0,bestByShip:Object.fromEntries(Object.keys(ships).map(k=>[k,0])),clears:0,flights:0,bestTime:null,bestRank:"—",last:null,reported:[],missionRecords:{},clearedMissions:[],legacyImported:false}}
+ function initialSave(){return {version:1,ship:"falcon",difficulty:"CADET",mission:1,bestScore:0,bestByShip:Object.fromEntries(Object.keys(ships).map(k=>[k,0])),clears:0,flights:0,bestTime:null,bestRank:"—",last:null,reported:[],missionRecords:{},clearedMissions:[],legacyImported:false,arcadeRecords:{},arcadeReported:[],arcadeLast:null}}
  function recordKey(m,d,s){return m+"|"+d+"|"+s}
  function migrate(s){
   if(!s.missionRecords){s.missionRecords={};s.clearedMissions=(s.clears>0)?[1]:[];s.legacyImported=!!s.clears;
@@ -137,15 +137,23 @@ function createSquadronEngine(random=Math.random){
   }
   if(!Array.isArray(s.clearedMissions))s.clearedMissions=[];
   for(const k of Object.keys(ships))if(!Number.isFinite(s.bestByShip[k]))s.bestByShip[k]=0;
+  if(!s.arcadeRecords)s.arcadeRecords={};if(!Array.isArray(s.arcadeReported))s.arcadeReported=[];if(!s.arcadeLast)s.arcadeLast=null;
   if(!missions[s.mission])s.mission=1;return s
  }
  function missionUnlocked(s,m){return m===1||s.clearedMissions.includes(m-1)}
+ const playModes={campaign:"CAMPAIGN",survival:"SURVIVAL",bossrush:"BOSS RUSH"};
+ function modeUnlocked(s,mode){return mode==="campaign"||((mode==="survival"||mode==="bossrush")&&Object.keys(missions).every(m=>s.clearedMissions.includes(Number(m))))}
+ function arcadeKey(mode,d,ship){return mode+"|"+d+"|"+ship}
+ function arcadeRecord(s,mode,d,ship){return s.arcadeRecords[arcadeKey(mode,d,ship)]||{bestScore:0,bestProgress:0,bestTime:null,longest:0,bestRank:"—",attempts:0,clears:0}}
+ const scaleHP=r=>r.playMode==="survival"?1+Math.min(2,(r.wave-1)*.035):1;
+ const scaleSpeed=r=>r.playMode==="survival"?1+Math.min(.60,(r.wave-1)*.012):1;
  const shipGate={viper:1,tempest:2,barracuda:3,phantom:4,cyclone:5,sentinel:5,inferno:6,eclipse:7,sovereign:7};
  function shipUnlocked(s,k){if(!ships[k])return false;if(k==="sovereign")return s.clearedMissions.includes(7)&&Object.keys(s.missionRecords).some(key=>/^[67]\|/.test(key)&&s.missionRecords[key].bestRank==="S");if(k==="sentinel")return s.clearedMissions.includes(5)&&Object.keys(s.missionRecords).some(key=>/^[45]\|/.test(key)&&s.missionRecords[key].bestRank==="S");return !shipGate[k]||s.clearedMissions.includes(shipGate[k])}
  function unlockHint(k){return k==="sovereign"?"CLEAR 07 + S ON 06/07":k==="sentinel"?"CLEAR 05 + S ON 04/05":"CLEAR "+String(shipGate[k]||1).padStart(2,"0")}
- function newRun(ship="falcon",difficulty="CADET",id=Date.now().toString(36)+"-"+Math.floor(random()*1e9).toString(36),mission=1){
+ function newRun(ship="falcon",difficulty="CADET",id=Date.now().toString(36)+"-"+Math.floor(random()*1e9).toString(36),mission=1,playMode="campaign"){
+  if(!playModes[playMode])playMode="campaign";if(playMode!=="campaign")mission=1;
   ship=ships[ship]?ship:"falcon";difficulty=modes[difficulty]?difficulty:"CADET";mission=missions[mission]?Number(mission):1;const s=ships[ship];
-  return {id,ship,difficulty,mission,phase:"playing",time:0,score:0,kills:0,hp:s.hp,maxHP:s.hp,weapon:1,charge:1,shield:ship==="sentinel"?1:0,inv:2,cloak:0,x:W/2,y:H-65,tx:W/2,ty:H-65,fire:0,events:0,spawnQueue:[],enemies:[],shots:[],hostile:[],drops:[],particles:[],boss:null,notice:missions[mission].name,noticeTime:3,nextId:1,combo:0,comboTime:0,maxCombo:0,shake:0,flash:0,sound:[],bossSpawned:false,winTimer:0,damageTaken:0,lance:0,lanceTick:0,arcs:[],decoy:0,decoyFire:0,decoys:[],spin:0,spinFire:0,absorb:0,stored:0,shieldTimer:0,pulse:0,detach:[],nova:0,overdrive:0,volley:0,solar:0,solarTick:0,solarCharge:0,hazards:[],hazardEvent:0};
+  return {id,ship,difficulty,mission,playMode,wave:1,wavesCleared:0,bossesDefeated:0,arcadeWait:2,waveStart:0,waveActive:false,waveDuration:0,wavePlan:[],phase:"playing",time:0,score:0,kills:0,hp:s.hp,maxHP:s.hp,weapon:playMode==="bossrush"?2:1,charge:1,shield:ship==="sentinel"?1:0,inv:2,cloak:0,x:W/2,y:H-65,tx:W/2,ty:H-65,fire:0,events:0,spawnQueue:[],enemies:[],shots:[],hostile:[],drops:[],particles:[],boss:null,notice:playMode==="campaign"?missions[mission].name:playModes[playMode],noticeTime:3,nextId:1,combo:0,comboTime:0,maxCombo:0,shake:0,flash:0,sound:[],bossSpawned:false,winTimer:0,damageTaken:0,lance:0,lanceTick:0,arcs:[],decoy:0,decoyFire:0,decoys:[],spin:0,spinFire:0,absorb:0,stored:0,shieldTimer:0,pulse:0,detach:[],nova:0,overdrive:0,volley:0,solar:0,solarTick:0,solarCharge:0,hazards:[],hazardEvent:0};
  }
  const tell=(r,s,t=2.5)=>{r.notice=s;r.noticeTime=t};
  const sound=(r,s)=>{if(r.sound.length<8)r.sound.push(s)};
@@ -167,7 +175,7 @@ function createSquadronEngine(random=Math.random){
   r.shieldTimer=0;r.inv=1.1;r.combo=0;r.shake=7;r.flash=.15;burst(r,r.x,r.y,"#ffad69",24);
   if(r.hp<=0){r.hp=0;r.phase="down";burst(r,r.x,r.y,"#ffd883",65,1.8);sound(r,"boom")}
  }
- function spawn(r,kind,x,dir=1){const t=types[kind],m=modes[r.difficulty];r.enemies.push({id:r.nextId++,kind,x,y:-t.h,bx:x,dir,age:0,hp:Math.ceil(t.hp*m.health),maxHP:Math.ceil(t.hp*m.health),w:t.w,h:t.h,fire:.5+random()*t.rate,hit:0})}
+ function spawn(r,kind,x,dir=1){const t=types[kind],m=modes[r.difficulty];r.enemies.push({id:r.nextId++,kind,x,y:-t.h,bx:x,dir,age:0,hp:Math.ceil(t.hp*m.health*scaleHP(r)),maxHP:Math.ceil(t.hp*m.health*scaleHP(r)),w:t.w,h:t.h,fire:.5+random()*t.rate,hit:0})}
  function formation(r,kind,n,pattern){
   for(let i=0;i<n;i++){let x=n===1?160:38+i*(244/(n-1)),delay=i*.20,dir=i%2?1:-1;
    if(pattern==="cross"){x=i%2?W-26:26;delay=i*.38}
@@ -197,11 +205,11 @@ function createSquadronEngine(random=Math.random){
  }
  function aim(r,x,y,spread=0,speed=125,kind="orb"){
   if(r.hostile.length>=300)return;
-  let t=r.decoy>0&&r.decoys.length?r.decoys.slice().sort((a,b)=>Math.hypot(x-a.x,y-a.y)-Math.hypot(x-b.x,y-b.y))[0]:r;let a=Math.atan2(t.y-y,t.x-x)+spread;speed*=modes[r.difficulty].enemySpeed;
+  let t=r.decoy>0&&r.decoys.length?r.decoys.slice().sort((a,b)=>Math.hypot(x-a.x,y-a.y)-Math.hypot(x-b.x,y-b.y))[0]:r;let a=Math.atan2(t.y-y,t.x-x)+spread;speed*=modes[r.difficulty].enemySpeed*scaleSpeed(r);
   r.hostile.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,kind})
  }
  function angle(r,x,y,a,speed,kind="orb"){
-  if(r.hostile.length<300){speed*=modes[r.difficulty].enemySpeed;r.hostile.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,kind})}
+  if(r.hostile.length<300){speed*=modes[r.difficulty].enemySpeed*scaleSpeed(r);r.hostile.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,kind})}
  }
  function enemyFire(r,e){
   if(e.kind==="junglewing"){for(const a of [-.24,.24])aim(r,e.x,e.y+8,a,183);return}
@@ -252,7 +260,7 @@ function createSquadronEngine(random=Math.random){
  }
  function spawnBoss(r){
   r.bossSpawned=true;r.spawnQueue=[];r.hostile=[];r.enemies=[];r.drops=[];r.hazards=[];
-  const h=modes[r.difficulty].health,m=missions[r.mission],parts=m.parts;
+  const h=modes[r.difficulty].health*scaleHP(r),m=missions[r.mission],parts=m.parts;
   r.boss={kind:m.theme,name:m.boss,x:160,y:m.theme==="city"?-235:m.theme==="navy"?-150:m.theme==="dawn"?-180:-104,age:0,phase:1,hp:Math.round(m.core*h),maxHP:Math.round(m.core*h),fire:2,launch:5,hit:0,beam:null,reflect:0,escape:0,parts:parts.map((p,i)=>({id:10000+i,name:p[0],dx:p[1],dy:p[2],baseDX:p[1],baseDY:p[2],w:p[3],h:p[4],hp:Math.round(p[5]*h),maxHP:Math.round(p[5]*h),fire:1.1+i*.34,hit:0,dead:false}))};
   r.hp=Math.min(r.maxHP,r.hp+1);r.charge=1;r.inv=2;r.ty=Math.max(r.ty,m.theme==="city"?305:m.theme==="navy"?248:m.theme==="dawn"?260:210);tell(r,"WARNING · "+m.boss,4);sound(r,"warning")
  }
@@ -301,7 +309,7 @@ function createSquadronEngine(random=Math.random){
  }
  function bossTick(r,dt){
   const b=r.boss;if(!b)return;b.age+=dt;b.hit=Math.max(0,b.hit-dt);b.reflect=Math.max(0,b.reflect-dt);
-  if(r.winTimer){r.winTimer-=dt;b.y-=dt*14;if(r.winTimer<=0){r.winTimer=0;r.phase="cleared"}return}
+  if(r.winTimer){r.winTimer-=dt;b.y-=dt*14;if(r.winTimer<=0){r.winTimer=0;if(r.playMode==="campaign")r.phase="cleared";else finishArcadeBoss(r)}return}
   if(b.kind==="city"){
    b.y=Math.min(66,b.y+48*dt);b.x=160+Math.sin(b.age*.65)*48;
    let j=0;for(const p of b.parts){if(p.dead)continue;const dy=42+42*j++,dx=160+Math.sin((b.age-dy/52)*.65)*48-b.x;p.dx=dx;p.dy+= (dy-p.dy)*Math.min(1,dt*5)}
@@ -488,6 +496,47 @@ function createSquadronEngine(random=Math.random){
   for(const h of r.hazards){h.t+=dt;if(h.t>=h.warn&&h.t<h.warn+h.duration){if(h.kind==="lightning"?Math.abs(r.x-h.x)<h.w/2+5:Math.abs(r.x-h.gap)>h.w/2-5)hit(r)}}
   r.hazards=r.hazards.filter(h=>h.t<h.warn+h.duration)
  }
+ function arcadeReset(r){
+  r.boss=null;r.bossSpawned=false;r.waveActive=false;r.wavePlan=[];r.arcadeWait=2;
+  for(const k of ["enemies","spawnQueue","shots","hostile","drops","hazards","detach","arcs","decoys"])r[k]=[];
+  for(const k of ["lance","solar","solarCharge","spin","decoy","absorb","stored","overdrive","cloak","nova","combo","comboTime"])r[k]=0;
+  r.inv=Math.max(r.inv,2);target(r,r.x,H-50);
+ }
+ function finishWave(r){
+  r.wavesCleared++;r.wave++;arcadeReset(r);
+  if(r.wavesCleared%3===0)r.hp=Math.min(r.maxHP,r.hp+1);
+  if(r.wavesCleared===2||r.wavesCleared===6)r.weapon=Math.min(3,r.weapon+1);
+  tell(r,"WAVE "+r.wavesCleared+" CLEAR",2);
+ }
+ function finishArcadeBoss(r){
+  r.bossesDefeated++;
+  if(r.playMode==="survival"){finishWave(r);return}
+  if(r.bossesDefeated===15){r.phase="cleared";return}
+  arcadeReset(r);r.mission=r.bossesDefeated+1;
+  if(r.bossesDefeated===3)r.weapon=3;
+  if(r.bossesDefeated%5===0)r.shield=Math.min(2,r.shield+1);
+  tell(r,"BOSS "+r.bossesDefeated+"/15 DEFEATED",2);
+ }
+ function arcadeTick(r,dt){
+  if(r.bossSpawned)return;
+  if(!r.waveActive){
+   r.arcadeWait-=dt;if(r.arcadeWait>0)return;
+   if(r.playMode==="bossrush"){spawnBoss(r);return}
+   r.mission=Math.floor((r.wave-1)/5)%15+1;
+   if(r.wave%5===0){spawnBoss(r);return}
+   r.waveActive=true;r.waveStart=r.time;r.waveDuration=Math.max(18,24-Math.floor(r.wave/10));
+   const rows=missions[r.mission].timeline.filter(t=>!t[4]),mini=missions[r.mission].timeline.find(t=>t[4]);
+   const count=3+Math.min(2,Math.floor(r.wave/15)),spacing=r.waveDuration/(count+1);
+   for(let i=0;i<count;i++){let row=rows[(r.wave*3+i*5+Math.floor(random()*rows.length))%rows.length];r.wavePlan.push([i*spacing,row[1],Math.min(12,row[2]+Math.floor(r.wave/10)),row[3]])}
+   if(r.wave%5===4&&mini)r.wavePlan.push([r.waveDuration*.65,mini[1],1,"center",mini[4]]);
+   r.wavePlan.sort((a,b)=>a[0]-b[0]);tell(r,"WAVE "+r.wave+" · "+missions[r.mission].short,2.5);
+  }
+  const elapsed=r.time-r.waveStart;
+  while(r.wavePlan.length&&elapsed>=r.wavePlan[0][0]){const t=r.wavePlan.shift();formation(r,t[1],t[2],t[3]);if(t[4])tell(r,t[4],3)}
+  // Regular waves are timed survival; every fourth wave also requires the miniboss.
+  const mini=missions[r.mission].timeline.find(t=>t[4]);
+  if(elapsed>=r.waveDuration&&!r.wavePlan.length&&!r.spawnQueue.length&&!(r.wave%5===4&&mini&&r.enemies.some(e=>!e.dead&&e.kind===mini[1])))finishWave(r);
+ }
  function tick(r,dt){
   dt=clamp(dt,0,.05);r.shake=Math.max(0,r.shake-dt*18);r.flash=Math.max(0,r.flash-dt*2);r.noticeTime=Math.max(0,r.noticeTime-dt);r.arcs.forEach(a=>a.life-=dt);r.arcs=r.arcs.filter(a=>a.life>0);r.pulse=Math.max(0,r.pulse-dt);for(const q of r.detach){q.life-=dt;q.y+=dt*72;q.x+=Math.sin(q.life*4)*dt*15}r.detach=r.detach.filter(q=>q.life>0);
   for(const p of r.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}r.particles=r.particles.filter(p=>p.life>0);
@@ -501,14 +550,15 @@ function createSquadronEngine(random=Math.random){
   r.nova=Math.max(0,r.nova-dt);r.overdrive=Math.max(0,r.overdrive-dt);
   if(r.solarCharge>0){r.solarCharge=Math.max(0,r.solarCharge-dt);if(!r.solarCharge){r.solar=3.4;r.solarTick=0;tell(r,"SOLAR LANCE");sound(r,"special")}}
   r.fire-=dt;if(r.fire<=0){fire(r);r.fire=ships[r.ship].rate*(r.overdrive>0?.66:1)}
+  if(r.playMode!=="campaign")arcadeTick(r,dt);else{
   hazardTick(r,dt);
   const mission=missions[r.mission],timeline=mission.timeline;
   if(!r.bossSpawned){
    if(r.time>mission.end&&r.enemies.length===0&&r.spawnQueue.length===0)spawnBoss(r);
    else if(r.time>mission.force)spawnBoss(r);
    while(r.events<timeline.length&&r.time>=timeline[r.events][0]){const t=timeline[r.events++];formation(r,t[1],t[2],t[3]);if(t[4])tell(r,t[4],3)}
-   for(const t of r.spawnQueue)if(!t.done&&r.time>=t.at){spawn(r,t.kind,t.x,t.dir);t.done=true}r.spawnQueue=r.spawnQueue.filter(t=>!t.done)
-  }
+  }}
+  for(const t of r.spawnQueue)if(!t.done&&r.time>=t.at){spawn(r,t.kind,t.x,t.dir);t.done=true}r.spawnQueue=r.spawnQueue.filter(t=>!t.done)
   for(const e of r.enemies){if(e.dead)continue;e.age+=dt;e.hit=Math.max(0,e.hit-dt);e.fire-=dt;const t=types[e.kind];
    if(["frigate","crawler","skyfort","railguard","icewarden","forgeguard","orbitguard","carrierescort","stormguard","tunnelguard","junglefort","solarfort","scrapfort","gatefort","crownfort"].includes(e.kind)){e.y=Math.min(e.y+32*dt,104);e.x=160+Math.sin(e.age*(e.kind==="skyfort"?.95:.65))*(e.kind==="crawler"||e.kind==="railguard"?23:55)}
    else if(e.kind==="junglewing"||e.kind==="royalguard"){e.y+=t.speed*dt;e.x=clamp(e.bx+Math.sin(e.age*2.3)*54*e.dir,17,W-17)}
@@ -524,7 +574,7 @@ function createSquadronEngine(random=Math.random){
    else if(e.kind==="interceptor"){e.y+=t.speed*dt;e.x=clamp(e.bx+Math.sin(e.age*2.2)*82*e.dir,16,W-16)}
    else if(e.kind==="scout"){e.y+=t.speed*dt;e.x=clamp(e.bx+Math.sin(e.age*1.8)*20,14,W-14)}
    else{e.y+=t.speed*dt;e.x=e.bx+Math.sin(e.age*.7)*(e.kind==="gunboat"?8:2)}
-   if(e.fire<=0&&e.y>8&&e.y<r.y-10){enemyFire(r,e);e.fire=t.rate/(modes[r.difficulty].enemySpeed)+random()*.4}
+   if(e.fire<=0&&e.y>8&&e.y<r.y-10){enemyFire(r,e);e.fire=t.rate/(modes[r.difficulty].enemySpeed*scaleSpeed(r))+random()*.4}
    if(e.y>H+60)e.dead=true;
   }
   bossTick(r,dt);
@@ -548,9 +598,21 @@ function createSquadronEngine(random=Math.random){
   r.drops=r.drops.filter(d=>!d.dead&&d.y<H+25);
  }
  function rank(r){return r.phase!=="cleared"?"—":r.damageTaken<=2?"S":r.damageTaken<=5?"A":"B"}
+ function reportArcade(s,a){
+  if(!modeUnlocked(s,a.mode)||!shipUnlocked(s,a.ship)||!Number.isSafeInteger(a.waves)||a.waves<0||!Number.isSafeInteger(a.bosses)||a.bosses<0)return false;
+  const rush=a.mode==="bossrush";
+  if(rush?(a.waves!==0||a.bosses>15||(a.phase==="cleared")!==(a.bosses===15)):(a.phase==="cleared"||a.bosses!==Math.floor(a.waves/5)))return false;
+  const key=arcadeKey(a.mode,a.difficulty,a.ship),rec=s.arcadeRecords[key]||(s.arcadeRecords[key]=arcadeRecord(s,a.mode,a.difficulty,a.ship));
+  let old=s.arcadeReported.find(x=>x.id===a.id&&x.mode===a.mode);
+  if(old&&(old.key!==key||old.done))return old.key===key;
+  if(!old){old={id:a.id,mode:a.mode,key,done:false};s.arcadeReported.push(old);rec.attempts++;if(s.arcadeReported.length>150)s.arcadeReported.shift()}
+  rec.bestScore=Math.max(rec.bestScore,a.score);rec.bestProgress=Math.max(rec.bestProgress,rush?a.bosses:a.waves);rec.longest=Math.max(rec.longest,a.time);
+  if(a.phase==="cleared"){rec.clears++;rec.bestTime=rec.bestTime===null?a.time:Math.min(rec.bestTime,a.time);if(rankValue[a.rank]>rankValue[rec.bestRank])rec.bestRank=a.rank}
+  old.done=a.phase!=="playing";s.arcadeLast={mode:a.mode,ship:a.ship,difficulty:a.difficulty,score:a.score,time:a.time,waves:a.waves,bosses:a.bosses,phase:a.phase};return true
+ }
  function report(s,a){
   if(!a||a.type!=="report"||!ships[a.ship]||!modes[a.difficulty]||typeof a.id!=="string"||!Number.isSafeInteger(a.score)||a.score<0||!Number.isFinite(a.time)||a.time<0||!["playing","down","cleared"].includes(a.phase))return false;
-  migrate(s);const mission=Number(a.mission||1);if(!missions[mission]||!missionUnlocked(s,mission)||!shipUnlocked(s,a.ship))return false;
+  migrate(s);if(a.mode&&a.mode!=="campaign")return reportArcade(s,a);const mission=Number(a.mission||1);if(!missions[mission]||!missionUnlocked(s,mission)||!shipUnlocked(s,a.ship))return false;
   s.ship=a.ship;s.difficulty=a.difficulty;s.mission=mission;s.bestScore=Math.max(s.bestScore,a.score);s.bestByShip[a.ship]=Math.max(s.bestByShip[a.ship]||0,a.score);
   const key=recordKey(mission,a.difficulty,a.ship);const rec=s.missionRecords[key]||(s.missionRecords[key]={bestScore:0,bestRank:"—",bestTime:null,clears:0});
   rec.bestScore=Math.max(rec.bestScore,a.score);
@@ -562,18 +624,18 @@ function createSquadronEngine(random=Math.random){
   }
   s.last={ship:a.ship,score:a.score,time:a.time,phase:a.phase,difficulty:a.difficulty,rank:a.rank,mission};return true
  }
- return {W,H,ships,modes,types,timeline,missions,initialSave,migrate,missionUnlocked,shipUnlocked,shipGate,unlockHint,recordKey,newRun,tick,target,motion,dragBy,special,rank,report,spawnBoss,bossHit}
+ return {W,H,ships,modes,types,timeline,missions,initialSave,migrate,missionUnlocked,modeUnlocked,playModes,arcadeKey,arcadeRecord,shipUnlocked,shipGate,unlockHint,recordKey,newRun,tick,target,motion,dragBy,special,rank,report,spawnBoss,bossHit}
 
 }
 
 function squadronUI(E){
  const W=E.W,H=E.H,$=id=>document.getElementById(id),canvas=$("game"),g=canvas.getContext("2d"),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
- let save=E.migrate(window.INITIAL),run=null,screen="hangar",ship=save.ship,difficulty=save.difficulty,mission=save.mission,recordMission=1,recordMode="CADET",drag=null,last=0,checkpoint=0,muted=false,audio=null,lastFire=0,gamepadLast=false,pauseLast=false;
+ let save=E.migrate(window.INITIAL),run=null,screen="hangar",ship=save.ship,difficulty=save.difficulty,mission=save.mission,recordMission=1,recordMode="CADET",playMode="campaign",recordType="campaign",drag=null,last=0,checkpoint=0,muted=false,audio=null,lastFire=0,gamepadLast=false,pauseLast=false;
  let pending=[],waiter=null,dirty=false;
  window.nextAction=cb=>{if(pending.length)cb(pending.shift());else waiter=cb};
  function post(a){if(waiter){const f=waiter;waiter=null;f(a)}else{pending=pending.filter(x=>!(x.type===a.type&&x.id===a.id&&x.phase==="playing"));pending.push(a)}dirty=true;$("status").textContent="Saving…"}
  window.receiveStats=(state,error)=>{if(!error){save=state;dirty=false}$("status").textContent=error||"LOCAL RECORD SAVED";if(screen==="hangar"||screen==="result"||screen==="records")renderPanel()}
- function report(){if(!run)return;checkpoint=0;post({type:"report",id:run.id,ship:run.ship,difficulty:run.difficulty,mission:run.mission,score:Math.floor(run.score),time:run.time,phase:run.phase,rank:E.rank(run)})}
+ function report(){if(!run)return;checkpoint=0;post({type:"report",id:run.id,ship:run.ship,difficulty:run.difficulty,mission:run.mission,mode:run.playMode,waves:run.wavesCleared,bosses:run.bossesDefeated,score:Math.floor(run.score),time:run.time,phase:run.phase,rank:E.rank(run)})}
  function make(w,h,fn){const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.imageSmoothingEnabled=false;fn(x);return c}
  function rect(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
  function poly(c,points,color){c.fillStyle=color;c.beginPath();points.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill()}
@@ -1121,7 +1183,7 @@ function squadronUI(E){
  function effects(){if(!run)return;for(const s of run.sound.splice(0)){if(s==="fire"){if(run.time-lastFire>.15){tone(350,.055,.008,"square",180);lastFire=run.time}}else if(s==="pop")tone(130,.12,.026,"sawtooth",48);else if(s==="boom")tone(95,.5,.06,"sawtooth",18);else if(s==="hit")tone(220,.18,.065,"square",55);else if(s==="pick"){tone(480,.1,.035,"sine",880)}else if(s==="special"){tone(150,.35,.06,"triangle",820)}else if(s==="warning")tone(190,.6,.04,"triangle",110);else if(s==="shield")tone(750,.17,.035,"sine",220)}}
  const fmt=n=>String(Math.floor(n)).padStart(7,"0"),clock=n=>Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0");
  function hud(){
-  $("score").textContent=run?fmt(run.score):fmt(save.bestScore);$("hp").textContent=run?"▰".repeat(run.hp)+"▱".repeat(run.maxHP-run.hp):"—";$("weapon").textContent=run?"LV "+run.weapon+(run.shield?" • S"+run.shield:""):"—";$("timer").textContent=run?clock(run.time):String(mission).padStart(2,"0");$("meter").style.width=(run?run.charge*100:0)+"%";$("special").disabled=screen!=="playing"||!run||run.charge<1;$("special").querySelector("b").textContent=run?E.ships[run.ship].special:"SPECIAL";
+  $("score").textContent=run?fmt(run.score):fmt(save.bestScore);$("hp").textContent=run?"▰".repeat(run.hp)+"▱".repeat(run.maxHP-run.hp):"—";$("weapon").textContent=run?"LV "+run.weapon+(run.shield?" • S"+run.shield:""):"—";$("flightLabel").textContent=run&&run.playMode==="survival"?"WAVE "+run.wave:run&&run.playMode==="bossrush"?"BOSS "+Math.min(15,run.bossesDefeated+1)+"/15":"FLIGHT";$("timer").textContent=run?clock(run.time):String(mission).padStart(2,"0");$("meter").style.width=(run?run.charge*100:0)+"%";$("special").disabled=screen!=="playing"||!run||run.charge<1;$("special").querySelector("b").textContent=run?E.ships[run.ship].special:"SPECIAL";
   $("notice").textContent=run&&run.noticeTime>0?run.notice:"";$("combo").textContent=run&&run.combo>2?"×"+(1+Math.min(4,Math.floor(run.combo/5)))+"  /  "+run.combo+" CHAIN":"";
   $("bossHUD").hidden=!(run&&run.boss&&run.phase==="playing");if(run&&run.boss){let b=run.boss,p=b.phase===1?b.parts.reduce((a,p)=>a+Math.max(0,p.hp),0)/b.parts.reduce((a,p)=>a+p.maxHP,0):b.hp/b.maxHP;$("bossFill").style.width=Math.max(0,p*100)+"%";$("bossLabel").textContent=b.phase===1?b.name+"  /  "+(b.kind==="fortress"&&b.parts.some(p=>!p.dead&&p.name.includes("FIELD NODE"))?"FIELD NODES ACTIVE":"COMPONENTS "+b.parts.filter(p=>!p.dead).length+"/"+b.parts.length):b.name+"  /  "+(b.phase===3?"FINAL FORM":b.armorClosed?"ARMOR SEALED":"EXPOSED CORE")}
  }
@@ -1131,30 +1193,43 @@ function squadronUI(E){
  function chooseMission(m){if(!E.missions[m])return;mission=m;renderPanel();hud()}
  function rankCell(m,d,k){let rec=save.missionRecords[E.recordKey(m,d,k)];return rec||{bestRank:"—",bestScore:0,bestTime:null,clears:0}}
  function missionOptions(value,records=false){return missionKeys.map(m=>'<option value="'+m+'"'+(m===value?' selected':'')+'>'+String(m).padStart(2,"0")+' · '+E.missions[m].short+(records?'':E.missionUnlocked(save,m)?'':' · LOCKED')+'</option>').join("")}
- function carouselCard(k,center=false){let a=E.ships[k],unlocked=E.shipUnlocked(save,k);return '<div class="craftcard '+(center?'current':'neighbor')+(unlocked?'':' locked')+'"><canvas width="84" height="64" data-preview="'+k+'"></canvas><b>'+a.name.split(" ")[1]+'</b><small>'+(unlocked?rankCell(mission,difficulty,k).bestRank:'LOCKED')+'</small></div>'}
+ function modeStrip(selected,attr){return '<div class="playmodes">'+Object.keys(E.playModes).map(k=>'<button data-'+attr+'="'+k+'" class="'+(selected===k?"selected":"")+'">'+E.playModes[k]+(!E.modeUnlocked(save,k)?' · 🔒':'')+'</button>').join('')+'</div>'}
+ function modeDetail(){return '<div class="missiondetail"><b>'+E.playModes[playMode]+'</b><small>'+(!E.modeUnlocked(save,playMode)?'COMPLETE ALL 15 CAMPAIGN MISSIONS · '+save.clearedMissions.length+'/15':playMode==="survival"?'ENDLESS WAVES · BOSS EVERY 5':'15 BOSSES · ONE CONTINUOUS FLIGHT')+'</small></div>'}
+ function summary(k){if(playMode==="campaign")return rankCell(mission,difficulty,k).bestRank;const r=E.arcadeRecord(save,playMode,difficulty,k);return (playMode==="survival"?"W":"B")+r.bestProgress}
+ function carouselCard(k,center=false){let a=E.ships[k],unlocked=E.shipUnlocked(save,k);return '<div class="craftcard '+(center?'current':'neighbor')+(unlocked?'':' locked')+'"><canvas width="84" height="64" data-preview="'+k+'"></canvas><b>'+a.name.split(" ")[1]+'</b><small>'+(unlocked?summary(k):'LOCKED')+'</small></div>'}
  function renderPanel(){
   const o=$("overlay");o.hidden=screen==="playing";$("pause").disabled=screen!=="playing"&&screen!=="paused";if(screen==="playing")return;
   if(screen==="hangar"){
    if(!E.ships[ship])ship="falcon";if(!E.missions[mission])mission=1;
-   const a=E.ships[ship],m=E.missions[mission],r=rankCell(mission,difficulty,ship),unlocked=E.shipUnlocked(save,ship),missionOpen=E.missionUnlocked(save,mission),prev=shift(shipKeys,ship,-1),next=shift(shipKeys,ship,1);
-   $("panel").innerHTML='<h1>POCKET <span>SQUADRON</span></h1><div class="sectionhead"><span>MISSION</span><span>'+String(mission).padStart(2,"0")+' / '+missionKeys.length+'</span></div><div class="missionnav"><button id="prevmission" aria-label="Previous mission">‹</button><select id="missionselect" aria-label="Select mission">'+missionOptions(mission)+'</select><button id="nextmissionselect" aria-label="Next mission">›</button></div><div class="missiondetail"><b>'+m.name+'</b><small>'+m.area+' · '+m.boss+(missionOpen?'':' · LOCKED')+'</small></div><div class="sectionhead"><span>HANGAR · '+shipKeys.filter(k=>E.shipUnlocked(save,k)).length+'/'+shipKeys.length+' UNLOCKED</span><span>'+String(shipKeys.indexOf(ship)+1).padStart(2,"0")+' / '+shipKeys.length+'</span></div><div class="carousel" id="shipcarousel" aria-label="Swipe to browse aircraft"><button class="cararrow" id="prevship" aria-label="Previous aircraft">‹</button>'+carouselCard(prev)+carouselCard(ship,true)+carouselCard(next)+'<button class="cararrow" id="nextship" aria-label="Next aircraft">›</button></div><div class="craftinfo"><strong style="color:'+a.color+'">'+a.name+' · '+a.special+'</strong><p>'+a.desc+'</p><div class="ministats"><span>HULL '+a.hp+'</span><span>SPD '+Math.round(a.speed/3.5)+'</span><span>ATK '+Math.round((a.damage/a.rate)*10)+'</span></div>'+(!unlocked?'<div class="gate">'+E.unlockHint(ship)+'</div>':'')+'</div><div class="difficulty">'+Object.keys(E.modes).map(d=>'<button class="'+(d===difficulty?"selected":"")+'" data-mode="'+d+'">'+d+'</button>').join("")+'</div><button class="launch" id="launch" '+(!unlocked||!missionOpen?'disabled':'')+'>'+(!unlocked?'AIRCRAFT LOCKED':!missionOpen?'MISSION LOCKED':'SORTIE '+String(mission).padStart(2,"0")+' <span>▶</span>')+'</button><button class="recordbutton" id="records">FLIGHT RECORDS · '+r.bestRank+' / '+fmt(r.bestScore)+'</button>';
-   $("prevmission").onclick=()=>chooseMission(shift(missionKeys,mission,-1));$("nextmissionselect").onclick=()=>chooseMission(shift(missionKeys,mission,1));$("missionselect").onchange=e=>chooseMission(Number(e.target.value));
+   const a=E.ships[ship],m=E.missions[mission],r=playMode==="campaign"?rankCell(mission,difficulty,ship):E.arcadeRecord(save,playMode,difficulty,ship),unlocked=E.shipUnlocked(save,ship),missionOpen=playMode==="campaign"?E.missionUnlocked(save,mission):E.modeUnlocked(save,playMode),prev=shift(shipKeys,ship,-1),next=shift(shipKeys,ship,1);
+   $("panel").innerHTML='<h1>POCKET <span>SQUADRON</span></h1>'+modeStrip(playMode,'playmode')+(playMode==='campaign'?'<div class="sectionhead"><span>MISSION</span><span>'+String(mission).padStart(2,"0")+' / '+missionKeys.length+'</span></div><div class="missionnav"><button id="prevmission" aria-label="Previous mission">‹</button><select id="missionselect" aria-label="Select mission">'+missionOptions(mission)+'</select><button id="nextmissionselect" aria-label="Next mission">›</button></div><div class="missiondetail"><b>'+m.name+'</b><small>'+m.area+' · '+m.boss+(missionOpen?'':' · LOCKED')+'</small></div>':modeDetail())+'<div class="sectionhead"><span>HANGAR · '+shipKeys.filter(k=>E.shipUnlocked(save,k)).length+'/'+shipKeys.length+' UNLOCKED</span><span>'+String(shipKeys.indexOf(ship)+1).padStart(2,"0")+' / '+shipKeys.length+'</span></div><div class="carousel" id="shipcarousel" aria-label="Swipe to browse aircraft"><button class="cararrow" id="prevship" aria-label="Previous aircraft">‹</button>'+carouselCard(prev)+carouselCard(ship,true)+carouselCard(next)+'<button class="cararrow" id="nextship" aria-label="Next aircraft">›</button></div><div class="craftinfo"><strong style="color:'+a.color+'">'+a.name+' · '+a.special+'</strong><p>'+a.desc+'</p><div class="ministats"><span>HULL '+a.hp+'</span><span>SPD '+Math.round(a.speed/3.5)+'</span><span>ATK '+Math.round((a.damage/a.rate)*10)+'</span></div>'+(!unlocked?'<div class="gate">'+E.unlockHint(ship)+'</div>':'')+'</div><div class="difficulty">'+Object.keys(E.modes).map(d=>'<button class="'+(d===difficulty?"selected":"")+'" data-mode="'+d+'">'+d+'</button>').join("")+'</div><button class="launch" id="launch" '+(!unlocked||!missionOpen?'disabled':'')+'>'+(!unlocked?'AIRCRAFT LOCKED':!missionOpen?(playMode==='campaign'?'MISSION LOCKED':'CAMPAIGN REQUIRED'):(playMode==='campaign'?'SORTIE '+String(mission).padStart(2,"0"):E.playModes[playMode])+' <span>▶</span>')+'</button><button class="recordbutton" id="records">FLIGHT RECORDS · '+summary(ship)+' / '+fmt(r.bestScore)+'</button>';
+   document.querySelectorAll("[data-playmode]").forEach(b=>b.onclick=()=>{playMode=b.dataset.playmode;renderPanel();hud()});
+   if(playMode==="campaign"){$("prevmission").onclick=()=>chooseMission(shift(missionKeys,mission,-1));$("nextmissionselect").onclick=()=>chooseMission(shift(missionKeys,mission,1));$("missionselect").onchange=e=>chooseMission(Number(e.target.value))}
    $("prevship").onclick=()=>choose(prev);$("nextship").onclick=()=>choose(next);
    let swipe=null,car=$("shipcarousel");car.onpointerdown=e=>{if(e.target&&e.target.closest&&e.target.closest("button"))return;swipe={x:e.clientX,y:e.clientY,id:e.pointerId};try{car.setPointerCapture(e.pointerId)}catch(_){}};
    car.onpointerup=e=>{if(!swipe||e.pointerId!==swipe.id)return;let dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;swipe=null;if(Math.abs(dx)>28&&Math.abs(dx)>Math.abs(dy)*1.3)choose(dx<0?next:prev)};car.onpointercancel=()=>swipe=null;
    document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{difficulty=b.dataset.mode;renderPanel()});document.querySelectorAll("[data-preview]").forEach(c=>sprite(c.getContext("2d"),sprites[c.dataset.preview],42,32,c.dataset.preview===ship?1.27:.85));
-   $("launch").onclick=start;$("records").onclick=()=>{recordMission=mission;recordMode=difficulty;screen="records";renderPanel()};
+   $("launch").onclick=start;$("records").onclick=()=>{recordMission=mission;recordMode=difficulty;recordType=playMode;screen="records";renderPanel()};
   }else if(screen==="records"){
-   $("panel").innerHTML='<div class="titlemark">PERSISTENT CAMPAIGN DATA</div><h2>Flight records</h2><div class="records">BEST '+fmt(save.bestScore)+' · CLEARS '+save.clears+' · RANK '+save.bestRank+'</div><div class="missionnav"><button id="recordprev" aria-label="Previous record mission">‹</button><select id="recordselect" aria-label="Record mission">'+missionOptions(recordMission,true)+'</select><button id="recordnext" aria-label="Next record mission">›</button></div><div class="difficulty">'+Object.keys(E.modes).map(d=>'<button data-recordmode="'+d+'" class="'+(d===recordMode?"selected":"")+'">'+d+'</button>').join("")+'</div><div class="recordlist">'+shipKeys.map(k=>{let rec=rankCell(recordMission,recordMode,k);return '<div class="recordrow"><span>'+E.ships[k].name.split(" ")[1]+'</span><b class="rank'+rec.bestRank+'">'+rec.bestRank+'</b><span>'+fmt(rec.bestScore)+'</span><span>'+(rec.bestTime==null?"—":clock(rec.bestTime))+'</span></div>'}).join("")+'</div><div class="records">Aircraft · Rank · Score · Fastest clear</div>'+(save.legacyImported?'<p class="legacy">Earlier aggregate totals retained. Only the last available legacy result could be imported individually.</p>':'')+'<button class="launch" id="hangar">BACK TO HANGAR</button>';
-   $("recordprev").onclick=()=>{recordMission=shift(missionKeys,recordMission,-1);renderPanel()};$("recordnext").onclick=()=>{recordMission=shift(missionKeys,recordMission,1);renderPanel()};$("recordselect").onchange=e=>{let v=Number(e.target.value);if(E.missions[v]){recordMission=v;renderPanel()}};document.querySelectorAll("[data-recordmode]").forEach(b=>b.onclick=()=>{recordMode=b.dataset.recordmode;renderPanel()});$("hangar").onclick=()=>{screen="hangar";renderPanel()};
-  }else if(screen==="paused"){$("panel").innerHTML='<div class="titlemark">FLIGHT PAUSED</div><h2>Awaiting orders</h2><p>'+E.missions[run.mission].short+' · '+clock(run.time)+' · '+fmt(run.score)+'</p><button class="launch" id="resume">RESUME FLIGHT ▶</button><button class="wide" id="hangar">RETURN TO HANGAR</button>';$("resume").onclick=()=>{unlockSound();screen="playing";renderPanel()};$("hangar").onclick=()=>{report();run=null;screen="hangar";renderPanel();hud()}}
-  else{const won=run.phase==="cleared",next=won&&run.mission<Object.keys(E.missions).length&&E.missionUnlocked(save,run.mission+1);
+   if(recordType!=="campaign"){
+    const rush=recordType==="bossrush";
+    $("panel").innerHTML='<h2>Flight records</h2>'+modeStrip(recordType,'recordtype')+(!E.modeUnlocked(save,recordType)?'<div class="gate">COMPLETE THE CAMPAIGN TO UNLOCK</div>':'')+'<div class="difficulty">'+Object.keys(E.modes).map(d=>'<button data-recordmode="'+d+'" class="'+(d===recordMode?"selected":"")+'">'+d+'</button>').join("")+'</div><div class="recordlist">'+shipKeys.map(k=>{let rec=E.arcadeRecord(save,recordType,recordMode,k);return '<div class="recordrow"><span>'+E.ships[k].name.split(" ")[1]+'</span><b>'+rec.bestProgress+'</b><span>'+fmt(rec.bestScore)+'</span><span>'+(rush?(rec.bestTime===null?"—":clock(rec.bestTime)):(rec.longest?clock(rec.longest):"—"))+'</span></div>'}).join("")+'</div><div class="records">Aircraft · '+(rush?'Bosses /15':'Waves')+' · Score · '+(rush?'Fastest clear':'Longest flight')+'</div><button class="launch" id="hangar">BACK TO HANGAR</button>';
+    document.querySelectorAll("[data-recordtype]").forEach(b=>b.onclick=()=>{recordType=b.dataset.recordtype;renderPanel()});document.querySelectorAll("[data-recordmode]").forEach(b=>b.onclick=()=>{recordMode=b.dataset.recordmode;renderPanel()});$("hangar").onclick=()=>{screen="hangar";renderPanel()};return
+   }
+   $("panel").innerHTML='<div class="titlemark">PERSISTENT CAMPAIGN DATA</div><h2>Flight records</h2>'+modeStrip(recordType,'recordtype')+'<div class="records">BEST '+fmt(save.bestScore)+' · CLEARS '+save.clears+' · RANK '+save.bestRank+'</div><div class="missionnav"><button id="recordprev" aria-label="Previous record mission">‹</button><select id="recordselect" aria-label="Record mission">'+missionOptions(recordMission,true)+'</select><button id="recordnext" aria-label="Next record mission">›</button></div><div class="difficulty">'+Object.keys(E.modes).map(d=>'<button data-recordmode="'+d+'" class="'+(d===recordMode?"selected":"")+'">'+d+'</button>').join("")+'</div><div class="recordlist">'+shipKeys.map(k=>{let rec=rankCell(recordMission,recordMode,k);return '<div class="recordrow"><span>'+E.ships[k].name.split(" ")[1]+'</span><b class="rank'+rec.bestRank+'">'+rec.bestRank+'</b><span>'+fmt(rec.bestScore)+'</span><span>'+(rec.bestTime==null?"—":clock(rec.bestTime))+'</span></div>'}).join("")+'</div><div class="records">Aircraft · Rank · Score · Fastest clear</div>'+(save.legacyImported?'<p class="legacy">Earlier aggregate totals retained. Only the last available legacy result could be imported individually.</p>':'')+'<button class="launch" id="hangar">BACK TO HANGAR</button>';
+   document.querySelectorAll("[data-recordtype]").forEach(b=>b.onclick=()=>{recordType=b.dataset.recordtype;renderPanel()});$("recordprev").onclick=()=>{recordMission=shift(missionKeys,recordMission,-1);renderPanel()};$("recordnext").onclick=()=>{recordMission=shift(missionKeys,recordMission,1);renderPanel()};$("recordselect").onchange=e=>{let v=Number(e.target.value);if(E.missions[v]){recordMission=v;renderPanel()}};document.querySelectorAll("[data-recordmode]").forEach(b=>b.onclick=()=>{recordMode=b.dataset.recordmode;renderPanel()});$("hangar").onclick=()=>{screen="hangar";renderPanel()};
+  }else if(screen==="paused"){$("panel").innerHTML='<div class="titlemark">FLIGHT PAUSED</div><h2>Awaiting orders</h2><p>'+(run.playMode==='campaign'?E.missions[run.mission].short:run.playMode==='survival'?'WAVE '+run.wave:'BOSS '+Math.min(15,run.bossesDefeated+1)+'/15')+' · '+clock(run.time)+' · '+fmt(run.score)+'</p><button class="launch" id="resume">RESUME FLIGHT ▶</button><button class="wide" id="hangar">RETURN TO HANGAR</button>';$("resume").onclick=()=>{unlockSound();screen="playing";renderPanel()};$("hangar").onclick=()=>{report();run=null;screen="hangar";renderPanel();hud()}}
+  else if(run.playMode!=="campaign"){
+   const rush=run.playMode==="bossrush",won=run.phase==="cleared";
+   $("panel").innerHTML='<div class="titlemark">'+E.playModes[run.playMode]+'</div><h2>'+(won?"BOSS RUSH COMPLETE":rush?"AIRCRAFT LOST":"SURVIVAL OVER")+'</h2><div class="rank">'+(won?E.rank(run):rush?run.bossesDefeated+"/15":run.wavesCleared)+'</div><div class="resultgrid"><div>SCORE<b>'+fmt(run.score)+'</b></div><div>TIME<b>'+clock(run.time)+'</b></div><div>'+(rush?"BOSSES":"WAVES")+'<b>'+(rush?run.bossesDefeated+"/15":run.wavesCleared)+'</b></div><div>'+(rush?"DAMAGE":"BOSSES")+'<b>'+(rush?run.damageTaken:run.bossesDefeated)+'</b></div></div><button class="launch" id="retry">FLY AGAIN ▶</button><button class="wide" id="hangar">HANGAR</button>';
+   $("retry").onclick=start;$("hangar").onclick=()=>{run=null;screen="hangar";renderPanel();hud()}
+  }else{const won=run.phase==="cleared",next=won&&run.mission<Object.keys(E.missions).length&&E.missionUnlocked(save,run.mission+1);
    const earned=Object.keys(E.shipGate).filter(k=>E.shipGate[k]===run.mission&&E.shipUnlocked(save,k)),avail=won&&earned.length;
-   $("panel").innerHTML='<div class="titlemark">'+(won?(run.mission===15?"CAMPAIGN COMPLETE":"OPERATION COMPLETE"):"AIRCRAFT LOST")+'</div><h2>'+ (won?E.missions[run.mission].boss+" DOWN":"SORTIE FAILED")+'</h2><div class="rank">'+(won?E.rank(run):"—")+'</div><div class="resultgrid"><div>SCORE<b>'+fmt(run.score)+'</b></div><div>TIME<b>'+clock(run.time)+'</b></div><div>KILLS<b>'+run.kills+'</b></div><div>CHAIN<b>'+run.maxCombo+'</b></div></div>'+(won&&run.mission===15?'<div class="unlockmsg">MONARCH FALLEN · THE SKIES ARE FREE</div>':'')+(avail?'<div class="unlockmsg">HANGAR ACCESS · '+earned.map(k=>E.ships[k].name).join(' · ')+'</div>':'')+(next?'<button class="launch" id="nextmission">NEXT MISSION ▶</button>':'')+'<button class="'+(next?"wide":"launch")+'" id="retry">FLY AGAIN ▶</button><button class="wide" id="hangar">HANGAR</button>';
+   $("panel").innerHTML='<div class="titlemark">'+(won?(run.mission===15?"CAMPAIGN COMPLETE":"OPERATION COMPLETE"):"AIRCRAFT LOST")+'</div><h2>'+ (won?E.missions[run.mission].boss+" DOWN":"SORTIE FAILED")+'</h2><div class="rank">'+(won?E.rank(run):"—")+'</div><div class="resultgrid"><div>SCORE<b>'+fmt(run.score)+'</b></div><div>TIME<b>'+clock(run.time)+'</b></div><div>KILLS<b>'+run.kills+'</b></div><div>CHAIN<b>'+run.maxCombo+'</b></div></div>'+(won&&run.mission===15?'<div class="unlockmsg">MONARCH FALLEN · SURVIVAL &amp; BOSS RUSH UNLOCKED</div>':'')+(avail?'<div class="unlockmsg">HANGAR ACCESS · '+earned.map(k=>E.ships[k].name).join(' · ')+'</div>':'')+(next?'<button class="launch" id="nextmission">NEXT MISSION ▶</button>':'')+'<button class="'+(next?"wide":"launch")+'" id="retry">FLY AGAIN ▶</button><button class="wide" id="hangar">HANGAR</button>';
    if(next)$("nextmission").onclick=()=>{mission=run.mission+1;run=null;screen="hangar";renderPanel();hud()};$("retry").onclick=start;$("hangar").onclick=()=>{run=null;screen="hangar";renderPanel();hud()}
   }
  }
- function start(){unlockSound();if(!E.shipUnlocked(save,ship)||!E.missionUnlocked(save,mission))return;run=E.newRun(ship,difficulty,undefined,mission);lastFire=0;checkpoint=0;screen="playing";renderPanel();hud();report()}
+ function start(){unlockSound();if(!E.shipUnlocked(save,ship)||!(playMode==="campaign"?E.missionUnlocked(save,mission):E.modeUnlocked(save,playMode)))return;run=E.newRun(ship,difficulty,undefined,mission,playMode);lastFire=0;checkpoint=0;screen="playing";renderPanel();hud();report()}
  function pause(){if(screen!=="playing")return;drag=null;screen="paused";report();renderPanel();hud()}
  $("pause").onclick=()=>screen==="paused"?(screen="playing",renderPanel()):pause();$("special").onclick=()=>{unlockSound();if(run&&screen==="playing")E.special(run)};$("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"SFX OFF":"SFX ON";if(!muted)unlockSound()};
  function point(e){let b=canvas.getBoundingClientRect();return {x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top)*H/b.height}}
@@ -1164,7 +1239,7 @@ function squadronUI(E){
  const keys={};document.addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","Escape"].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.repeat)return;if(e.key===" "&&run&&screen==="playing")E.special(run);if(e.key==="Escape")screen==="paused"?(screen="playing",renderPanel()):pause()});document.addEventListener("keyup",e=>delete keys[e.key]);
  function control(dt){if(!run||screen!=="playing")return;let x=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),y=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);try{let pad=Array.from(navigator.getGamepads?navigator.getGamepads():[]).find(Boolean);if(pad){x+=Math.abs(pad.axes[0]||0)>.18?pad.axes[0]:0;y+=Math.abs(pad.axes[1]||0)>.18?pad.axes[1]:0;const press=!!(pad.buttons[0]&&pad.buttons[0].pressed),start=!!(pad.buttons[9]&&pad.buttons[9].pressed);if(press&&!gamepadLast)E.special(run);if(start&&!pauseLast)pause();gamepadLast=press;pauseLast=start}}catch(_){}if(x||y){let l=Math.max(1,Math.hypot(x,y)),v=E.ships[run.ship].speed*dt;E.target(run,run.x+x/l*v*1.22,run.y+y/l*v*(y>0?1.18:1))}}
  document.addEventListener("visibilitychange",()=>{if(document.hidden)pause();last=0;drag=null});window.addEventListener("blur",()=>{drag=null;Object.keys(keys).forEach(k=>delete keys[k])});
- function frame(ms){const dt=last?Math.min(.05,(ms-last)/1000):0;last=ms;if(screen==="playing"&&run){control(dt);if(screen==="playing"){E.tick(run,dt);effects();checkpoint+=dt;if(run.phase!=="playing"){screen="result";report();renderPanel()}else if(checkpoint>=3)report();hud()}} draw(ms/1000);requestAnimationFrame(frame)}
+ function frame(ms){const dt=last?Math.min(.05,(ms-last)/1000):0;last=ms;if(screen==="playing"&&run){control(dt);if(screen==="playing"){const progress=run.wavesCleared+run.bossesDefeated;E.tick(run,dt);effects();checkpoint+=dt;if(run.phase!=="playing"){screen="result";report();renderPanel()}else if(checkpoint>=3||progress!==run.wavesCleared+run.bossesDefeated)report();hud()}} draw(ms/1000);requestAnimationFrame(frame)}
  renderPanel();hud();requestAnimationFrame(frame);
 }
 
@@ -1177,7 +1252,8 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewp
 /* Hangar layout is constant-size as the campaign grows. */
 .panel h1{font-size:clamp(22px,6.7vw,30px);margin:0 0 9px;letter-spacing:-1.5px}.sectionhead{display:flex;justify-content:space-between;align-items:center;color:#9eb9b9;font-size:9px;letter-spacing:.3px;margin:8px 0 4px}.missionnav{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;gap:4px;align-items:stretch;margin:4px 0}.missionnav button,.cararrow{font-size:24px;line-height:1;min-height:34px;padding:0}.missionnav select{width:100%;min-width:0;font:800 10px ui-monospace,Menlo,monospace;color:#f3dfad;background:#2c424c;border:1px solid #67838a;border-radius:4px;padding:5px 3px;min-height:35px}.missiondetail{display:flex;flex-direction:column;gap:3px;padding:5px 3px;background:#203944;border:1px solid #42616b}.missiondetail b{font-size:10px;color:#f2e4bf}.missiondetail small{font-size:8px;color:#b3c4bd}.carousel{display:grid;grid-template-columns:30px minmax(0,.7fr) minmax(0,1.35fr) minmax(0,.7fr) 30px;gap:3px;align-items:center;touch-action:pan-y}.cararrow{height:48px;min-height:44px}.craftcard{min-width:0;background:#1b3039;border:1px solid #47616b;border-radius:4px;padding:3px 0;text-align:center;overflow:hidden}.craftcard.current{background:#344646;border:1px solid #e4c17e;box-shadow:inset 0 0 0 1px #e4c17e33}.craftcard canvas{display:block;width:100%;height:auto;max-width:84px;image-rendering:pixelated;margin:auto}.craftcard b,.craftcard small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.craftcard b{font-size:9px;color:#e4dfcc}.craftcard small{font-size:8px;color:#e8c580;margin-top:2px}.craftcard.neighbor{opacity:.66}.craftcard.neighbor canvas{max-width:49px}.craftcard.neighbor b{font-size:7px}.craftcard.locked canvas{filter:grayscale(1);opacity:.48}.craftinfo{min-height:75px;padding:8px 2px 6px;margin-bottom:4px}.craftinfo strong{font-size:10px}.craftinfo p{font-size:9px;line-height:1.3;margin:4px 0}.gate{color:#f1b98b;font-size:8px;margin-top:4px}.launch:disabled{box-shadow:none}.recordbutton{min-height:31px}.difficulty button{min-height:32px}.recordlist{max-height:220px;overflow:auto;touch-action:pan-y}.panel{touch-action:pan-y}.overlay{touch-action:pan-y}
 @media(max-height:720px){.panel h1{font-size:21px;margin-bottom:5px}.sectionhead{margin:5px 0 3px}.missionnav button,.missionnav select{min-height:29px}.missiondetail{padding:3px}.craftcard.current canvas{max-width:65px}.craftcard.neighbor canvas{max-width:40px}.craftinfo{min-height:65px;padding:5px 1px}.difficulty button{min-height:28px}.recordbutton{min-height:25px}.carousel{grid-template-columns:27px minmax(0,.7fr) minmax(0,1.35fr) minmax(0,.7fr) 27px}.recordlist{max-height:165px}}
-</style></head><body><main><header><span class="brand">SQUADRON</span><button id="mute">SFX ON</button></header><div class="hud"><div>SCORE<b id="score">0000000</b></div><div>HULL<b id="hp">—</b></div><div>WEAPON<b id="weapon">—</b></div><div>FLIGHT<b id="timer">01</b></div></div><div class="stage"><canvas id="game" width="320" height="480"></canvas><div class="bossHUD" id="bossHUD" hidden><div id="bossLabel"></div><aside><i id="bossFill"></i></aside></div><div class="notice" id="notice"></div><div class="combo" id="combo"></div><div id="overlay" class="overlay"><div class="panel" id="panel">Loading hangar…</div></div><div id="error" class="error"></div></div><div class="controls"><button id="special"><b>SPECIAL</b><div class="meter"><i id="meter"></i></div></button><button id="pause">Ⅱ</button></div><div class="status" id="status">OFFLINE · FLIGHT RECORD</div></main><script>window.onerror=function(m,s,l){var e=document.getElementById("error");e.textContent="Game error: "+m+" ("+l+")";e.style.display="block"};__INITIAL__;const E=(__ENGINE__)();(__UI__)(E);</script></body></html>`;
+.playmodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:3px 0 5px}.playmodes button{font-size:8px;min-height:25px;padding:3px 1px;white-space:nowrap}.playmodes button:not(.selected){background:#20343e}
+</style></head><body><main><header><span class="brand">SQUADRON</span><button id="mute">SFX ON</button></header><div class="hud"><div>SCORE<b id="score">0000000</b></div><div>HULL<b id="hp">—</b></div><div>WEAPON<b id="weapon">—</b></div><div><span id="flightLabel">FLIGHT</span><b id="timer">01</b></div></div><div class="stage"><canvas id="game" width="320" height="480"></canvas><div class="bossHUD" id="bossHUD" hidden><div id="bossLabel"></div><aside><i id="bossFill"></i></aside></div><div class="notice" id="notice"></div><div class="combo" id="combo"></div><div id="overlay" class="overlay"><div class="panel" id="panel">Loading hangar…</div></div><div id="error" class="error"></div></div><div class="controls"><button id="special"><b>SPECIAL</b><div class="meter"><i id="meter"></i></div></button><button id="pause">Ⅱ</button></div><div class="status" id="status">OFFLINE · FLIGHT RECORD</div></main><script>window.onerror=function(m,s,l){var e=document.getElementById("error");e.textContent="Game error: "+m+" ("+l+")";e.style.display="block"};__INITIAL__;const E=(__ENGINE__)();(__UI__)(E);</script></body></html>`;
 
 // Native save pair recognized by Pocket Arcade V2.2. Keep outside cartridge.
 const E=createSquadronEngine(),fm=FileManager.local(),paths=[0,1].map(i=>fm.joinPath(fm.documentsDirectory(),"pocket-arcade-game-pocket-squadron-v1-"+i+".json"));
