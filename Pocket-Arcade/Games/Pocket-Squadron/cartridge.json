@@ -6,7 +6,7 @@
   "icon": "space",
   "entry": "pocketSquadron.js",
   "kind": "game",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "developer": "Adel Sliman",
-  "description": "Complete fifteen-mission campaign, twelve distinct aircraft, thirty boss encounters, a three-phase final boss and persistent flight records."
+  "description": "Fifteen-mission campaign, twelve aircraft, thirty bosses, and unlockable Endless Survival and Boss Rush with independent flight records."
 }
