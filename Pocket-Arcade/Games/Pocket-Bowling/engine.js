@@ -6,7 +6,27 @@ function createBowlingEngine(){
  const PIN_Z=18.29, BALL_R=.108, HALF=.53, PIN_COM=.145, KICK_X=.69,KICK_START=16.65,KICK_END=20.25,KICK_HEIGHT=.64,PIT_START=19.43;
  const shape=[[-.107,.038],[-.054,.060],[.013,.056],[.079,.040],[.147,.031],[.198,.033]];
  const rack=Array.from({length:10},(_,id)=>{let row=0;while(id>=(row+1)*(row+2)/2)row++;let j=id-row*(row+1)/2;return {id:id+1,x:(row/2-j)*.305,z:PIN_Z+row*.264}});
- function initial(){return {version:1,best:0,games:0,strikes:0,spares:0,history:[],game:{frames:[],rack:rack.map(p=>({...p}))},settings:{sound:true}}}
+ function freshGame(){return {frames:[],rack:rack.map(p=>({...p}))}}
+ function newStats(){return {games:0,total:0,best:0,wins:0,losses:0,ties:0,perfects:0}}
+ const profiles={rookie:{name:"Rookie",error:.23,power:.62,spread:.21},pro:{name:"Pro",error:.115,power:.83,spread:.14},master:{name:"Master",error:.040,power:.96,spread:.05}};
+ function freshCareer(){return {solo:newStats(),rookie:newStats(),pro:newStats(),master:newStats(),local:newStats()}}
+ function initial(){return {version:1,best:0,games:0,strikes:0,spares:0,history:[],game:freshGame(),settings:{sound:true},mode:"solo",match:null,career:freshCareer(),matchHistory:[]}}
+ function migrate(s){if(!s.career){s.career=freshCareer();for(const h of s.history||[])if(Number.isInteger(h.score)&&h.score>=0&&h.score<=300)addStats(s.career.solo,h.score);s.career.solo.best=s.best||0}if(!s.mode)s.mode="solo";if(!("match" in s))s.match=null;if(!Array.isArray(s.matchHistory))s.matchHistory=[];return s}
+ function addStats(r,score,outcome){r.games++;r.total+=score;r.best=Math.max(r.best,score);if(score===300)r.perfects++;if(outcome)r[outcome]++}
+ function makePlayer(name,kind,level=null){return {name,kind,level,best:0,games:0,strikes:0,spares:0,history:[],game:freshGame()}}
+ function startMatch(s,kind,option){migrate(s);if(kind==="cpu"&&!profiles[option]||kind==="local"&&![2,3,4].includes(option)||!["cpu","local"].includes(kind))throw Error("Invalid match");
+  const players=kind==="cpu"?[makePlayer("YOU","human"),makePlayer(profiles[option].name.toUpperCase(),"cpu",option)]:Array.from({length:option},(_,i)=>makePlayer("PLAYER "+(i+1),"human"));
+  s.match={kind,level:kind==="cpu"?option:null,players,turn:0,done:false};s.mode="match";return s.match
+ }
+ function activeGame(s){return s.mode==="match"&&s.match?s.match.players[s.match.turn].game:s.game}
+ function activePlayer(s){return s.mode==="match"&&s.match?s.match.players[s.match.turn]:null}
+ function results(m){return m.players.map((p,i)=>({i,name:p.name,score:analyze(p.game.frames).total,kind:p.kind})).sort((a,b)=>b.score-a.score||a.i-b.i)}
+ function completeMatch(s){const m=s.match;if(m.done)return;m.done=true;const order=results(m),first=order.find(p=>p.i===0),top=order[0].score,tie=order.filter(p=>p.score===top).length>1;const outcome=first.score<top?"losses":tie?"ties":"wins",key=m.kind==="cpu"?m.level:"local";addStats(s.career[key],first.score,outcome);s.matchHistory.unshift({kind:m.kind,level:m.level,result:outcome,scores:order.map(p=>({name:p.name,score:p.score})),date:new Date().toISOString()});s.matchHistory=s.matchHistory.slice(0,20)}
+ function playRoll(s,knocked,remaining){if(s.mode!=="match")return {...recordRoll(s,knocked,remaining),turnChanged:false,matchDone:false};const m=s.match;if(!m||m.done)throw Error("Match complete");const i=m.turn,p=m.players[i],before=situation(p.game),r=recordRoll(p,knocked,remaining),after=situation(p.game);if(m.players.every(p=>situation(p.game).done)){completeMatch(s);return {...r,turnChanged:false,matchDone:true}}if(after.done||after.frame!==before.frame){for(let off=1;off<=m.players.length;off++){let j=(i+off)%m.players.length;if(!situation(m.players[j].game).done){m.turn=j;break}}}return {...r,turnChanged:m.turn!==i,matchDone:false}}
+ // The CPU aims at the pocket or a standing pin/cluster, with skill-based release error.
+ // No lookahead into physics results and no assigned pin counts.
+ function cpuShot(p,random=Math.random){const q=profiles[p.level];if(!q||!p.game.rack.length)throw Error("No CPU shot");const pins=p.game.rack,side=random()<.5?-1:1;let x=side*.075,z=PIN_Z;if(pins.length<10){const sorted=pins.slice().sort((a,b)=>a.z-b.z||Math.abs(a.x)-Math.abs(b.x));const lead=sorted[0],close=sorted.filter(p=>Math.abs(p.x-lead.x)<.20);x=close.reduce((n,p)=>n+p.x,0)/close.length;z=lead.z}let power=clamp(q.power+(random()-.5)*2*q.spread,.25,1);const placement=clamp(x*.65+side*.08,-.36,.36),miss=(random()+random()-1)*q.error*(pins.length<10?.85:1);return {placement,angle:clamp(Math.atan2(x-placement+miss,z),-.09,.09),power,spin:0}}
+ 
  function analyze(frames){
   const flat=frames.flat(),scores=[],symbols=[],total=0;let k=0,sum=0;
   for(let i=0;i<10;i++){const f=frames[i]||[],a=f[0],b=f[1];let n=null;
@@ -27,16 +47,27 @@ function createBowlingEngine(){
   const i=s.frame-1,f=g.frames[i]||(g.frames[i]=[]);f.push(knocked);
   const next=situation(g),spare=s.ball===2&&f[0]!==10&&f[0]+f[1]===10,strike=knocked===10;
   if(strike)state.strikes++;if(spare)state.spares++;
-  if(next.done){let score=analyze(g.frames).total;state.games++;state.best=Math.max(state.best,score);state.history.unshift({score,date:new Date().toISOString(),frames:g.frames.map(f=>f.slice())});state.history=state.history.slice(0,20);g.rack=[]}
+  if(next.done){let score=analyze(g.frames).total;state.games++;state.best=Math.max(state.best,score);state.history.unshift({score,date:new Date().toISOString(),frames:g.frames.map(f=>f.slice())});state.history=state.history.slice(0,20);if(state.career)addStats(state.career.solo,score);g.rack=[]}
   else if(capacity(g)===10)g.rack=rack.map(p=>({...p}));
   else {if(!Array.isArray(remaining)||remaining.length!==capacity(g))throw Error("Pin count mismatch");g.rack=remaining.map(p=>({id:p.id,x:p.x,z:p.z}))}
   return {strike,spare,done:next.done,score:analyze(g.frames).total}
  }
- function reset(state){state.game={frames:[],rack:rack.map(p=>({...p}))}}
- function valid(s){
-  if(!s||s.version!==1||!["best","games","strikes","spares"].every(k=>Number.isSafeInteger(s[k])&&s[k]>=0)||s.best>300||!s.settings||typeof s.settings.sound!=="boolean"||!Array.isArray(s.history)||s.history.length>20||!s.game||!Array.isArray(s.game.frames)||s.game.frames.length>10||!Array.isArray(s.game.rack))return false;
+ function reset(state){state.game=freshGame()}
+ function validBase(s){
+  if(!s||!["best","games","strikes","spares"].every(k=>Number.isSafeInteger(s[k])&&s[k]>=0)||s.best>300||!Array.isArray(s.history)||s.history.length>20||!s.game||!Array.isArray(s.game.frames)||s.game.frames.length>10||!Array.isArray(s.game.rack))return false;
   const f=s.game.frames,tmp={frames:[],rack:[]};for(let i=0;i<f.length;i++){if(!Array.isArray(f[i])||!f[i].length||f[i].length>3)return false;for(const n of f[i]){let t=situation(tmp);if(t.done||t.frame!==i+1||!Number.isInteger(n)||n<0||n>capacity(tmp))return false;(tmp.frames[i]||(tmp.frames[i]=[])).push(n)}}
   return s.game.rack.length===capacity(s.game)&&new Set(s.game.rack.map(p=>p.id)).size===s.game.rack.length&&s.game.rack.every(p=>Number.isInteger(p.id)&&p.id>=1&&p.id<=10&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&Math.abs(p.x)<.65&&p.z>=17.5&&p.z<19.55);
+ }
+ function valid(s){
+  if(!s||s.version!==1||!s.settings||typeof s.settings.sound!=="boolean"||!validBase(s))return false;
+  if(s.mode!==undefined&&!["solo","match"].includes(s.mode)||s.mode==="match"&&!s.match)return false;
+  if(s.career!==undefined){if(!s.career||!Object.keys(freshCareer()).every(k=>{const r=s.career[k];return r&&Object.keys(newStats()).every(n=>Number.isSafeInteger(r[n])&&r[n]>=0)&&r.best<=300&&r.total<=300*r.games&&r.perfects<=r.games&&r.wins+r.losses+r.ties<=r.games}))return false}
+  if(s.matchHistory!==undefined&&(!Array.isArray(s.matchHistory)||s.matchHistory.length>20))return false;
+  const m=s.match;if(m!=null){if(!["cpu","local"].includes(m.kind)||!Array.isArray(m.players)||m.players.length<2||m.players.length>4||!Number.isInteger(m.turn)||m.turn<0||m.turn>=m.players.length||typeof m.done!=="boolean")return false;
+   if(m.kind==="cpu"&&(m.players.length!==2||!profiles[m.level])||m.kind==="local"&&m.level!==null)return false;
+   if(!m.players.every((p,i)=>validBase(p)&&p.kind===(m.kind==="cpu"&&i===1?"cpu":"human")&&p.name===(m.kind==="local"?"PLAYER "+(i+1):i===0?"YOU":profiles[m.level].name.toUpperCase())&&p.level===(p.kind==="cpu"?m.level:null)))return false;
+   if(m.done!==m.players.every(p=>situation(p.game).done)||!m.done&&situation(m.players[m.turn].game).done)return false;
+  }return true
  }
  function body(kind,p,id){return {kind,id,p,v:V(),w:V(),q:Q(),inv:kind==="ball"?1/6.5:1/1.55,ii:kind==="ball"?1/(.4*6.5*BALL_R*BALL_R):1/.026,active:kind==="ball",asleep:0,removed:false,points:[]}}
  function newWorld(pins,placement=0){let ball=body("ball",V(clamp(placement,-.4,.4),BALL_R,0),0);ball.active=false;return {pins:pins.map(p=>body("pin",V(p.x,PIN_COM,p.z),p.id)),ball,phase:"ready",time:0,impact:-1,lastHit:0,quiet:0,gutter:false,spin:0,knocked:0,remaining:[],events:[],pocket:false,wallHits:0,ricochetHits:0}}
@@ -104,5 +135,5 @@ function createBowlingEngine(){
   for(const p of w.pins)if(p.active&&!p.removed){if(p.p.z<PIT_START&&p.p.y>=-.04&&len(p.v)<.065&&len(p.w)<.28){p.asleep+=dt;if(p.asleep>.85){p.active=false;p.v=V();p.w=V()}}else p.asleep=0}
   if(b.removed&&w.time-w.lastHit>.85){let active=w.pins.some(p=>p.active&&!p.removed&&(len(p.v)>.075||len(p.w)>.32||p.p.z>=PIT_START));w.quiet=active?0:w.quiet+dt;if(w.quiet>.75||w.time>16)settle(w)}
  }
- return {initial,valid,analyze,situation,capacity,recordRoll,reset,rack,newWorld,launch,step,standing,PIN_Z,BALL_R,HALF,PIN_COM,KICK_X,KICK_START,KICK_END,KICK_HEIGHT,PIT_START}
+ return {initial,migrate,profiles,startMatch,activeGame,activePlayer,results,playRoll,cpuShot,valid,analyze,situation,capacity,recordRoll,reset,rack,newWorld,launch,step,standing,PIN_Z,BALL_R,HALF,PIN_COM,KICK_X,KICK_START,KICK_END,KICK_HEIGHT,PIT_START}
 }
