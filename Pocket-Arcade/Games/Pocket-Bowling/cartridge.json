@@ -6,7 +6,7 @@
   "icon": "game",
   "entry": "pocketBowling.js",
   "kind": "game",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "developer": "Adel Sliman",
-  "description": "Six modeled alleys, 24 balls with physical attributes, 8 pin sets, 10 trails, 30 achievements, strike replays and solo/CPU/local bowling. Offline."
+  "description": "Six modeled alleys, 24 balls with physical attributes, 8 pin sets, 10 flowing ribbon trails, 30 achievements, strike replays and solo/CPU/local bowling. Offline."
 }
