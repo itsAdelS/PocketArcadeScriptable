@@ -5,8 +5,8 @@ const code=src.slice(src.indexOf("function createSquadronEngine"),src.indexOf("c
 const context=vm.createContext({Math,Date,console});vm.runInContext(code+"\nthis.engine=createSquadronEngine;this.ui=squadronUI",context);
 let seed=12;const rng=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
 const E=context.engine(rng);
-assert.equal(Object.keys(E.ships).length,6);
-assert.equal(Object.keys(E.missions).length,3);
+assert.equal(Object.keys(E.ships).length,9);
+assert.equal(Object.keys(E.missions).length,5);
 const progression=E.initialSave();
 assert(!E.shipUnlocked(progression,"viper"));assert(!E.missionUnlocked(progression,2));
 const legacy={version:1,ship:"titan",difficulty:"CADET",bestScore:41000,bestByShip:{falcon:30000,wraith:32000,titan:41000},clears:3,flights:3,bestTime:180,bestRank:"S",last:{ship:"titan",difficulty:"CADET",score:41000,time:185,phase:"cleared",rank:"S"},reported:[]};
@@ -14,9 +14,9 @@ E.migrate(legacy);assert.equal(legacy.clears,3);assert.equal(legacy.bestScore,41
 function sim(ship,mission,difficulty="CADET"){
  const r=E.newRun(ship,difficulty,ship+"-"+mission+"-"+difficulty,mission);
  assert.equal(r.hp,E.ships[ship].hp);assert(E.special(r));assert.equal(r.charge,0);assert(!E.special(r));
- if(ship==="wraith")assert.equal(r.cloak,6);if(ship==="falcon")assert.equal(r.shots.length,14);if(ship==="titan")assert.equal(r.shots.length,28);if(ship==="viper")assert(r.lance>0);if(ship==="barracuda")assert.equal(r.shots.length,28);
+ if(ship==="wraith")assert.equal(r.cloak,6);if(ship==="falcon")assert.equal(r.shots.length,14);if(ship==="titan")assert.equal(r.shots.length,28);if(ship==="viper")assert(r.lance>0);if(ship==="barracuda")assert.equal(r.shots.length,28);if(ship==="phantom")assert.equal(r.decoys.length,2);if(ship==="cyclone")assert.equal(r.spin,6);if(ship==="sentinel")assert.equal(r.absorb,4);
  let i=0;
- while(r.phase==="playing"&&i++<60*480){
+ while(r.phase==="playing"&&i++<60*620){
    r.inv=100;const b=r.boss;if(b){const p=b.phase===1?b.parts.find(p=>!p.dead):null;E.target(r,b.x+(p?p.dx:0),E.H-45)}else{const enemy=r.enemies.find(e=>!e.dead);if(enemy)E.target(r,enemy.x,E.H-40)}
    if(r.charge>=1)E.special(r);E.tick(r,1/60);
    assert(Number.isFinite(r.score)&&r.shots.length<=520&&r.hostile.length<=300);
@@ -26,9 +26,17 @@ function sim(ship,mission,difficulty="CADET"){
  return r;
 }
 function submit(r,s){const a={type:"report",id:r.id,ship:r.ship,difficulty:r.difficulty,mission:r.mission,score:r.score,time:r.time,phase:r.phase,rank:E.rank(r)};let clears=s.clears;assert(E.report(s,a));assert(E.report(s,a));assert.equal(s.clears,clears+1);assert.equal(s.missionRecords[E.recordKey(r.mission,r.difficulty,r.ship)].bestRank,"S")}
-for(let m=1;m<=3;m++){submit(sim("falcon",m),progression);assert(E.shipUnlocked(progression,["","viper","tempest","barracuda"][m]));}
-for(const ship of Object.keys(E.ships))for(let m=1;m<=3;m++)if(ship!=="falcon")submit(sim(ship,m),progression);
-submit(sim("titan",3,"VETERAN"),progression);
+for(let m=1;m<=5;m++){submit(sim("falcon",m),progression);assert(E.shipUnlocked(progression,["","viper","tempest","barracuda","phantom","cyclone"][m]));}
+for(const ship of Object.keys(E.ships))for(let m=1;m<=5;m++)if(ship!=="falcon")submit(sim(ship,m),progression);
+assert(E.shipUnlocked(progression,"sentinel"));submit(sim("titan",5,"VETERAN"),progression);
+// New special mechanics and boss movement at real engine boundaries.
+let ph=E.newRun("phantom");E.special(ph);const dec=ph.decoys[0];ph.hostile.push({x:dec.x,y:dec.y,vx:0,vy:0,kind:"orb"});E.tick(ph,.02);assert.equal(ph.hostile.length,0);assert(ph.shots.some(q=>q.kind==="pulse"));
+let se=E.newRun("sentinel");E.special(se);se.hostile.push({x:se.x+30,y:se.y,vx:0,vy:0,kind:"orb"});E.tick(se,.02);assert.equal(se.stored,1);se.absorb=.01;E.tick(se,.02);assert(se.pulse>0);assert(se.shots.some(q=>q.kind==="pulse"));
+let cy=E.newRun("cyclone");E.special(cy);E.tick(cy,.02);assert(cy.shots.length>=14);
+let train=E.newRun("falcon","CADET",undefined,4);E.spawnBoss(train);train.boss.y=66;E.tick(train,.05);const first=train.boss.parts[0];const second=train.boss.parts[1],oldY=second.dy;E.bossHit(train,train.boss,{x:train.boss.x+first.dx,y:train.boss.y+first.dy,dmg:999,hits:[]});assert(first.dead&&train.detach.length===1);for(let i=0;i<20;i++)E.tick(train,.05);assert(second.dy<oldY,"remaining train cars should reconnect");
+let kr=E.newRun("falcon","CADET",undefined,5);E.spawnBoss(kr);kr.boss.y=103;const px=kr.boss.parts[0].dx;for(let i=0;i<20;i++)E.tick(kr,.05);assert.notEqual(kr.boss.parts[0].dx,px);
+kr.boss.parts.forEach(p=>p.dead=true);kr.boss.phase=2;kr.boss.age=0;E.tick(kr,.01);assert(kr.boss.armorClosed);let hp=kr.boss.hp;E.bossHit(kr,kr.boss,{x:kr.boss.x,y:kr.boss.y,dmg:10,hits:[]});assert.equal(kr.boss.hp,hp);kr.boss.age=2;E.tick(kr,.01);assert(!kr.boss.armorClosed);E.bossHit(kr,kr.boss,{x:kr.boss.x,y:kr.boss.y,dmg:10,hits:[]});assert.equal(kr.boss.hp,hp-10);
+let gate=E.initialSave();gate.clearedMissions=[1,2,3,4,5];assert(E.shipUnlocked(gate,"cyclone"));assert(!E.shipUnlocked(gate,"sentinel"));gate.missionRecords["4|CADET|falcon"]={bestRank:"S"};assert(E.shipUnlocked(gate,"sentinel"));
 let r=E.newRun("wraith","VETERAN");r.inv=0;r.hp=1;r.hostile.push({x:r.x,y:r.y,vx:0,vy:0,kind:"orb"});E.tick(r,.02);assert.equal(r.phase,"down");
 assert(E.report(progression,{type:"report",id:"fail",ship:"wraith",difficulty:"VETERAN",mission:1,score:0,time:3,phase:"down",rank:"—"}));assert.equal(progression.missionRecords["1|VETERAN|wraith"].bestRank,"—");
-console.log("PASS: all 18 aircraft/mission combinations, Veteran boss, legacy migration, progression gates, rank isolation, duplicate prevention and fail state.");
+console.log("PASS: all 45 aircraft/mission combinations, Veteran boss, legacy migration, progression gates, rank isolation, duplicate prevention and fail state.");
