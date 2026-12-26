@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 const E=createBowlingEngine(),T=window.THREE,$=id=>document.getElementById(id),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),rad=n=>n*Math.PI/180,host=$("view");
-let state=E.valid(window.INITIAL)?window.INITIAL:E.initial(),world=E.newWorld(state.game.rack),phase="ready",gesture=null,acc=0,last=0,now=0,settleAt=0,reviewAt=0,power=.70,audio=null,saveSeq=0,saveQueue=null,waiter=null,showingEnd=false,rollingNoise=null;
+let state=E.migrate(E.valid(window.INITIAL)?window.INITIAL:E.initial()),world=E.newWorld(E.activeGame(state).rack),displayIndex=0,cpuAt=0,cpuPlan=null,nextHandoff=false,phase="ready",gesture=null,acc=0,last=0,now=0,settleAt=0,reviewAt=0,power=.70,audio=null,saveSeq=0,saveQueue=null,waiter=null,showingEnd=false,rollingNoise=null;
 window.nextAction=cb=>{if(saveQueue){let a=saveQueue;saveQueue=null;cb(a)}else waiter=cb};
 function save(){const a={type:"save",seq:++saveSeq,state:JSON.parse(JSON.stringify(state))};$("status").textContent="SAVING…";if(waiter){const cb=waiter;waiter=null;cb(a)}else saveQueue=a}
 window.receiveSave=(seq,error)=>{if(seq===saveSeq){$("status").textContent=error?"SAVE FAILED · TAP TO RETRY":"LOCAL SAVE · OFFLINE";$("status").onclick=error?save:null}};
@@ -57,31 +57,76 @@ function position(){return -Number($("position").value)/100}
 function angle(){return -rad(Number($("aim").value)/10)}
 function spin(){return -Number($("spin").value)/100}
 function preview(){let p=Number($("position").value),a=Number($("aim").value)/10,s=Number($("spin").value);$("posval").textContent=p===0?"C":Math.abs(p)+(p<0?" L":" R");$("aimval").textContent=a===0?"0°":Math.abs(a).toFixed(1)+"° "+(a<0?"L":"R");$("spinval").textContent=s===0?"0":Math.abs(s)+(s<0?" L":" R");if(phase==="ready"){world.ball.p.x=position();guide.children.forEach((o,i)=>{let z=.55+i*.30;o.position.x=position()+Math.tan(angle())*z;o.position.z=z})}}
-function lockedUI(on){["position","aim","spin","bowl","new"].forEach(k=>$(k).disabled=on)}
+function isMatch(){return state.mode==="match"&&!!state.match}
+function activeGame(){return E.activeGame(state)}
+function player(){return E.activePlayer(state)}
+function done(){return isMatch()?state.match.done:E.situation(state.game).done}
+function modeName(){return !isMatch()?"SOLO":state.match.kind==="cpu"?"VS "+state.match.level.toUpperCase():"LOCAL "+state.match.players.length+"P"}
+function lockedUI(on){["position","aim","spin","bowl","new","mode"].forEach(k=>$(k).disabled=on)}
 function hud(){
- let a=E.analyze(state.game.frames),q=E.situation(state.game);$("scoreboard").innerHTML=a.symbols.map((f,i)=>'<div class="frame '+(!q.done&&q.frame===i+1?'active':'')+'"><small>'+(i+1)+'</small><div class="balls">'+Array.from({length:i===9?3:2},(_,j)=>'<span>'+(f[j]||'·')+'</span>').join("")+'</div><strong>'+(a.scores[i]??'—')+'</strong></div>').join("");$("frame").innerHTML=q.done?'GAME COMPLETE':'FRAME <b>'+q.frame+' / 10</b> · BALL '+q.ball;$("best").textContent=state.best;$("total").textContent=a.total;
- let ids=new Set(state.game.rack.map(p=>p.id));$("pinmap").innerHTML=[[7,8,9,10],[4,5,6],[2,3],[1]].map(row=>'<div class="pinrow">'+row.map(i=>'<i class="dot '+(ids.has(i)?'':'off')+'"></i>').join("")+'</div>').join("");
+ let m=isMatch()?state.match:null;let i=m?clamp(displayIndex,0,m.players.length-1):0,g=m?m.players[i].game:state.game,a=E.analyze(g.frames),q=E.situation(g);$("mode").textContent=modeName();$("subheading").textContent="CLASSIC LANES";
+ $("players").hidden=!m;$("players").innerHTML=m?m.players.map((p,j)=>'<button id="tab'+j+'" class="'+(j===i?'selected ':'')+(j===m.turn&&!m.done?'turn':'')+'">'+p.name+'<b>'+E.analyze(p.game.frames).total+'</b></button>').join(""):"";
+ if(m)m.players.forEach((p,j)=>{$("tab"+j).onclick=()=>{if(!["ready","done","handoff"].includes(phase))return;displayIndex=j;hud()}});
+ $("scoreboard").innerHTML=a.symbols.map((f,i)=>'<div class="frame '+(!q.done&&q.frame===i+1?'active':'')+'"><small>'+(i+1)+'</small><div class="balls">'+Array.from({length:i===9?3:2},(_,j)=>'<span>'+(f[j]||'·')+'</span>').join("")+'</div><strong>'+(a.scores[i]??'—')+'</strong></div>').join("");
+ $("frame").innerHTML=(m?m.players[i].name+" · ":"")+(q.done?"COMPLETE":'F <b>'+q.frame+'/10</b> · B'+q.ball);
+ if(!m)$("frame").innerHTML=q.done?"GAME COMPLETE":'FRAME <b>'+q.frame+' / 10</b> · BALL '+q.ball;
+ $("best").textContent=m?state.career[m.kind==="cpu"?m.level:"local"].best:state.best;$("total").textContent=a.total;
+ const pins=phase==="review"?world.remaining:activeGame().rack,ids=new Set(pins.map(p=>p.id));$("pinmap").innerHTML=[[7,8,9,10],[4,5,6],[2,3],[1]].map(row=>'<div class="pinrow">'+row.map(i=>'<i class="dot '+(ids.has(i)?'':'off')+'"></i>').join("")+'</div>').join("");
 }
 function setPower(p){power=clamp(p,0,1);$("powerbar").style.width=Math.round(power*100)+"%";$("powertext").textContent=Math.round(power*100)+"%";$("bowl").textContent="BOWL · "+Math.round(power*100)+"%"}
-function ready(){phase="ready";world=E.newWorld(state.game.rack,position());acc=0;gesture=null;guide.visible=true;$("announce").hidden=true;$("tip").hidden=false;$("tip").textContent="Swipe up to bowl";$("end").hidden=true;showingEnd=false;lockedUI(false);hud();preview();setPower(.70);snapCamera()}
-function roll(p,a=angle()){if(phase!=="ready"||E.situation(state.game).done)return;sound();if(!E.launch(world,a,p,spin()))return;phase="rolling";lockedUI(true);guide.visible=false;$("tip").textContent="FOLLOW THE BALL";$("announce").hidden=true;noise(.24,.10,150,.65);acc=0}
-function finish(){if(phase!=="rolling")return;phase="review";let result=E.recordRoll(state,world.knocked,world.remaining);save();hud();let title=result.strike?"STRIKE!":result.spare?"SPARE!":world.gutter?"GUTTER":world.knocked===0?"MISS":world.knocked+" PINS";$("announce").innerHTML=title+'<small>'+(result.done?"FINAL SCORE · "+result.score:world.remaining.length+" LEFT STANDING")+'</small>';$("announce").hidden=false;$("tip").hidden=true;reviewAt=now+1.65;if(result.strike||result.spare)chime()}
-function endGame(){phase="done";guide.visible=false;showingEnd=true;let score=E.analyze(state.game.frames).total;$("announce").hidden=true;$("tip").hidden=true;$("end").hidden=false;$("end").innerHTML='<h2>'+(score===300?"PERFECT GAME":"FINAL SCORE")+'</h2><div class="big">'+score+'</div><p>PERSONAL BEST '+state.best+' · '+state.games+' GAMES PLAYED</p><button class="primary" id="again">BOWL AGAIN</button>';$("again").onclick=()=>{E.reset(state);save();ready()};lockedUI(true);$("new").disabled=false}
+function ready(handoff=false){
+ displayIndex=isMatch()?state.match.turn:0;phase="ready";world=E.newWorld(activeGame().rack,position());acc=0;gesture=null;guide.visible=true;$("announce").hidden=true;$("tip").hidden=false;$("tip").textContent="Swipe up to bowl";$("end").hidden=true;showingEnd=false;lockedUI(false);hud();preview();setPower(.70);snapCamera();
+ if(done()){endGame();return}
+ const p=player();if(p&&p.kind==="cpu"){phase="cpuWait";cpuPlan=E.cpuShot(p);world.ball.p.x=cpuPlan.placement;guide.visible=false;lockedUI(true);setPower(cpuPlan.power);$("tip").textContent=p.name+" IS BOWLING";cpuAt=now+.9}
+ else if(handoff&&isMatch()&&state.match.kind==="local"){phase="handoff";lockedUI(true);$("mode").disabled=false;$("end").hidden=false;$("end").innerHTML='<h2>'+p.name+'’S TURN</h2><p>Frame '+E.situation(p.game).frame+' · Pass the phone</p><button id="handoff" class="primary">READY TO BOWL</button>';$("handoff").onclick=()=>{phase="ready";$("end").hidden=true;lockedUI(false);sound()}}
+}
+function launchShot(p,a,s){sound();if(!E.launch(world,a,p,s))return;displayIndex=isMatch()?state.match.turn:0;phase="rolling";lockedUI(true);guide.visible=false;$("tip").textContent="FOLLOW THE BALL";$("announce").hidden=true;noise(.24,.10,150,.65);acc=0;hud()}
+function roll(p,a=angle()){if(phase!=="ready"||done()||player()?.kind==="cpu")return;launchShot(p,a,spin())}
+function finish(){if(phase!=="rolling")return;phase="review";const p=player(),g=activeGame(),name=p?p.name:"YOU";let result=E.playRoll(state,world.knocked,world.remaining);nextHandoff=result.turnChanged;save();hud();
+ let title=result.strike?"STRIKE!":result.spare?"SPARE!":world.gutter?"GUTTER":world.knocked===0?"MISS":world.knocked+" PINS",flat=g.frames.flat(),streak=0;for(let j=flat.length-1;j>=0&&flat[j]===10;j--)streak++;
+ if(result.strike&&streak>=3)title=streak===3?"TURKEY!":streak+" IN A ROW!";
+ $("announce").className="announce"+(result.strike?" hype":"");
+ const perfect=result.done&&result.score===300;$("announce").innerHTML=title+'<small>'+(perfect?"PERFECT 300 · OWN THE LANES!":result.done?name+" · FINAL SCORE "+result.score:world.remaining.length+" LEFT STANDING")+'</small>';$("announce").hidden=false;$("tip").hidden=true;reviewAt=now+(result.strike?1.9:1.65);if(result.strike||result.spare)chime()
+}
+function endGame(){
+ phase="done";guide.visible=false;showingEnd=true;$("announce").hidden=true;$("tip").hidden=true;$("end").hidden=false;lockedUI(true);$("new").disabled=false;$("mode").disabled=false;
+ if(isMatch()){const m=state.match,order=E.results(m),tie=order.filter(x=>x.score===order[0].score).length>1;let text=tie?"TIED GAME":order[0].name==="YOU"?"YOU OWN THE LANES!":order[0].name+" WINS";
+  $("end").innerHTML='<h2>'+text+'</h2><div class="big matchbig">'+order[0].score+'</div><div class="ranklist">'+order.map((p,i)=>'<div><span>'+ (p.score===order[0].score?'★ ':String(i+1)+'. ')+p.name+'</span><b>'+p.score+'</b></div>').join("")+'</div><button class="primary" id="again">REMATCH</button><button id="resultmodes">PLAY MODES</button>';$("again").onclick=()=>{E.startMatch(state,m.kind,m.kind==="cpu"?m.level:m.players.length);save();ready()};$("resultmodes").onclick=openModes;
+ }else{let score=E.analyze(state.game.frames).total;$("end").innerHTML='<h2>'+(score===300?"PERFECT GAME":"FINAL SCORE")+'</h2><div class="big">'+score+'</div><p>'+(score===300?"WHO DO YOU THINK YOU ARE!? I AM!<br>":"")+'PERSONAL BEST '+state.best+' · '+state.games+' GAMES PLAYED</p><button class="primary" id="again">BOWL AGAIN</button>';$("again").onclick=()=>{E.reset(state);save();ready()}}
+}
+function leaveMenu(){if(done())endGame();else ready()}
+function chooseMatch(kind,option){const old=state.match;if(old&&!old.done&&old.players.some(p=>p.game.frames.length)){$("end").innerHTML='<h2>Replace competition?</h2><p>The current match will be cleared. Solo progress and career records are kept.</p><button id="startmatch" class="primary">START MATCH</button><button id="backmodes">CANCEL</button>';$("startmatch").onclick=()=>startMatch(kind,option);$("backmodes").onclick=openModes;return}startMatch(kind,option)}
+function startMatch(kind,option){E.startMatch(state,kind,option);save();ready()}
+function openModes(){
+ if(["rolling","review","cpuWait"].includes(phase))return;phase="menu";gesture=null;lockedUI(true);$("end").hidden=false;
+ $("end").innerHTML='<h2>PLAY MODES</h2><div class="modemenu"><button id="solo" class="primary">SOLO · '+(E.situation(state.game).done?"RECORDS":"RESUME")+'</button>'+(state.match&&!state.match.done?'<button id="resumeMatch">RESUME COMPETITION</button>':'')+'<div class="menulabel">CPU MATCH</div><div class="rowbuttons"><button id="rookie">ROOKIE</button><button id="pro">PRO</button><button id="master">MASTER</button></div><div class="menulabel">PASS &amp; PLAY</div><div class="rowbuttons"><button id="local2">2P</button><button id="local3">3P</button><button id="local4">4P</button></div><button id="career">CAREER RECORDS</button><button id="returngame">BACK</button></div>';
+ $("solo").onclick=()=>{state.mode="solo";save();leaveMenu()};if(state.match&&!state.match.done)$("resumeMatch").onclick=()=>{state.mode="match";save();leaveMenu()};["rookie","pro","master"].forEach(k=>$(k).onclick=()=>chooseMatch("cpu",k));[2,3,4].forEach(n=>$("local"+n).onclick=()=>chooseMatch("local",n));$("career").onclick=showCareer;$("returngame").onclick=leaveMenu;
+}
+function showCareer(){
+ phase="menu";const rows=[["SOLO","solo"],["ROOKIE","rookie"],["PRO","pro"],["MASTER","master"],["LOCAL · P1","local"]];
+ $("end").innerHTML='<h2>CAREER</h2><div class="careerlist"><div class="careerhead"><span>MODE</span><span>AVG</span><span>BEST</span><span>300</span><span>W-L-T</span></div>'+rows.map(([label,k])=>{let r=state.career[k];return '<div><span>'+label+'</span><span>'+(r.games?Math.round(r.total/r.games):"—")+'</span><span>'+r.best+'</span><span>'+r.perfects+'</span><span>'+(k==="solo"?"—":r.wins+"-"+r.losses+"-"+r.ties)+'</span></div>'}).join("")+'</div><p>Solo average uses retained prior scorecards plus new games. Local records track Player 1.</p><button id="backmodes" class="primary">BACK TO MODES</button>';$("backmodes").onclick=openModes
+}
+function newGame(){
+ if(["rolling","review","cpuWait"].includes(phase))return;
+ const m=isMatch()?state.match:null,progress=m?m.players.some(p=>p.game.frames.length):state.game.frames.length;
+ const reset=()=>{if(m)E.startMatch(state,m.kind,m.kind==="cpu"?m.level:m.players.length);else E.reset(state);save();ready()};
+ if(!done()&&progress){phase="menu";$("end").hidden=false;$("end").innerHTML='<h2>Start a new game?</h2><p>Your current scorecard will be cleared. Personal records are kept.</p><button id="confirmnew" class="primary">START NEW GAME</button><button id="cancelnew">KEEP PLAYING</button>';$("confirmnew").onclick=reset;$("cancelnew").onclick=leaveMenu;lockedUI(true);return}reset()
+}
 function snapCamera(){camera.position.set(world.ball.p.x*.45,1.02,-2.05);look.set(0,.26,7.0);camera.lookAt(look)}
 function render(dt){
  let b=world.ball;ballMesh.visible=!b.removed&&phase!=="done";ballMesh.position.set(b.p.x,b.p.y,b.p.z);ballMesh.quaternion.set(b.q.x,b.q.y,b.q.z,b.q.w);ballShadow.visible=ballMesh.visible;ballShadow.position.set(b.p.x,.008,b.p.z);
  for(let i=0;i<10;i++){let o=pinMeshes[i],p=world.pins[i];o.m.visible=o.s.visible=!!p&&!p.removed;if(p&&!p.removed){o.m.position.set(p.p.x,p.p.y,p.p.z);o.m.quaternion.set(p.q.x,p.q.y,p.q.z,p.q.w);o.s.visible=p.p.z<E.PIT_START&&p.p.y>=-.04;o.s.position.set(p.p.x,.007,p.p.z)}}
- if(phase==="ready"){cameraGoal.set(b.p.x*.45,1.02,-2.05);lookGoal.set(0,.26,7)}
+ if(["ready","cpuWait","handoff","menu"].includes(phase)){cameraGoal.set(b.p.x*.45,1.02,-2.05);lookGoal.set(0,.26,7)}
  else if(world.impact<0&&!b.removed&&b.p.z<17.1){cameraGoal.set(b.p.x*.72,.66,Math.min(16.35,b.p.z-1.55));lookGoal.set(b.p.x*.35,.18,Math.min(19.3,b.p.z+4.5))}
  else{cameraGoal.set(.12,1.02,16.38);lookGoal.set(0,.18,18.76)}
  let f=1-Math.exp(-dt*(phase==="rolling"?8:5));camera.position.lerp(cameraGoal,f);look.lerp(lookGoal,f);camera.lookAt(look);renderer.render(scene,camera)
 }
-function frame(ms){now=ms/1000;let dt=last?Math.min(.06,now-last):.016;last=now;if(phase==="rolling"){acc+=dt;while(acc>=1/180&&world.phase==="rolling"){E.step(world,1/180);acc-=1/180}for(let e of world.events.splice(0)){if(e.type==="hit")noise(.13,e.volume*.23,850,.48);if(e.type==="gutter")noise(.22,.16,180,.8)}if(world.phase==="settled")finish()}if(phase==="review"&&now>=reviewAt){if(E.situation(state.game).done)endGame();else ready()}render(dt);requestAnimationFrame(frame)}
+function frame(ms){now=ms/1000;let dt=last?Math.min(.06,now-last):.016;last=now;if(phase==="cpuWait"&&now>=cpuAt)launchShot(cpuPlan.power,cpuPlan.angle,cpuPlan.spin);if(phase==="rolling"){acc+=dt;while(acc>=1/180&&world.phase==="rolling"){E.step(world,1/180);acc-=1/180}for(let e of world.events.splice(0)){if(e.type==="hit")noise(.13,e.volume*.23,850,.48);if(e.type==="gutter")noise(.22,.16,180,.8)}if(world.phase==="settled")finish()}if(phase==="review"&&now>=reviewAt){if(done())endGame();else ready(nextHandoff)}render(dt);requestAnimationFrame(frame)}
 try{
- build();$("sound").textContent=state.settings.sound?"SFX ON":"SFX OFF";$("sound").onclick=()=>{state.settings.sound=!state.settings.sound;$("sound").textContent=state.settings.sound?"SFX ON":"SFX OFF";if(state.settings.sound)sound();save()};["position","aim","spin"].forEach(k=>$(k).oninput=preview);$("bowl").onclick=()=>roll(power);$("new").onclick=()=>{if(phase==="rolling"||phase==="review")return;if(!E.situation(state.game).done&&state.game.frames.length){$("end").hidden=false;$("end").innerHTML='<h2>Start a new game?</h2><p>Your current scorecard will be cleared. Personal records are kept.</p><button id="confirmnew" class="primary">START NEW GAME</button><button id="cancelnew">KEEP PLAYING</button>';$("confirmnew").onclick=()=>{E.reset(state);save();ready()};$("cancelnew").onclick=()=>{$("end").hidden=true;lockedUI(false)};lockedUI(true);return}E.reset(state);save();ready()};
+ build();$("sound").textContent=state.settings.sound?"SFX ON":"SFX OFF";$("sound").onclick=()=>{state.settings.sound=!state.settings.sound;$("sound").textContent=state.settings.sound?"SFX ON":"SFX OFF";if(state.settings.sound)sound();save()};["position","aim","spin"].forEach(k=>$(k).oninput=preview);$("bowl").onclick=()=>roll(power);$("new").onclick=newGame;$("mode").onclick=openModes;
  host.onpointerdown=e=>{if(phase!=="ready"||gesture)return;e.preventDefault();sound();gesture={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),orig:Number($("position").value),mode:null};try{host.setPointerCapture(e.pointerId)}catch(_){}};
  host.onpointermove=e=>{if(!gesture||gesture.id!==e.pointerId||phase!=="ready")return;e.preventDefault();let dx=e.clientX-gesture.x,dy=gesture.y-e.clientY;if(!gesture.mode&&Math.max(Math.abs(dx),Math.abs(dy))>10)gesture.mode=Math.abs(dx)>Math.abs(dy)*1.6?"place":"roll";if(gesture.mode==="place"){$("position").value=clamp(gesture.orig+dx*.30,-40,40);preview()}else if(gesture.mode==="roll"){setPower(clamp(dy/Math.max(75,host.clientHeight*.42),.10,1));$("tip").textContent="RELEASE TO BOWL"}};
  host.onpointerup=e=>{if(!gesture||gesture.id!==e.pointerId)return;let g=gesture;gesture=null;let dx=e.clientX-g.x,dy=g.y-e.clientY,t=Math.max(.075,(performance.now()-g.t)/1000);if((g.mode==="roll"||!g.mode)&&dy>25){let p=clamp(.24+dy/Math.max(100,host.clientHeight*.75)*.40+dy/t/1500*.35,.18,1),steer=clamp(dx/Math.max(70,dy)*.024,-.025,.025);setPower(p);roll(p,clamp(angle()-steer,-.09,.09))}else{$("tip").textContent="Swipe up to bowl";setPower(.70)}};host.onpointercancel=()=>{gesture=null;if(phase==="ready"){$("tip").textContent="Swipe up to bowl";setPower(.70)}};window.addEventListener("blur",()=>{gesture=null;last=0});document.addEventListener("visibilitychange",()=>{last=0;gesture=null});
- ready();if(E.situation(state.game).done)endGame();window.__bowlingBoot.ready=true;window.__bowlingTest={get state(){return state},get world(){return world},get phase(){return phase},roll,preview};requestAnimationFrame(frame)
+ ready();window.__bowlingBoot.ready=true;window.__bowlingTest={get state(){return state},get world(){return world},get phase(){return phase},roll,preview};requestAnimationFrame(frame)
 }catch(e){window.__bowlingBoot.error=String(e.message||e);$("error").hidden=false;$("error").textContent="Pocket Bowling could not start. "+window.__bowlingBoot.error;console.error(e)}
 })();
