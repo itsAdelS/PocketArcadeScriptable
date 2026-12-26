@@ -1,7 +1,7 @@
 // Variables used by Scriptable.
 // icon-color: deep-green; icon-glyph: bowling-ball;
 // @pocket-arcade {"title":"Pocket Bowling","genre":"3D bowling","icon":"game"}
-// Pocket Bowling v0.3.0 — Pro Shop. Offline test cartridge.
+// Pocket Bowling v0.3.1 — Ribbon Trails. Offline test cartridge.
 // Original game, scenery, rigid-body solver and effects. Bundled Three.js from Pocket Chess.
 /*
 The MIT License
