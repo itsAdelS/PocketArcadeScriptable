@@ -6,7 +6,7 @@ const context=vm.createContext({Math,Date,console});vm.runInContext(code+"\nthis
 let seed=12;const rng=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
 const E=context.engine(rng);
 assert.equal(Object.keys(E.ships).length,12);
-assert.equal(Object.keys(E.missions).length,7);
+assert.equal(Object.keys(E.missions).length,10);
 const progression=E.initialSave();
 assert(!E.shipUnlocked(progression,"viper"));assert(!E.missionUnlocked(progression,2));
 const legacy={version:1,ship:"titan",difficulty:"CADET",bestScore:41000,bestByShip:{falcon:30000,wraith:32000,titan:41000},clears:3,flights:3,bestTime:180,bestRank:"S",last:{ship:"titan",difficulty:"CADET",score:41000,time:185,phase:"cleared",rank:"S"},reported:[]};
@@ -26,9 +26,9 @@ function sim(ship,mission,difficulty="CADET"){
  return r;
 }
 function submit(r,s){const a={type:"report",id:r.id,ship:r.ship,difficulty:r.difficulty,mission:r.mission,score:r.score,time:r.time,phase:r.phase,rank:E.rank(r)};let clears=s.clears;assert(E.report(s,a));assert(E.report(s,a));assert.equal(s.clears,clears+1);assert.equal(s.missionRecords[E.recordKey(r.mission,r.difficulty,r.ship)].bestRank,"S")}
-for(let m=1;m<=7;m++){submit(sim("falcon",m),progression);assert(E.shipUnlocked(progression,["","viper","tempest","barracuda","phantom","cyclone","inferno","eclipse"][m]));}
-for(const ship of Object.keys(E.ships))for(let m=1;m<=7;m++)if(ship!=="falcon")submit(sim(ship,m),progression);
-assert(E.shipUnlocked(progression,"sentinel"));submit(sim("titan",7,"VETERAN"),progression);assert(E.shipUnlocked(progression,"sovereign"));
+for(let m=1;m<=10;m++){submit(sim("falcon",m),progression);if(m<=7)assert(E.shipUnlocked(progression,["","viper","tempest","barracuda","phantom","cyclone","inferno","eclipse"][m]));}
+for(const ship of Object.keys(E.ships))for(let m=1;m<=10;m++)if(ship!=="falcon")submit(sim(ship,m),progression);
+assert(E.shipUnlocked(progression,"sentinel"));submit(sim("titan",10,"VETERAN"),progression);assert(E.shipUnlocked(progression,"sovereign"));
 // New special mechanics and boss movement at real engine boundaries.
 let ph=E.newRun("phantom");E.special(ph);const dec=ph.decoys[0];ph.hostile.push({x:dec.x,y:dec.y,vx:0,vy:0,kind:"orb"});E.tick(ph,.02);assert.equal(ph.hostile.length,0);assert(ph.shots.some(q=>q.kind==="pulse"));
 let se=E.newRun("sentinel");E.special(se);se.hostile.push({x:se.x+30,y:se.y,vx:0,vy:0,kind:"orb"});E.tick(se,.02);assert.equal(se.stored,1);se.absorb=.01;E.tick(se,.02);assert(se.pulse>0);assert(se.shots.some(q=>q.kind==="pulse"));
@@ -43,6 +43,17 @@ let so=E.newRun("sovereign");E.special(so);E.tick(so,.02);assert(so.overdrive>0&
 let orb=E.newRun("falcon","CADET",undefined,7);E.spawnBoss(orb);orb.boss.y=106;let oldX=orb.boss.parts[0].dx;E.tick(orb,.05);assert.notEqual(orb.boss.parts[0].dx,oldX);
 orb.boss.parts.forEach(p=>p.dead=true);orb.boss.phase=2;orb.boss.launch=0;orb.inv=0;E.tick(orb,.01);assert(orb.boss.beam&&orb.boss.beam.t<orb.boss.beam.warn);let health=orb.hp;orb.boss.beam.t=orb.boss.beam.warn+.01;orb.boss.beam.x=orb.x;E.tick(orb,.01);assert.equal(orb.hp,health-1);
 let gate2=E.initialSave();gate2.clearedMissions=[1,2,3,4,5,6,7];assert(!E.shipUnlocked(gate2,"sovereign"));gate2.missionRecords["6|CADET|falcon"]={bestRank:"S"};assert(E.shipUnlocked(gate2,"sovereign"));
+// Directional travel, drag edge reversal and preserved ship speed ratios.
+const move=(ship,x,y)=>{let r=E.newRun(ship);r.x=160;r.y=280;E.target(r,x,y);E.motion(r,.05);return {x:r.x-160,y:r.y-280}};
+let rt=move("falcon",300,280),lt=move("falcon",20,280),dn=move("falcon",160,450),up=move("falcon",160,120),diag=move("falcon",300,420);
+assert(Math.abs(rt.x-15.25)<1e-6);assert(Math.abs(rt.x+lt.x)<1e-6);assert(Math.abs(dn.y-14.75)<1e-6);assert(Math.abs(up.y+12.5)<1e-6);assert(diag.x>10&&diag.y>10&&Math.abs(diag.x-diag.y)<1e-6);
+assert(Math.abs(move("wraith",300,280).x/rt.x-E.ships.wraith.speed/E.ships.falcon.speed)<1e-6);
+let dr=E.newRun("falcon");E.dragBy(dr,999,999);assert.equal(dr.tx,304);assert.equal(dr.ty,462);dr.x=304;dr.y=462;E.dragBy(dr,-10,-10);assert(dr.tx<304&&dr.ty<462);E.motion(dr,.05);assert(dr.x<304&&dr.y<462);
+dr.x=200;dr.tx=300;E.dragBy(dr,-5,0);assert(dr.tx<200,"direction reversal must clear backlog");
+let carrier=E.newRun("falcon","CADET",undefined,8);E.spawnBoss(carrier);carrier.boss.y=114;carrier.boss.parts.forEach(p=>p.fire=100);let cat=carrier.boss.parts.find(p=>p.name.includes("CATAPULT"));cat.fire=0;E.tick(carrier,.02);assert(carrier.enemies.some(e=>e.kind==="deckfighter"&&e.y>0&&e.launchGlow>0));carrier.enemies=[];cat.dead=true;cat.fire=0;E.tick(carrier,.02);assert(!carrier.enemies.length);
+let ty=E.newRun("falcon","CADET",undefined,9);E.spawnBoss(ty);ty.boss.y=105;let escort=ty.boss.parts[0],old=escort.dx;E.tick(ty,.05);assert.notEqual(escort.dx,old);E.bossHit(ty,ty.boss,{x:ty.boss.x+escort.dx,y:ty.boss.y+escort.dy,dmg:999,hits:[]});assert(escort.dead&&ty.detach.length===1);
+let cer=E.newRun("falcon","CADET",undefined,10);E.spawnBoss(cer);cer.boss.y=110;let head=cer.boss.parts[0],before=head.dy;E.tick(cer,.05);assert.notEqual(head.dy,before);
+for(const m of [9,10]){let h=E.newRun("falcon","CADET",undefined,m);h.time=30;h.inv=0;E.tick(h,.01);assert.equal(h.hazards.length,1);let q=h.hazards[0],hp=h.hp;assert(q.t<q.warn);if(m===10){h.x=q.gap;h.tx=q.gap}else{h.x=q.x;h.tx=q.x}q.t=q.warn+.01;E.tick(h,.01);assert.equal(h.hp,m===9?hp-1:hp);E.spawnBoss(h);assert.equal(h.hazards.length,0)}
 let r=E.newRun("wraith","VETERAN");r.inv=0;r.hp=1;r.hostile.push({x:r.x,y:r.y,vx:0,vy:0,kind:"orb"});E.tick(r,.02);assert.equal(r.phase,"down");
 assert(E.report(progression,{type:"report",id:"fail",ship:"wraith",difficulty:"VETERAN",mission:1,score:0,time:3,phase:"down",rank:"—"}));assert.equal(progression.missionRecords["1|VETERAN|wraith"].bestRank,"—");
-console.log("PASS: all 84 aircraft/mission combinations, Veteran boss, legacy migration, progression gates, rank isolation, duplicate prevention and fail state.");
+console.log("PASS: all 120 aircraft/mission combinations, Veteran boss, legacy migration, progression gates, rank isolation, duplicate prevention and fail state.");
