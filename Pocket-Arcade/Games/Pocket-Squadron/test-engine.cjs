@@ -5,8 +5,8 @@ const code=src.slice(src.indexOf("function createSquadronEngine"),src.indexOf("c
 const context=vm.createContext({Math,Date,console});vm.runInContext(code+"\nthis.engine=createSquadronEngine;this.ui=squadronUI",context);
 let seed=12;const rng=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
 const E=context.engine(rng);
-assert.equal(Object.keys(E.ships).length,9);
-assert.equal(Object.keys(E.missions).length,5);
+assert.equal(Object.keys(E.ships).length,12);
+assert.equal(Object.keys(E.missions).length,7);
 const progression=E.initialSave();
 assert(!E.shipUnlocked(progression,"viper"));assert(!E.missionUnlocked(progression,2));
 const legacy={version:1,ship:"titan",difficulty:"CADET",bestScore:41000,bestByShip:{falcon:30000,wraith:32000,titan:41000},clears:3,flights:3,bestTime:180,bestRank:"S",last:{ship:"titan",difficulty:"CADET",score:41000,time:185,phase:"cleared",rank:"S"},reported:[]};
@@ -17,7 +17,7 @@ function sim(ship,mission,difficulty="CADET"){
  if(ship==="wraith")assert.equal(r.cloak,6);if(ship==="falcon")assert.equal(r.shots.length,14);if(ship==="titan")assert.equal(r.shots.length,28);if(ship==="viper")assert(r.lance>0);if(ship==="barracuda")assert.equal(r.shots.length,28);if(ship==="phantom")assert.equal(r.decoys.length,2);if(ship==="cyclone")assert.equal(r.spin,6);if(ship==="sentinel")assert.equal(r.absorb,4);
  let i=0;
  while(r.phase==="playing"&&i++<60*620){
-   r.inv=100;const b=r.boss;if(b){const p=b.phase===1?b.parts.find(p=>!p.dead):null;E.target(r,b.x+(p?p.dx:0),E.H-45)}else{const enemy=r.enemies.find(e=>!e.dead);if(enemy)E.target(r,enemy.x,E.H-40)}
+   r.inv=100;const b=r.boss;if(b){const p=b.phase===1?b.parts.find(p=>!p.dead):null;E.target(r,b.x+(p?p.dx:0),ship==="inferno"?Math.max(220,b.y+(p?p.dy:0)+80):E.H-45)}else{const enemy=r.enemies.find(e=>!e.dead);if(enemy)E.target(r,enemy.x,E.H-40)}
    if(r.charge>=1)E.special(r);E.tick(r,1/60);
    assert(Number.isFinite(r.score)&&r.shots.length<=520&&r.hostile.length<=300);
  }
@@ -26,9 +26,9 @@ function sim(ship,mission,difficulty="CADET"){
  return r;
 }
 function submit(r,s){const a={type:"report",id:r.id,ship:r.ship,difficulty:r.difficulty,mission:r.mission,score:r.score,time:r.time,phase:r.phase,rank:E.rank(r)};let clears=s.clears;assert(E.report(s,a));assert(E.report(s,a));assert.equal(s.clears,clears+1);assert.equal(s.missionRecords[E.recordKey(r.mission,r.difficulty,r.ship)].bestRank,"S")}
-for(let m=1;m<=5;m++){submit(sim("falcon",m),progression);assert(E.shipUnlocked(progression,["","viper","tempest","barracuda","phantom","cyclone"][m]));}
-for(const ship of Object.keys(E.ships))for(let m=1;m<=5;m++)if(ship!=="falcon")submit(sim(ship,m),progression);
-assert(E.shipUnlocked(progression,"sentinel"));submit(sim("titan",5,"VETERAN"),progression);
+for(let m=1;m<=7;m++){submit(sim("falcon",m),progression);assert(E.shipUnlocked(progression,["","viper","tempest","barracuda","phantom","cyclone","inferno","eclipse"][m]));}
+for(const ship of Object.keys(E.ships))for(let m=1;m<=7;m++)if(ship!=="falcon")submit(sim(ship,m),progression);
+assert(E.shipUnlocked(progression,"sentinel"));submit(sim("titan",7,"VETERAN"),progression);assert(E.shipUnlocked(progression,"sovereign"));
 // New special mechanics and boss movement at real engine boundaries.
 let ph=E.newRun("phantom");E.special(ph);const dec=ph.decoys[0];ph.hostile.push({x:dec.x,y:dec.y,vx:0,vy:0,kind:"orb"});E.tick(ph,.02);assert.equal(ph.hostile.length,0);assert(ph.shots.some(q=>q.kind==="pulse"));
 let se=E.newRun("sentinel");E.special(se);se.hostile.push({x:se.x+30,y:se.y,vx:0,vy:0,kind:"orb"});E.tick(se,.02);assert.equal(se.stored,1);se.absorb=.01;E.tick(se,.02);assert(se.pulse>0);assert(se.shots.some(q=>q.kind==="pulse"));
@@ -37,6 +37,12 @@ let train=E.newRun("falcon","CADET",undefined,4);E.spawnBoss(train);train.boss.y
 let kr=E.newRun("falcon","CADET",undefined,5);E.spawnBoss(kr);kr.boss.y=103;const px=kr.boss.parts[0].dx;for(let i=0;i<20;i++)E.tick(kr,.05);assert.notEqual(kr.boss.parts[0].dx,px);
 kr.boss.parts.forEach(p=>p.dead=true);kr.boss.phase=2;kr.boss.age=0;E.tick(kr,.01);assert(kr.boss.armorClosed);let hp=kr.boss.hp;E.bossHit(kr,kr.boss,{x:kr.boss.x,y:kr.boss.y,dmg:10,hits:[]});assert.equal(kr.boss.hp,hp);kr.boss.age=2;E.tick(kr,.01);assert(!kr.boss.armorClosed);E.bossHit(kr,kr.boss,{x:kr.boss.x,y:kr.boss.y,dmg:10,hits:[]});assert.equal(kr.boss.hp,hp-10);
 let gate=E.initialSave();gate.clearedMissions=[1,2,3,4,5];assert(E.shipUnlocked(gate,"cyclone"));assert(!E.shipUnlocked(gate,"sentinel"));gate.missionRecords["4|CADET|falcon"]={bestRank:"S"};assert(E.shipUnlocked(gate,"sentinel"));
+let inf=E.newRun("inferno");assert(E.special(inf));assert(inf.shots.filter(q=>q.kind==="plasma").length===21);assert(inf.nova>0);
+let ec=E.newRun("eclipse");E.special(ec);assert(ec.solarCharge>0);for(let i=0;i<20;i++)E.tick(ec,.05);assert(ec.solar>0);
+let so=E.newRun("sovereign");E.special(so);E.tick(so,.02);assert(so.overdrive>0&&["rail","heavy","missile"].every(k=>so.shots.some(q=>q.kind===k)));
+let orb=E.newRun("falcon","CADET",undefined,7);E.spawnBoss(orb);orb.boss.y=106;let oldX=orb.boss.parts[0].dx;E.tick(orb,.05);assert.notEqual(orb.boss.parts[0].dx,oldX);
+orb.boss.parts.forEach(p=>p.dead=true);orb.boss.phase=2;orb.boss.launch=0;orb.inv=0;E.tick(orb,.01);assert(orb.boss.beam&&orb.boss.beam.t<orb.boss.beam.warn);let health=orb.hp;orb.boss.beam.t=orb.boss.beam.warn+.01;orb.boss.beam.x=orb.x;E.tick(orb,.01);assert.equal(orb.hp,health-1);
+let gate2=E.initialSave();gate2.clearedMissions=[1,2,3,4,5,6,7];assert(!E.shipUnlocked(gate2,"sovereign"));gate2.missionRecords["6|CADET|falcon"]={bestRank:"S"};assert(E.shipUnlocked(gate2,"sovereign"));
 let r=E.newRun("wraith","VETERAN");r.inv=0;r.hp=1;r.hostile.push({x:r.x,y:r.y,vx:0,vy:0,kind:"orb"});E.tick(r,.02);assert.equal(r.phase,"down");
 assert(E.report(progression,{type:"report",id:"fail",ship:"wraith",difficulty:"VETERAN",mission:1,score:0,time:3,phase:"down",rank:"—"}));assert.equal(progression.missionRecords["1|VETERAN|wraith"].bestRank,"—");
-console.log("PASS: all 45 aircraft/mission combinations, Veteran boss, legacy migration, progression gates, rank isolation, duplicate prevention and fail state.");
+console.log("PASS: all 84 aircraft/mission combinations, Veteran boss, legacy migration, progression gates, rank isolation, duplicate prevention and fail state.");
