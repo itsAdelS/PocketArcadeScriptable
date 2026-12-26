@@ -1,4 +1,4 @@
-# Pocket Bowling — Pro Shop (v0.3.0)
+# Pocket Bowling — Ribbon Trails (v0.3.1)
 An original offline 3D bowling cartridge for Pocket Arcade V2.2. This feature-branch release adds the Pro Shop and replay; please test on iPhone before official promotion.
 
 - Adjust PLACE (horizontal starting point), AIM (degrees) and SPIN (left/right hook). Drag sideways across the lane to reposition the ball. Swipe upward to release; swipe distance and speed affect power, and horizontal release direction adds a small steering angle. Alternatively tap BOWL for a fixed 70% starting power.
@@ -8,6 +8,11 @@ An original offline 3D bowling cartridge for Pocket Arcade V2.2. This feature-br
 - Native local two-slot save pair: `pocket-arcade-game-pocket-bowling-v1-0.json`, `pocket-arcade-game-pocket-bowling-v1-1.json`. Each write is verified. No launcher or Museum changes.
 - Planned after device approval: spare practice and further visual/physics polish.
 
+## v0.3.1 — Ribbon Trails
+- Replaced separate sphere particles with continuous indexed mesh strips, tapered ends, a soft alpha mask and additive glow. The narrow bright core and two crossed ribbons create a flowing volume behind the ball; Prism changes color along the path.
+- The trail follows real ball positions, uses fixed-size reusable buffers, clips to a short path and fades as it ages. No changes to physics, equipment unlocks or local save schema. CPU/None remain trail-free; the replay remains unchanged.
+- Geometry and lifecycle verified in the mocked renderer using real Three.js buffer meshes. Actual mobile WebGL appearance awaits device testing.
+ 
 ## v0.3.0 — Pro Shop
 - Shop button and in-mode menu, with compact equipment carousel, locked-item requirements, and scrollable achievement list. No purchases, currency, or network required.
 - 24 balls have varied mass, hook and aim response; house ball retains original physics. CPU uses the original house ball while humans share the selected equipment in local play.
