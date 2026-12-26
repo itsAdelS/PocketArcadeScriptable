@@ -9,12 +9,12 @@
       "icon": "game",
       "entry": "pocketBowling.js",
       "kind": "game",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "developer": "Adel Sliman",
-      "description": "Classic Lanes, full ten-frame bowling, physics-driven CPU rivals, 2–4 player pass-and-play, swipe release, spin, kickbacks and offline career records.",
-      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/6b005cb417a326b136f6da9b1b75282dd369a9ab/Pocket-Arcade/Games/Pocket-Bowling/pocketBowling.js",
-      "blob": "ed5b30f447af8f9f77984627ef20a8655efd8718",
-      "bytes": 753878
+      "description": "Six modeled alleys, 24 balls with physical attributes, 8 pin sets, 10 trails, 30 achievements, strike replays and solo/CPU/local bowling. Offline.",
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/c0d9d815ef5eb424718fb429a4f1ae37f395d8d4/Pocket-Arcade/Games/Pocket-Bowling/pocketBowling.js",
+      "blob": "880472dc010392a0d1ceb16fe8e428186cdfb87d",
+      "bytes": 779766
     }
   ]
 }
