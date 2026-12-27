@@ -1,4 +1,4 @@
-# Pocket Knight: The Hollow Crown v0.1.0 — The Silent Gate
+# Pocket Knight: The Hollow Crown v0.1.1 — The Silent Gate
 
 A standalone/offline Scriptable development cartridge. Not a finished full campaign. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
 
@@ -32,3 +32,6 @@ They rotate validated revision records and retain the latest valid record if one
 4. Rest at a shrine; confirm saved, close and reopen, verify checkpoint and mapping.
 5. Cross the causeway and Royal Approach pits, defeat the Gatewarden, restart and confirm completion.
 6. Test via Pocket Arcade's trusted folder launch and Save & return after standalone tests.
+
+## v0.1.1 — Movement and collision polish
+Directional knight silhouette and articulated walk/jump poses, forward sword stance and refined slash arc. Variable jump gravity, smoother air steering, increased height, coyote time and jump buffer. Low obstacles now use explicit drawn masonry blocks; upper ledges retain open clearance. Camera and parallax layers use coherent integer offsets with fixed architectural identities. Roll and Gatewarden combat stats/timing remain unchanged.
