@@ -79,7 +79,7 @@ function create({view,source,title,entryPath,fm,NativeTimer,importer,sleep:provi
  }
  class GameTimer{
   constructor(){insist();const t=new NativeTimer();timers.add(t);return t}
-  static schedule(ms,repeats,fn){insist();const t=NativeTimer.schedule(ms,repeats,()=>{if(active)fn()});timers.add(t);return t}
+  static schedule(ms,repeats,fn){insist();const t=NativeTimer.schedule(ms,repeats,()=>{if(!active)return;try{Promise.resolve(fn()).catch(e=>{if(active){error=String(e.message||e);finish('error')}})}catch(e){if(active){error=String(e.message||e);finish('error')}}});timers.add(t);return t}
  }
  class GameView{
   constructor(){insist();if(primary)throw Error('Seamless mode supports one cartridge WebView. Use classic launch for this cartridge.');primary=true}
@@ -88,8 +88,10 @@ function create({view,source,title,entryPath,fm,NativeTimer,importer,sleep:provi
   async loadFile(path){await serial(()=>view.loadFile(path));await this.after()}
   async loadURL(){throw Error('Network WebViews are not supported in seamless mode. Use classic launch.')}
   async loadRequest(){throw Error('Network WebViews are not supported in seamless mode. Use classic launch.')}
-  get shouldAllowRequest(){return view.shouldAllowRequest}
-  set shouldAllowRequest(fn){insist();view.shouldAllowRequest=fn}
+  // Native request handlers belong to the lifetime of the real WebView.
+  // Never assign null (or a cartridge callback) to the shared native view.
+  get shouldAllowRequest(){return undefined}
+  set shouldAllowRequest(_fn){throw Error('Custom navigation handlers require classic launch.')}
   async evaluateJavaScript(code,callback=false){
    insist();
    if(!callback)return raw(code,false);
@@ -129,7 +131,7 @@ function create({view,source,title,entryPath,fm,NativeTimer,importer,sleep:provi
    unsafe=unsafe||queued>0||(!completed&&!closed);
    return {reason,error,reusable:!closed&&!unsafe,closed,save:'best-effort'};
   }catch(e){error=String(e.message||e);finish('error');return {reason,error,reusable:!closed&&queued===0,closed,save:'best-effort'}}
-  finally{stopGameTimers();for(const t of hostTimers)try{t.invalidate()}catch(_){}hostTimers.clear();try{view.shouldAllowRequest=null}catch(_){}}
+  finally{stopGameTimers();for(const t of hostTimers)try{t.invalidate()}catch(_){}hostTimers.clear()}
  }
  return {run,stop,get pending(){return queued}};
 }

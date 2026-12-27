@@ -2,16 +2,17 @@
 
 This is a **backwards-compatible launcher**. The original Pocket Arcade script and individual games remain unchanged. The goal is a gradual, backwards-compatible transition to an organized cartridge library.
 
-## V2.3 alpha device test
+## V2.3 alpha 2 device test
 
 Inspired by DarthQuintus's folder-launcher and shared-WebView bridge proposal (PR #26). Credit and contributor history are recorded in the repository's contributor.md.
 
 - Back up via System / Saves before testing, and keep a copy of the stable V2.2 launcher.
 - Install this alpha in place of the existing V2 script (same name). No cartridge source or save migrations are required.
 - Menu → System / Settings → Seamless runtime: On. It is off by default.
+- The primary button follows the highlighted cartridge: PLAY, CONTINUE for the last played game, or QUEUED when waiting for Done. Selecting another game lets you replace the queued launch without changing last-played history.
 - Select an already trusted folder cartridge; it should open inside the existing Scriptable WebView, without tapping Done. New or changed builds use the normal queue and native trust approval on their first run.
 - Tap the small left-edge tab to open the in-game system overlay, then choose Continue playing or Save & return to library. The latter gives the cartridge's usual save bridge a chance to flush; it cannot guarantee unsaved progress. Native Done exits the launcher in seamless mode.
-- Test callback-driven games and timer-polled games, repeated launches, offline play, and existing saves. Disable Seamless for unsupported cartridges (including those with multiple WebViews), or restore V2.2 if necessary. Widget shortcuts, standalone launches, and migration verification retain classic launch.
+- Test callback-driven games and timer-polled games, repeated launches, offline play, and existing saves. Disable Seamless for unsupported cartridges (including those with multiple WebViews or custom native navigation handlers), or restore V2.2 if necessary. Widget shortcuts, standalone launches, and migration verification retain classic launch.
 - This is an opt-in device-test candidate, not a security sandbox or a stable release. Existing exact-source approval remains mandatory; no automatic new-code execution is added. Native WebView behavior still needs verification on iPhone.
 
 ## Install V2 on iPhone

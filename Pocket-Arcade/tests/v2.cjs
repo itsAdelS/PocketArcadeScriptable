@@ -41,7 +41,7 @@ const box=vm.createContext({document:doc,window:{},console});vm.runInContext(pag
 assert.equal(ids.games.children.length,19);ids.games.children[0].onclick({preventDefault(){}});let a=JSON.parse(box.window.takeAction());assert.equal(a.type,'launchAfterClose');assert.equal(box.window.takeAction(),'');box.window.receive({games:games.map(V2.publicGame),scripts:[],last:null,queuedLaunch:a.script,warnings:[]},'launchAfterClose','');assert.match(ids.status.textContent,/Tap Done/);
 const gameModels=games.map(g=>V2.publicGame(g,{favorites:['cart:rift-hopper'],trust:{}}));
 box.window.receive({games:gameModels,scripts:[],last:'cart:rift-hopper',queuedLaunch:null,warnings:[]},'cancelLaunch','');
-assert.match(ids.resume.textContent,/Rift Hopper/);ids.resume.onclick();assert.equal(JSON.parse(box.window.takeAction()).script,'cart:rift-hopper');
+assert.match(ids.resume.textContent,/PLAY · Community Test/);vm.runInContext("select(visibleGames().findIndex(g=>g.script==='cart:rift-hopper'))",box);assert.match(ids.resume.textContent,/CONTINUE · Rift Hopper/);ids.resume.onclick();assert.equal(JSON.parse(box.window.takeAction()).script,'cart:rift-hopper');
 box.window.receive({games:gameModels,scripts:[],last:'cart:rift-hopper',queuedLaunch:null,warnings:[]},'cancelLaunch','');
 ids.favorite.onclick();assert.equal(JSON.parse(box.window.takeAction()).type,'favorite');
 box.window.receive({games:gameModels,scripts:[],last:'cart:rift-hopper',queuedLaunch:null,warnings:[]},'favorite','');ids.systemOpen.onclick();ids.backup.onclick();assert.equal(JSON.parse(box.window.takeAction()).type,'backup');

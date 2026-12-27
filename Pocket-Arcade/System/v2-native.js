@@ -174,8 +174,8 @@ function seamlessSource(request){
 async function showLibrary(openPage=null){
  let pending=null,closed=false,busy=false,timer=null,path=null,inFlight=null,activeRuntime=null,blocked=false,libraryVisible=true;
  const view=new WebView();
- async function loadLibrary(page=null){
-  const encoded=JSON.stringify(snapshot(null,page)).replace(/</g,'\\u003c'),html=PAGE.replace('__V2_BOOT__',()=>encoded);
+ async function loadLibrary(page=null,openStatus=''){
+  const encoded=JSON.stringify({...snapshot(null,page),openStatus}).replace(/</g,'\\u003c'),html=PAGE.replace('__V2_BOOT__',()=>encoded);
   try{if(!path)path=local.joinPath(local.temporaryDirectory(),'pocket-arcade-v2-'+Date.now()+'.html');local.writeString(path,html);await view.loadFile(path)}
   catch(_){await view.loadHTML(html)}
   libraryVisible=true;
@@ -220,8 +220,11 @@ async function showLibrary(openPage=null){
        if(closed||result.closed)return;
        if(!result.reusable){blocked=true;console.log('Seamless runtime could not drain. Close using Scriptable Done.');return}
        if(result.reason==='return'||result.reason==='finished')noteVerified(candidate.g,candidate.source);
-       refresh();await loadLibrary();action={type:'seamlessReturn'};
-       feedback=result.error?'Seamless launch stopped: '+result.error+' · Turn Seamless off to use classic launch.':'Returned to library · latest cartridge checkpoint retained.';
+       feedback=result.error?'Seamless launch stopped: '+result.error+' · Turn Seamless off to use classic launch.':'Returned to library · cartridge save drain finished.';
+       refresh();await loadLibrary(null,feedback);
+       // The fresh page already contains the complete snapshot. Do not send an
+       // extra native evaluation immediately after navigating the shared view.
+       action=null;
       }
      }
     }else{

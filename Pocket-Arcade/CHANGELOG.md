@@ -1,5 +1,12 @@
 # Pocket Arcade V2 changelog
 
+## 2.3.0-alpha.2 — Device-test fixes
+
+- Never clear the shared native WebView request callback with null; custom request handlers require classic launch.
+- Return loads the library snapshot and status together, avoiding an extra native evaluation immediately after navigation.
+- Primary cartridge button follows highlighted selection and distinguishes Play, Continue and Queued. Queueing does not overwrite last-played history.
+- Device retest required; cartridge sources and saves unchanged.
+
 ## 2.3.0-alpha.1 — Seamless runtime (experimental)
 
 - Shared native WebView for the library and previously trusted folder cartridges, inspired by DarthQuintus's proposal in PR #26.

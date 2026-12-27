@@ -10,7 +10,8 @@ class Timer{
  }
 }
 class View{
- constructor(){this.active=0;this.max=0;this.loads=0}
+ constructor(){this.active=0;this.max=0;this.loads=0;this.handlerWrites=0}
+ set shouldAllowRequest(fn){this.handlerWrites++;if(typeof fn!=='function')throw TypeError('null is not an object')}
  async loadHTML(type){this.loads++;this.type=type;const w={nextAction(cb){w.waiter=cb},ack(){trace.push('ack')},getSave(){return 42}};this.w=w;this.ctx=vm.createContext({window:w,setTimeout,clearTimeout});}
  async evaluateJavaScript(code,cb){
   this.active++;this.max=Math.max(this.active,this.max);
@@ -29,9 +30,10 @@ const view=new View();
 function runtime(source){return S.create({view,source,title:'Test',entryPath:'/test.js',fm:{},NativeTimer:Timer,sleep:ms=>wait(Math.min(ms,100)),drainMs:40,callbackMs:20})}
 (async()=>{
  new Function(S.TAB);new Function(S.SUSPEND);
- let r=await runtime(callback).run();assert.equal(r.reason,'return');assert.equal(r.reusable,true);assert.deepEqual(trace,['saved','ack','cleanup']);assert.equal(view.max,1);
- r=await runtime(polling).run();assert.equal(r.reason,'return');assert.equal(r.reusable,true);assert.ok(trace.includes(42));assert.ok(trace.includes('poll cleanup'));assert.equal(timerHandles.size,0);const n=trace.length;await wait(20);assert.equal(trace.length,n);assert.equal(view.loads,2);assert.equal(view.max,1);
+ let r=await runtime(callback).run();assert.equal(r.reason,'return');assert.equal(r.reusable,true);assert.deepEqual(trace,['saved','ack','cleanup']);assert.equal(view.max,1);assert.equal(view.handlerWrites,0);
+ r=await runtime(polling).run();assert.equal(r.reason,'return');assert.equal(r.reusable,true);assert.ok(trace.includes(42));assert.ok(trace.includes('poll cleanup'));assert.equal(timerHandles.size,0);const n=trace.length;await wait(20);assert.equal(trace.length,n);assert.equal(view.loads,2);assert.equal(view.max,1);assert.equal(view.handlerWrites,0);
  r=await runtime('const v=new WebView();const other=new WebView();').run();assert.equal(r.reason,'error');assert.match(r.error,/one cartridge WebView/);
+ r=await runtime('const v=new WebView();v.shouldAllowRequest=()=>true;').run();assert.equal(r.reason,'error');assert.match(r.error,/navigation handlers/);assert.equal(view.handlerWrites,0);
  const cand={enabled:true,state:{},game:{mode:'folder'},standalone:false,ready:true,source:'x',digest:'approved',matches:(_s,_g,d)=>d==='approved'};
  assert.equal(S.trustedCandidate(cand),true);for(const change of [{enabled:false},{standalone:true},{ready:false},{digest:'changed'},{source:''},{game:{mode:'standalone'}}])assert.equal(S.trustedCandidate({...cand,...change}),false);
  console.log('PASS callback exit, late save + acknowledgement, polling drain, timer cleanup, repeated shared view, single native evaluation, unsupported second view, exact trust gate');
