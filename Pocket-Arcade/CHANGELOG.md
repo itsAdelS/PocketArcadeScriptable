@@ -1,5 +1,12 @@
 # Pocket Arcade V2 changelog
 
+## 2.3.0-rc.1 — Console boot sequence
+
+- Offline, five-piece pixel-art Scriptable emblem assembly, Pocket Arcade pixel wordmark, and fade into the library. Skippable, Reduce Motion aware, and shown once per normal launcher invocation.
+- Seamless launch defaults on when no explicit choice is saved; previously saved Off settings remain respected. Classic launch and exact-source trust checks remain.
+- Alpha 2 passed physical iPhone checks. RC1 boot animation and default preference require final device verification. Original shared-WebView concept credited to DarthQuintus (PR #26).
+- No cartridge source, save format, download or migration changes.
+
 ## 2.3.0-alpha.2 — Device-test fixes
 
 - Never clear the shared native WebView request callback with null; custom request handlers require classic launch.

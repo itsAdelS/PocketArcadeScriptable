@@ -1,28 +1,29 @@
-# Pocket Arcade 2.3 alpha — Experimental seamless runtime
+# Pocket Arcade 2.3 — Release candidate 1
 
 This is a **backwards-compatible launcher**. The original Pocket Arcade script and individual games remain unchanged. The goal is a gradual, backwards-compatible transition to an organized cartridge library.
 
-## V2.3 alpha 2 device test
+## V2.3 release candidate device test
 
 Inspired by DarthQuintus's folder-launcher and shared-WebView bridge proposal (PR #26). Credit and contributor history are recorded in the repository's contributor.md.
 
 - Back up via System / Saves before testing, and keep a copy of the stable V2.2 launcher.
-- Install this alpha in place of the existing V2 script (same name). No cartridge source or save migrations are required.
-- Menu → System / Settings → Seamless runtime: On. It is off by default.
+- Install this release candidate in place of the existing V2 script (same name). No cartridge source or save migrations are required.
+- The offline startup sequence assembles a pixel-art Scriptable emblem and Pocket Arcade title, then fades into the menu in about three seconds. Tap or press any key to skip; Reduce Motion presents a brief static logo. It plays only once per normal launcher invocation, never when returning from a game or on direct widget shortcuts.
+- Seamless runtime is on by default when no explicit preference exists. System / Settings → Seamless launch can turn it off; previously saved Off choices remain respected.
 - The primary button follows the highlighted cartridge: PLAY, CONTINUE for the last played game, or QUEUED when waiting for Done. Selecting another game lets you replace the queued launch without changing last-played history.
 - Select an already trusted folder cartridge; it should open inside the existing Scriptable WebView, without tapping Done. New or changed builds use the normal queue and native trust approval on their first run.
 - Tap the small left-edge tab to open the in-game system overlay, then choose Continue playing or Save & return to library. The latter gives the cartridge's usual save bridge a chance to flush; it cannot guarantee unsaved progress. Native Done exits the launcher in seamless mode.
 - Test callback-driven games and timer-polled games, repeated launches, offline play, and existing saves. Disable Seamless for unsupported cartridges (including those with multiple WebViews or custom native navigation handlers), or restore V2.2 if necessary. Widget shortcuts, standalone launches, and migration verification retain classic launch.
-- This is an opt-in device-test candidate, not a security sandbox or a stable release. Existing exact-source approval remains mandatory; no automatic new-code execution is added. Native WebView behavior still needs verification on iPhone.
+- Alpha 2 passed the maintainer’s physical iPhone checks. RC1 adds the boot animation and the default preference change; those additions still need physical device verification. This is not a security sandbox. Existing exact-source approval remains mandatory; no automatic new-code execution is added.
 
 ## Install V2 on iPhone
 
 1. Install Scriptable. Open [pocketArcadeV2.js](pocketArcadeV2.js), select Raw, and copy the entire script into a new Scriptable script named **Pocket Arcade V2**. If upgrading from the beta or release candidate, replace only that script's contents. Leave V1 and individual game scripts installed until you verify their folder counterparts.
 2. Run Pocket Arcade V2. First-time users can install from the Cartridge Store or use the Migration Assistant. Existing users skip setup. The store automatically creates the local game folders and manifests; the GitHub ZIP is optional.
-3. Select a folder cartridge and press A/Start. Tap Scriptable's Done button when the launch is queued. Choose Trust this version, Run once, or Cancel. Changed code requires new trust. Close the game with Done to return.
+3. Select a folder cartridge and press A/Start. A compatible, already approved cartridge opens seamlessly. If the launch is queued, tap Scriptable's Done button and choose Trust this version, Run once, or Cancel if prompted. Changed code requires new trust. Use the in-game Pocket Arcade tab to return from seamless mode; use Done in classic mode.
 4. For existing standalone games, Menu → Run standalone is available when installed. Configure a Scriptable widget targeting Pocket Arcade V2 if desired.
 
-The launcher does not automatically execute downloaded or discovered third-party code. Hosted games execute with normal Scriptable privileges and are not sandboxed. Only run code you trust. The release candidate passed all 21 reported iPhone device checks; the stable build promotes that tested behavior with version and documentation changes only.
+The launcher does not automatically execute downloaded or discovered third-party code. Hosted games execute with normal Scriptable privileges and are not sandboxed. Only run code you trust. The original V2 stable release passed all 21 reported iPhone device checks; V2.3 Alpha 2 also passed the maintainer’s seamless runtime and save checks.
 
 ## Diagnostics and release verification
 

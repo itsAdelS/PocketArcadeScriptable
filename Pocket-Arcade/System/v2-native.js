@@ -171,17 +171,17 @@ function seamlessSource(request){
   return Seamless.trustedCandidate({enabled:true,state:record.state,game:g,standalone:false,ready,source,digest,matches:V2.matchesTrust})?{g,source,digest}:null;
  }catch(_){return null}
 }
-async function showLibrary(openPage=null){
+async function showLibrary(openPage=null,showBoot=false){
  let pending=null,closed=false,busy=false,timer=null,path=null,inFlight=null,activeRuntime=null,blocked=false,libraryVisible=true;
  const view=new WebView();
- async function loadLibrary(page=null,openStatus=''){
-  const encoded=JSON.stringify({...snapshot(null,page),openStatus}).replace(/</g,'\\u003c'),html=PAGE.replace('__V2_BOOT__',()=>encoded);
+ async function loadLibrary(page=null,openStatus='',boot=false){
+  const encoded=JSON.stringify({...snapshot(null,page),openStatus,showBoot:boot}).replace(/</g,'\\u003c'),html=PAGE.replace('__V2_BOOT__',()=>encoded);
   try{if(!path)path=local.joinPath(local.temporaryDirectory(),'pocket-arcade-v2-'+Date.now()+'.html');local.writeString(path,html);await view.loadFile(path)}
   catch(_){await view.loadHTML(html)}
   libraryVisible=true;
  }
  try{
-  await loadLibrary(openPage);
+  await loadLibrary(openPage,'',showBoot);
   const presentedAt=Date.now(),presenting=view.present(true);
   const poll=async()=>{
    if(closed||busy||blocked||Beta.prefs(record.state).seamless&&Date.now()-presentedAt<Seamless.OPEN_MS)return;busy=true;
@@ -247,7 +247,7 @@ else{
  try{
   const requested=typeof args!=='undefined'&&args.queryParameters?.arcadeCart;
   let keep=true;if(requested&&games.some(g=>g.script===requested))keep=await runCartridge({key:requested,standalone:false});
-  let openPage=firstBoot&&!requested?'welcome':null;while(keep){refresh();if(openPage==='migration')scanMigration();const request=await showLibrary(openPage);openPage=null;if(!request)break;if(request.operation==='restore'){await restoreBackup();continue}if(['migrationArchive','migrationRestore'].includes(request.operation)){await migrationAfterClose(request);openPage='migration';continue}keep=await runCartridge(request);if(request.migrationTest){migrationStatus='Folder test ended. Confirm your saved progress before archiving.';openPage='migration'}}
+  let openPage=firstBoot&&!requested?'welcome':null,showBoot=!requested;while(keep){refresh();if(openPage==='migration')scanMigration();const request=await showLibrary(openPage,showBoot);showBoot=false;openPage=null;if(!request)break;if(request.operation==='restore'){await restoreBackup();continue}if(['migrationArchive','migrationRestore'].includes(request.operation)){await migrationAfterClose(request);openPage='migration';continue}keep=await runCartridge(request);if(request.migrationTest){migrationStatus='Folder test ended. Confirm your saved progress before archiving.';openPage='migration'}}
  }catch(e){await notice('Pocket Arcade V2',String(e.message||e))}
  Script.complete()
 }
