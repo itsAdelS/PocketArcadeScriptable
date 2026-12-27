@@ -1,0 +1,34 @@
+# Pocket Knight: The Hollow Crown v0.1.0 — The Silent Gate
+
+A standalone/offline Scriptable development cartridge. Not a finished full campaign. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
+
+## Controls (physical Xbox-style layout)
+- Left stick / D-pad left-right: movement.
+- A (bottom): jump; hold for full height.
+- X (left): sword slash, including airborne.
+- B (right): dodge roll.
+- Y (top): timed parry; at a shrine, heal and save instead.
+- Menu/start: pause. View/select: map. Touch equivalents on screen.
+- Keyboard: arrows or A/D movement, Space jump, Z slash, X roll, C parry; Esc pause, M map.
+
+Controller discovery uses the browser Gamepad API. Default A/X/B/Y indices are 0/2/1/3 (standard physical position), and controller setup displays the reported button indices. If needed, open PAD → Calibrate, release all buttons, then press A, X, B, Y one at a time. Mapping is saved locally. Touch controls can be hidden manually while playing with a pad. iOS WebView support and the physical controller must still be tested on-device.
+
+## Gameplay
+Six connected rooms: Silent Gate, Broken Causeway, Bell Tower, Pilgrim’s Rest, Royal Approach and Gatewarden. Use jumps and platforms to cross gaps; slash enemies and barrels, watch enemy telegraphs, time parries and roll through danger. The Gatewarden alternates windups, lunges and shockwaves, with faster attacks below half health. Defeating it records completion; the right exit loops back to the start.
+
+Three separate checkpoint slots. The initial checkpoint, resting with Y at a shrine, and boss completion autosave. Ordinary room traversal is not a checkpoint; on death or restart the last saved location is restored. No soundtrack in this build. Future regions, equipment, abilities and RPG progression are not yet included.
+
+Saves use the existing Pocket Arcade reserved local filename namespace:
+`pocket-arcade-game-pocket-knight-v1-0.json` and `pocket-arcade-game-pocket-knight-v1-1.json`.
+They rotate validated revision records and retain the latest valid record if one is corrupt. No iCloud or network dependency.
+
+## Build and tests
+`node build.cjs` assembles the native wrapper, engine, art and interface in one script. `node test-engine.cjs`, `node test-native.cjs`, and `node test-ui-mock.cjs` passed. Canvas renderer checked across all six rooms. The real-browser test file requires a working Chromium installation; the current environment lacked the Chromium binary, so actual mobile viewport and Bluetooth compatibility remain unverified. `preview.html` is generated for local browser preview, using browser localStorage instead of the Scriptable native save bridge.
+
+## Device checklist
+1. Run in Scriptable, pick slot 1, verify touch controls are not behind native Share/Done buttons.
+2. Pair controller in Settings; press a button to wake it. Open PAD, verify reported indices and calibrate only if required.
+3. Try jump + movement, aerial attack, dodge and parry; check landscape and portrait.
+4. Rest at a shrine; confirm saved, close and reopen, verify checkpoint and mapping.
+5. Cross the causeway and Royal Approach pits, defeat the Gatewarden, restart and confirm completion.
+6. Test via Pocket Arcade's trusted folder launch and Save & return after standalone tests.
