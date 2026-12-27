@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "product": "pocket-arcade-firmware",
+  "channel": "preview",
+  "version": "2.3.0-rc.3",
+  "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/0df7188eaf7072f2f711e5d6bd70372b7de9830b/Pocket-Arcade/pocketArcadeV2.js",
+  "bytes": 215586,
+  "blob": "2f5bd346f2ece61caff4525b813cc2348c1cb53f",
+  "sha256": "2a5d5aaae57d92af9aaf0e71f92a386cb0706cac2f239ad7058d297f26e373f5",
+  "notes": "Firmware transport verification: same RC2 gameplay and boot sequence, version labels updated to RC3. Confirm restart and rollback."
+}
