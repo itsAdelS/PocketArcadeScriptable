@@ -9,12 +9,12 @@
       "icon": "game",
       "entry": "pocketKnight.js",
       "kind": "game",
-      "version": "0.3.3",
+      "version": "0.4.0",
       "developer": "Adel Sliman",
-      "description": "The Hollow Crown: twelve interconnected rooms, dynamic kingdom atlas, hidden exits and item tracking, widescreen controls, directional combat, Gale Step, bosses, equipment, gold armor and local checkpoints.",
-      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/3684ada848da1de9aaf2f633677cb54f2a765a5a/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
-      "blob": "3c5618408709733ed16d3618c0e022120ad57cad",
-      "bytes": 215920
+      "description": "The Hollow Crown: 17 interconnected rooms, Sunken Crypts, Drowned Regent, Gravefall, three secret wings, directional combat, dynamic atlas, gear, gold armor and local checkpoints.",
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/bce41fce6b5387253fb42c3aca5fff184175e9a3/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
+      "blob": "44003380fbccf655c0159604e38852781604ac4b",
+      "bytes": 237224
     }
   ]
 }
