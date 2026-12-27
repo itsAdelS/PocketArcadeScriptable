@@ -6,7 +6,7 @@
   "icon": "game",
   "entry": "pocketKnight.js",
   "kind": "game",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "developer": "Adel Sliman",
-  "description": "The Hollow Crown: ten connected rooms, two major bosses, three-hit combos, aerial strikes, equipment, levels, three checkpoint slots, controller mapping and an original offline score."
+  "description": "The Hollow Crown: ten connected rooms, two distinct two-phase bosses, campaign-safe rematches, sword combos, equipment, levels, three checkpoint slots, controller mapping and an original offline score."
 }
