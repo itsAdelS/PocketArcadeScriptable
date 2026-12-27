@@ -1,6 +1,6 @@
 // Beta-only presentation/preferences. Existing registry and save formats are unchanged.
 const Beta=(()=>{
-const VERSION='2.2.0';
+const VERSION='2.3.0-alpha.1';
 const descriptions={
  'rift-hopper':'Leap past hazards and chase your best distance.',
  'pocket-depths':'Roll dice, navigate dungeon floors and survive encounters.',
@@ -21,9 +21,9 @@ const descriptions={
  'pocket-museum':'Explore your arcade collection and achievements.'
 };
 const sortOptions=['favorites','az','za','genre','recent'], launchOptions=['folder','standalone'];
-function prefs(s){const p=s?.settings||{};return {sort:sortOptions.includes(p.sort)?p.sort:'favorites',launch:launchOptions.includes(p.launch)?p.launch:'folder',offline:p.offline===true}}
-function settings(state,patch){const p=prefs(state);if(!patch||typeof patch!=='object'||Array.isArray(patch))return false;const keys=Object.keys(patch);if(!keys.length||keys.some(k=>!['sort','launch','offline'].includes(k)))return false;
- if('sort'in patch&&!sortOptions.includes(patch.sort)||'launch'in patch&&!launchOptions.includes(patch.launch)||'offline'in patch&&typeof patch.offline!=='boolean')return false;
+function prefs(s){const p=s?.settings||{};return {sort:sortOptions.includes(p.sort)?p.sort:'favorites',launch:launchOptions.includes(p.launch)?p.launch:'folder',offline:p.offline===true,seamless:p.seamless===true}}
+function settings(state,patch){const p=prefs(state);if(!patch||typeof patch!=='object'||Array.isArray(patch))return false;const keys=Object.keys(patch);if(!keys.length||keys.some(k=>!['sort','launch','offline','seamless'].includes(k)))return false;
+ if('sort'in patch&&!sortOptions.includes(patch.sort)||'launch'in patch&&!launchOptions.includes(patch.launch)||'offline'in patch&&typeof patch.offline!=='boolean'||'seamless'in patch&&typeof patch.seamless!=='boolean')return false;
  state.settings={...p,...patch};return true}
 function shouldStandalone(state,g,scripts,request={}){
  return !request.migrationTest&&(request.standalone===true||g.mode==='standalone'||prefs(state).launch==='standalone'&&!!g.standalone&&scripts.some(s=>s.name===g.standalone));
@@ -41,7 +41,7 @@ function inspect(local,folders,games){
 // script names, trust hashes, device identifiers, save contents, or community metadata.
 function diagnostics({state,games,folders,warnings,networkStatus,sourceCount}){
  const p=prefs(state),status=['Not checked','Offline mode','Catalog unavailable','Official catalog reached'].includes(networkStatus)?networkStatus:'Not checked';
- const lines=['Pocket Arcade diagnostic report','Firmware: '+VERSION,'Cartridge schema: 1','Launch preference: '+p.launch,'Offline mode: '+(p.offline?'on':'off'),'Catalog: '+status,'Community source count: '+(Number.isSafeInteger(sourceCount)&&sourceCount>=0?sourceCount:0),'','Official cartridges:'];
+ const lines=['Pocket Arcade diagnostic report','Firmware: '+VERSION,'Cartridge schema: 1','Launch preference: '+p.launch,'Offline mode: '+(p.offline?'on':'off'),'Seamless runtime: '+(p.seamless?'experimental':'off'),'Catalog: '+status,'Community source count: '+(Number.isSafeInteger(sourceCount)&&sourceCount>=0?sourceCount:0),'','Official cartridges:'];
  const version=v=>typeof v==='string'&&/^(?:legacy|migrated|Unspecified|v?\d{1,4}(?:\.\d{1,4}){0,3}(?:-(?:alpha|beta|rc)(?:\.\d{1,4})?)?)$/i.test(v)?v:'unknown';
  for(const b of V2.builtins){
   const f=folders.find(g=>g.id===b.id),g=games.find(g=>g.script==='cart:'+b.id);const mode=f?'folder':g?.mode==='standalone'?'standalone':'not installed';

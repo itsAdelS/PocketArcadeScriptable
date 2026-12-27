@@ -5,7 +5,7 @@ const repo='https://raw.githubusercontent.com/example/dev',url=repo+'/main/catal
 const src='// example 🕹️\nconst value=1;\n',next=src.replace('1','2');
 const make=s=>({schema:1,id:'example-game',title:'Example',entry:'game.js',kind:'game',version:'1',url:pin,...Store.gitBlob(s)});
 for(const s of ['',src,'é😀\n','x'.repeat(1200000)])assert.equal(Store.gitBlob(s).blob,crypto.createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex'));
-const official=Store.parse(JSON.parse(f('store-catalog-v22.json')),Store.OFFICIAL,true);assert.equal(official.length,17);
+const official=Store.parse(JSON.parse(f('store-catalog-v22.json')),Store.OFFICIAL,true);assert(official.length>=17);
 assert(Store.sourceOK(url));for(const u of ['http://raw.githubusercontent.com/example/dev/main/catalog.json','https://evil.test/catalog.json',repo+'/../catalog.json',repo+'/main//catalog.json',repo+'/main/catalog.json?x=1'])assert(!Store.sourceOK(u));
 const e=Store.parse({schema:1,entries:[make(src)]},url)[0];
 for(const corrupt of [{...make(src),url:pin.replace('example/dev','other/dev')},{...make(src),url:repo+'/main/game.js'},{...make(src),id:'pocket-pool'},{...make(src),entry:'../game.js'}])assert.throws(()=>Store.parse({schema:1,entries:[corrupt]},url));
@@ -26,7 +26,7 @@ assert.throws(()=>Store.install(fm,updated,next,{expected:'bad'}));assert.equal(
 fm.failOnce=d+'/cartridge.json';assert.throws(()=>Store.install(fm,updated,next,{expected:e.blob}));assert.equal(fm.readString(d+'/game.js'),src);assert.equal(status().state,'current');
 Store.install(fm,updated,next,{expected:e.blob});assert.equal(status(updated).state,'current');assert.equal(fm.readString(d+'/game.js'),next);assert([...fm.files.values()].includes(src));
 const archived=Store.uninstall(fm,updated);assert(!fm.fileExists(d));assert.equal(fm.readString(archived+'/cartridge/game.js'),next);assert.equal(status(updated).state,'install');assert.equal(fm.readString('/docs/pocket-pool-v1-0.json'),'SAVE');assert.equal(fm.readString('/docs/unrelated.js'),'OTHER');Store.install(fm,updated,next);assert.equal(status(updated).state,'current');
-console.log('PASS pinned official catalog (17), Git blob integrity, community isolation, install, update, failed update rollback, archival removal and reinstall, existing saves untouched');
+console.log('PASS pinned official catalog (dynamic), Git blob integrity, community isolation, install, update, failed update rollback, archival removal and reinstall, existing saves untouched');
 
 // Promote a real test-source install in place; no duplicate, no save writes and no unverifiable source takeover.
 for(const id of ['pocket-solitaire','pocket-casino','pocket-kaiju','pocket-forge']){

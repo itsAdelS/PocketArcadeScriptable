@@ -158,17 +158,33 @@ async function restoreBackup(){
   const done=Backups.restoreMissing(local,b);await notice('Restore complete',done.length+' missing checkpoints restored. Existing data retained.');
  }catch(e){await notice('Restore stopped',String(e.message||e))}
 }
-async function showLibrary(openPage=null){
- let pending=null,closed=false,busy=false,timer=null,path=null,inFlight=null;
- const view=new WebView();
- const encoded=JSON.stringify(snapshot(null,openPage)).replace(/</g,'\\u003c');
- const html=PAGE.replace('__V2_BOOT__',()=>encoded);
+// No trust dialog is bypassed. Unreadable, changed, unapproved or standalone
+// entries return null and use the existing queue + native approval path.
+function seamlessSource(request){
+ if(!Beta.prefs(record.state).seamless||request.standalone||request.migrationTest)return null;
+ refresh();const g=games.find(x=>x.script===request.key);
+ if(!g||g.mode!=='folder'||Beta.shouldStandalone(record.state,g,scripts,request))return null;
  try{
-  try{path=local.joinPath(local.temporaryDirectory(),'pocket-arcade-v2-'+Date.now()+'.html');local.writeString(path,html);await view.loadFile(path)}
+  const ready=V2.ready(g.fm,g.entryPath)&&g.fm.fileExists(g.entryPath)&&!g.fm.isDirectory(g.entryPath)&&g.fm.fileSize(g.entryPath)<=5*1024*1024;
+  if(!ready)return null;
+  const source=g.fm.readString(g.entryPath),digest=Security.sha256(source);
+  return Seamless.trustedCandidate({enabled:true,state:record.state,game:g,standalone:false,ready,source,digest,matches:V2.matchesTrust})?{g,source,digest}:null;
+ }catch(_){return null}
+}
+async function showLibrary(openPage=null){
+ let pending=null,closed=false,busy=false,timer=null,path=null,inFlight=null,activeRuntime=null,blocked=false,libraryVisible=true;
+ const view=new WebView();
+ async function loadLibrary(page=null){
+  const encoded=JSON.stringify(snapshot(null,page)).replace(/</g,'\\u003c'),html=PAGE.replace('__V2_BOOT__',()=>encoded);
+  try{if(!path)path=local.joinPath(local.temporaryDirectory(),'pocket-arcade-v2-'+Date.now()+'.html');local.writeString(path,html);await view.loadFile(path)}
   catch(_){await view.loadHTML(html)}
-  const presenting=view.present(true);
+  libraryVisible=true;
+ }
+ try{
+  await loadLibrary(openPage);
+  const presentedAt=Date.now(),presenting=view.present(true);
   const poll=async()=>{
-   if(closed||busy)return;busy=true;
+   if(closed||busy||blocked||Beta.prefs(record.state).seamless&&Date.now()-presentedAt<Seamless.OPEN_MS)return;busy=true;
    let action,error='',feedback='';
    try{
     const raw=await view.evaluateJavaScript('window.takeAction()',false);if(closed||!raw)return;
@@ -194,18 +210,31 @@ async function showLibrary(openPage=null){
     else if(action.type==='launchAfterClose'||action.type==='standalone'){
      const g=games.find(x=>x.script===action.script);
      if(!g||action.type==='standalone'&&!g.standalone)error='Cartridge unavailable.';
-     else pending={key:g.script,standalone:action.type==='standalone'};
+     else{
+      const request={key:g.script,standalone:action.type==='standalone'},candidate=seamlessSource(request);
+      if(!candidate)pending=request;
+      else{
+       pending=null;markLaunch(candidate.g);libraryVisible=false;
+       activeRuntime=Seamless.create({view,source:candidate.source,title:candidate.g.title,entryPath:candidate.g.entryPath,fm:candidate.g.fm,NativeTimer:Timer,importer:typeof importModule==='function'?importModule:null});
+       const result=await activeRuntime.run();activeRuntime=null;
+       if(closed||result.closed)return;
+       if(!result.reusable){blocked=true;console.log('Seamless runtime could not drain. Close using Scriptable Done.');return}
+       if(result.reason==='return'||result.reason==='finished')noteVerified(candidate.g,candidate.source);
+       refresh();await loadLibrary();action={type:'seamlessReturn'};
+       feedback=result.error?'Seamless launch stopped: '+result.error+' · Turn Seamless off to use classic launch.':'Returned to library · latest cartridge checkpoint retained.';
+      }
+     }
     }else{
      const next=JSON.parse(JSON.stringify(record.state));
      if(!V2.changeRegistry(next,action,games,self))error='That action is not available.';
      else{saveRegistry(next);pending=null;refresh()}
     }
-   }catch(e){error=String(e.message||e)}
-   finally{try{if(!closed&&action)await view.evaluateJavaScript('window.receive('+JSON.stringify(snapshot(pending))+','+JSON.stringify(action.type)+','+JSON.stringify(error||feedback)+')',false)}catch(_){}busy=false}
+   }catch(e){error=String(e.message||e);if(!libraryVisible){blocked=true;console.log('Seamless runtime stopped: '+error)}}
+   finally{try{if(!closed&&!blocked&&libraryVisible&&action)await view.evaluateJavaScript('window.receive('+JSON.stringify(snapshot(pending))+','+JSON.stringify(action.type)+','+JSON.stringify(error||feedback)+')',false)}catch(_){}busy=false}
   };
   timer=Timer.schedule(250,true,()=>{if(!busy)inFlight=poll()});
-  try{await presenting}finally{closed=true;if(timer)timer.invalidate();if(inFlight)await inFlight}
- }finally{closed=true;if(timer)timer.invalidate();if(path)try{if(local.fileExists(path))local.remove(path)}catch(_){}}
+  try{await presenting}finally{closed=true;if(timer)timer.invalidate();if(activeRuntime)activeRuntime.stop();if(inFlight)await inFlight}
+ }finally{closed=true;if(timer)timer.invalidate();if(activeRuntime)activeRuntime.stop();if(path)try{if(local.fileExists(path))local.remove(path)}catch(_){}}
  return pending;
 }
 if(!problem)refresh();

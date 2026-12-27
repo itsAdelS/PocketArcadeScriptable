@@ -1,5 +1,12 @@
 # Pocket Arcade V2 changelog
 
+## 2.3.0-alpha.1 — Seamless runtime (experimental)
+
+- Shared native WebView for the library and previously trusted folder cartridges, inspired by DarthQuintus's proposal in PR #26.
+- Opt-in persistent setting, classic queue/approval fallback, and return-to-library overlay.
+- Serial native bridge, callback release and best-effort save drain, timer cleanup and guarded return. Native Done closes the launcher.
+- Existing save paths, store catalog, standalone/widget launch and cartridge sources unchanged. Device verification required.
+
 ## Official cartridge release — Pocket Bowling 0.3.1
 
 - Original 3D bowling, solo/CPU and 2–4 player pass-and-play, six alleys, 24 balls, eight pin sets, ten trail options, thirty achievements and strike replays.
