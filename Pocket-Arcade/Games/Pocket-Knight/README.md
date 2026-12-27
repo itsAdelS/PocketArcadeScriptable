@@ -1,4 +1,4 @@
-# Pocket Knight: The Hollow Crown v0.3.3 — Kingdom Atlas
+# Pocket Knight: The Hollow Crown v0.4.0 — The Sunken Crypts
 
 A standalone/offline Scriptable development cartridge. Not a finished full campaign. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
 
@@ -78,3 +78,12 @@ Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, 
 - The map shows current location, actual checkpoint, rest shrines, uncollected and collected equipment, sealed/open/explored secret exits, and uncleared/cleared bosses. Item and exit status reflects the current slot inventory and ability unlocks. Unvisited rooms do not reveal names or loot.
 - Tap a chamber or navigate with a controller D-pad/stick or keyboard directions to inspect it. Return, B, A, Select, or keyboard Escape closes the map; selecting a room never teleports or changes campaign progress.
 - Seven atlas model tests, portrait and wide canvas rendering, and mock UI touch/rotated/controller interactions passed. No engine, art, audio or native save bridge changes. Actual iOS WebView layout remains device-testing work.
+
+
+## v0.4.0 — The Sunken Crypts
+- Chapter III continues right from the cleared Cinder Chapel into Descent of Bells, Drowned Galleries, Ossuary Archive and the Drowned Regent arena. New crypt artwork, two enemy types (drowned lancers and tidewisps), and periodic water surges.
+- The Regent has an anchor sweep, traveling tidal waves, a second-phase targeted submerge/emerge attack, and bidirectional waves. Telegraphs and recovery windows differ from the previous bosses.
+- Gravefall unlocks on victory: jump, hold down, press X (keyboard Z) to plunge and deal area damage. A visibly cracked floor in Pilgrim’s Rest leads to the Reliquary Below. Existing normal downward slashes remain until unlocked; grounded directional attacks are unchanged.
+- Four equipment rewards: Tideforged Glaive (+3 damage), Cryptbound Mail (+5 vitality), Regent’s Carapace (+6 vitality), Gravebound Edge (+4 damage). The existing 20 HP / 20 armor system is unchanged.
+- Expanded atlas (17 rooms, three branches), existing save slots and controller mappings preserved, Regent rematches unlocked on defeat. Original embedded soundtrack unchanged.
+- Nine automated suites cover saves, routes, dash chasms, enemy attacks, Regent transitions/rewards, Gravefall, atlas and canvas rendering at two viewport widths. Scriptable device tests and final combat balance remain pending.
