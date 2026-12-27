@@ -1,4 +1,4 @@
-# Pocket Knight: The Hollow Crown v0.2.2 — Knight Animation Polish
+# Pocket Knight: The Hollow Crown v0.3.0 — Gale Step and Hidden Wings
 
 A standalone/offline Scriptable development cartridge. Not a finished full campaign. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
 
@@ -52,3 +52,10 @@ Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, 
 - Layered teal cape ripples at rest, streams behind the knight at speed, follows through after stopping/reversing, and responds to jumping. Directional cloth motion is renderer-only.
 - No changes to combat, physics, controller inputs, checkpoint schema, bosses, audio or map.
 - Rendered sprite checks for idle, both walking directions, stops, reversal, ascent, descent, slash and roll passed; actual Scriptable device validation is pending.
+
+## v0.3.0 — Gale Step and Hidden Wings
+- Defeat the Cinder Bailiff to unlock Gale Step permanently; previously cleared saves already qualify. Jump with A, then press B in the air for one directional dash. Landing resets the charge. B on the ground is still the original roll. No new controller mapping or save schema.
+- Two marked Y-interaction doors in the Bell Tower and Ashen Village lead to the Windvault and the Ashen Aqueduct. Both wings have a wide dash-only chasm, an enemy, and a unique equipment reward. Return through the entry door or left edge. The normal chapter route is unchanged.
+- Gale-forged Longsword gives +2 damage; Windwalker Mantle gives +4 max HP, subject to the existing 12 HP cap. Hidden-wing relics autosave to the existing checkpoint without changing respawn location. The new map and inventory explain ability gates.
+- Render-only dash streak, charge indicator and new wing artwork; prior idle/cape animation and audio retained.
+- Tested legacy saves, boss unlock, two-way gap crossings, one dash per airtime, locked doors, branch return, relic autosave, rematch isolation, pre-unlock engine parity, mock UI, and real canvas drawing. Actual Scriptable/controller playtesting remains pending.
