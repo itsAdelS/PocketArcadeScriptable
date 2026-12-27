@@ -9,12 +9,12 @@
       "icon": "game",
       "entry": "pocketKnight.js",
       "kind": "game",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "developer": "Adel Sliman",
-      "description": "The Hollow Crown: six interconnected Silent Gate rooms, original pixel art, sword combat, parries, dodge rolls, three save slots and controller calibration. Offline development cartridge.",
-      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/4a2de4b3aa18a86c42da6333647d4536e913c640/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
-      "blob": "5ff1eb43a694e7faa3c7937d30228741d4f37468",
-      "bytes": 49537
+      "description": "The Hollow Crown: ten connected rooms, two major bosses, three-hit combos, aerial strikes, equipment, levels, three checkpoint slots, controller mapping and an original offline score.",
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/6a8100ade341dcc4e5e4eb40f08aa5045b1af59a/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
+      "blob": "88d3be71285d7b5e624638992e4e130e0f677c0f",
+      "bytes": 160195
     }
   ]
 }
