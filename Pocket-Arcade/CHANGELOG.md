@@ -1,5 +1,44 @@
 # Pocket Arcade V2 changelog
 
+## 2.3.0 — Stable firmware release (2026-12-27)
+
+- Promotes the maintainer-approved RC3 firmware after physical iPhone testing of seamless launch, persistent saves, startup animation, in-app firmware download, restart and rollback.
+- A permanent launcher and verified local A/B firmware slots eliminate repeated script replacement. Stable and explicitly requested preview manifests live on the main branch so development branches can be cleaned up.
+- Seamless launch, classic fallback, local save paths, trust and cartridge installation behavior retained. Pixel startup sequence plays once per normal launcher invocation.
+- Thanks to DarthQuintus for the shared-WebView folder-launcher proposal (PR #26), which inspired the seamless runtime.
+- Production promotion changes version labels, release-channel routing and documentation only; no cartridge or save changes.
+
+## 2.3.0-rc.3 — Firmware transport verification
+
+- Identical updater and cartridge behavior to RC2; version labels only. Published through the explicit preview channel to verify in-app update and rollback on iPhone.
+
+## 2.3.0-rc.2 — In-app firmware updater (device-test candidate)
+
+- Permanent embedded recovery image, explicit official stable/preview firmware checks, pinned source and checksum verification, syntax validation and staged local A/B update slots.
+- Reopen the same script to activate the downloaded firmware. Trial boot confirmation, automatic startup recovery, explicit rollback and Offline Mode support.
+- Existing cartridge store, registry, saves, script identity and trust checks unchanged. User-approved RC1 boot sequence retained. Physical update-path test required.
+
+## 2.3.0-rc.1 — Console boot sequence
+
+- Offline, five-piece pixel-art Scriptable emblem assembly, Pocket Arcade pixel wordmark, and fade into the library. Skippable, Reduce Motion aware, and shown once per normal launcher invocation.
+- Seamless launch defaults on when no explicit choice is saved; previously saved Off settings remain respected. Classic launch and exact-source trust checks remain.
+- Alpha 2 passed physical iPhone checks. RC1 boot animation and default preference require final device verification. Original shared-WebView concept credited to DarthQuintus (PR #26).
+- No cartridge source, save format, download or migration changes.
+
+## 2.3.0-alpha.2 — Device-test fixes
+
+- Never clear the shared native WebView request callback with null; custom request handlers require classic launch.
+- Return loads the library snapshot and status together, avoiding an extra native evaluation immediately after navigation.
+- Primary cartridge button follows highlighted selection and distinguishes Play, Continue and Queued. Queueing does not overwrite last-played history.
+- Device retest required; cartridge sources and saves unchanged.
+
+## 2.3.0-alpha.1 — Seamless runtime (experimental)
+
+- Shared native WebView for the library and previously trusted folder cartridges, inspired by DarthQuintus's proposal in PR #26.
+- Opt-in persistent setting, classic queue/approval fallback, and return-to-library overlay.
+- Serial native bridge, callback release and best-effort save drain, timer cleanup and guarded return. Native Done closes the launcher.
+- Existing save paths, store catalog, standalone/widget launch and cartridge sources unchanged. Device verification required.
+
 ## Official cartridge release — Pocket Bowling 0.3.1
 
 - Original 3D bowling, solo/CPU and 2–4 player pass-and-play, six alleys, 24 balls, eight pin sets, ten trail options, thirty achievements and strike replays.

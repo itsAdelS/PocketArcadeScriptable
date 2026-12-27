@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "product": "pocket-arcade-firmware",
+  "channel": "stable",
+  "version": "2.3.0",
+  "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/fdff0a6ecc10bb5a9717b255d5176f57975da3f1/Pocket-Arcade/pocketArcadeV2.js",
+  "bytes": 215519,
+  "blob": "82df335bce171f650e893fd0e900700fdc03241a",
+  "sha256": "daa854bc052b1c1583e039bee1d45e2b6f6defc0a8426bf4f6874d9828714405",
+  "notes": "Stable V2.3.0: pixel boot, seamless cartridge runtime and return-to-library, verified in-app firmware updates, A/B slots and rollback. Maintainer-approved RC3 promoted; local saves and settings retained."
+}

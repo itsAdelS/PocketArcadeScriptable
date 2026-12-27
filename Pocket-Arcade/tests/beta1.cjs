@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const f=n=>fs.readFileSync(path.join(__dirname,'../System',n),'utf8');
 const {Beta,V2}=vm.runInNewContext(['v2-core.js','v2-backup.js','v2-beta.js'].map(f).join('\n')+'\n({Beta,V2})');
 const s=V2.emptyRegistry();
-assert.equal(Beta.prefs(s).launch,'folder');assert.equal(Beta.prefs(s).sort,'favorites');
+assert.equal(Beta.prefs(s).launch,'folder');assert.equal(Beta.prefs(s).seamless,true);assert(!Beta.settings(s,{seamless:'yes'}));assert(Beta.settings(s,{seamless:true}));assert.equal(Beta.prefs(s).seamless,true);assert(Beta.settings(s,{seamless:false}));assert.equal(Beta.prefs(s).sort,'favorites');
 assert(Beta.settings(s,{launch:'standalone',sort:'genre',offline:true}));
 assert(!Beta.settings(s,{launch:'unknown'}));assert(!Beta.settings(s,{sort:'bogus'}));assert(!Beta.settings(s,{offline:'true'}));assert(!Beta.settings(s,{unrecognized:1}));assert.equal(Beta.prefs(s).offline,true);assert(V2.validRegistry(s));
 const g={id:'pocket-pool',mode:'folder',standalone:'Pocket Pool'};

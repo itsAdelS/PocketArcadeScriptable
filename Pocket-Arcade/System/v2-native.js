@@ -54,9 +54,11 @@ function arcadeURL(key){return 'scriptable:///run?scriptName='+encodeURIComponen
 function runURL(name){return 'scriptable:///run?scriptName='+encodeURIComponent(name)}
 async function notice(title,message){const a=new Alert();a.title=title;a.message=message;a.addAction('OK');await a.presentAlert()}
 let record,problem=null;try{record=loadRegistry()}catch(e){problem=String(e.message||e)}
+let firmwareCandidate=null,firmwareState={base:__paBaseVersion,current:Beta.VERSION,rollback:null,preview:true,available:null};
+function firmwareRefresh(){firmwareState={...Firmware.summary(local,__paBaseVersion,Beta.VERSION),available:firmwareCandidate?{version:firmwareCandidate.version,bytes:firmwareCandidate.bytes,notes:firmwareCandidate.notes,channel:firmwareCandidate.channel}:null}}
 let scripts=[],games=[],warnings=[],folders=[],storeEntries=[],storeRows=[],migrationRows=[],migrationStatus="Scan standalone scripts when ready.",storeStatus="Open the store to check for cartridges.",networkStatus=Beta.prefs(record?.state).offline?"Offline mode":"Not checked",systemInfo=null,diagnosticReport=null;
 function refresh(){const m=managers(),d=V2.folderDiscovery(m);folders=d.folders;scripts=V2.discoverStandalone(self,m);games=V2.catalog(d.folders,scripts,record.state,self);warnings=d.warnings}
-function snapshot(pending,openPage=null){return {openPage,settings:Beta.prefs(record.state),networkStatus,systemInfo,diagnosticReport,version:Beta.VERSION,migration:migrationRows.map(Migration.publicRow),migrationStatus,games:games.map(g=>V2.publicGame(g,record.state)),scripts:scripts.map(s=>s.name),last:record.state.last,queuedLaunch:pending?.key||pending?.operation||null,warnings,store:storeRows.map(({id,title,genre,icon,kind,version,developer,official,state,detail,removable,source,hidden,bytes,description})=>({id,title,genre,icon,kind,version,developer,official,state,detail,removable,source,hidden,bytes,description:Beta.description({id,description}),installedVersion:folders.find(g=>g.id===id)?.version||(games.some(g=>g.script==='cart:'+id&&g.mode==='standalone')?'Unknown (standalone)':null)})),storeStatus,sources:sourceList()}}
+function snapshot(pending,openPage=null){return {openPage,firmware:firmwareState,settings:Beta.prefs(record.state),networkStatus,systemInfo,diagnosticReport,version:Beta.VERSION,migration:migrationRows.map(Migration.publicRow),migrationStatus,games:games.map(g=>V2.publicGame(g,record.state)),scripts:scripts.map(s=>s.name),last:record.state.last,queuedLaunch:pending?.key||pending?.operation||null,warnings,store:storeRows.map(({id,title,genre,icon,kind,version,developer,official,state,detail,removable,source,hidden,bytes,description})=>({id,title,genre,icon,kind,version,developer,official,state,detail,removable,source,hidden,bytes,description:Beta.description({id,description}),installedVersion:folders.find(g=>g.id===id)?.version||(games.some(g=>g.script==='cart:'+id&&g.mode==='standalone')?'Unknown (standalone)':null)})),storeStatus,sources:sourceList()}}
 function sourceList(){return (Array.isArray(record?.state?.sources)?record.state.sources:[]).filter(Store.sourceOK).filter(x=>x!==Store.OFFICIAL&&x!==Store.MAIN&&x!==Store.PREVIEW&&!Store.promotedSource(x,storeEntries)).slice(0,8)}
 function storeRefreshRows(){storeRows=Store.find(storeEntries,folders,local).map(e=>({...e,hidden:record.state.hidden.includes('cart:'+e.id)}))}
 async function loadStore(){
@@ -158,22 +160,42 @@ async function restoreBackup(){
   const done=Backups.restoreMissing(local,b);await notice('Restore complete',done.length+' missing checkpoints restored. Existing data retained.');
  }catch(e){await notice('Restore stopped',String(e.message||e))}
 }
-async function showLibrary(openPage=null){
- let pending=null,closed=false,busy=false,timer=null,path=null,inFlight=null;
- const view=new WebView();
- const encoded=JSON.stringify(snapshot(null,openPage)).replace(/</g,'\\u003c');
- const html=PAGE.replace('__V2_BOOT__',()=>encoded);
+// No trust dialog is bypassed. Unreadable, changed, unapproved or standalone
+// entries return null and use the existing queue + native approval path.
+function seamlessSource(request){
+ if(!Beta.prefs(record.state).seamless||request.standalone||request.migrationTest)return null;
+ refresh();const g=games.find(x=>x.script===request.key);
+ if(!g||g.mode!=='folder'||Beta.shouldStandalone(record.state,g,scripts,request))return null;
  try{
-  try{path=local.joinPath(local.temporaryDirectory(),'pocket-arcade-v2-'+Date.now()+'.html');local.writeString(path,html);await view.loadFile(path)}
+  const ready=V2.ready(g.fm,g.entryPath)&&g.fm.fileExists(g.entryPath)&&!g.fm.isDirectory(g.entryPath)&&g.fm.fileSize(g.entryPath)<=5*1024*1024;
+  if(!ready)return null;
+  const source=g.fm.readString(g.entryPath),digest=Security.sha256(source);
+  return Seamless.trustedCandidate({enabled:true,state:record.state,game:g,standalone:false,ready,source,digest,matches:V2.matchesTrust})?{g,source,digest}:null;
+ }catch(_){return null}
+}
+async function showLibrary(openPage=null,showBoot=false){
+ let pending=null,closed=false,busy=false,timer=null,path=null,inFlight=null,activeRuntime=null,blocked=false,libraryVisible=true;
+ const view=new WebView();
+ async function loadLibrary(page=null,openStatus='',boot=false){
+  const encoded=JSON.stringify({...snapshot(null,page),openStatus,showBoot:boot}).replace(/</g,'\\u003c'),html=PAGE.replace('__V2_BOOT__',()=>encoded);
+  try{if(!path)path=local.joinPath(local.temporaryDirectory(),'pocket-arcade-v2-'+Date.now()+'.html');local.writeString(path,html);await view.loadFile(path)}
   catch(_){await view.loadHTML(html)}
-  const presenting=view.present(true);
+  libraryVisible=true;
+ }
+ try{
+  await loadLibrary(openPage,'',showBoot);
+  const presentedAt=Date.now(),presenting=view.present(true);
   const poll=async()=>{
-   if(closed||busy)return;busy=true;
+   if(closed||busy||blocked||Beta.prefs(record.state).seamless&&Date.now()-presentedAt<Seamless.OPEN_MS)return;busy=true;
    let action,error='',feedback='';
    try{
-    const raw=await view.evaluateJavaScript('window.takeAction()',false);if(closed||!raw)return;
+    const raw=await view.evaluateJavaScript('window.takeAction()',false);if(closed)return;__paAcknowledge();if(!raw)return;
     action=JSON.parse(String(raw));
-    if(action.type==='refresh'){pending=null;refresh()}
+    if(action.type==='firmwareOpen'){pending=null;firmwareRefresh()}
+    else if(action.type==='firmwareCheck'){pending=null;firmwareCandidate=null;firmwareRefresh();if(Beta.prefs(record.state).offline)throw Error('Offline mode: firmware check disabled.');firmwareCandidate=await Firmware.check(action.channel,Beta.VERSION);firmwareRefresh();feedback=firmwareCandidate?'Firmware '+firmwareCandidate.version+' is available.':'Already up to date on this channel.'}
+    else if(action.type==='firmwareInstall'){pending=null;if(Beta.prefs(record.state).offline)throw Error('Turn Offline mode off to install firmware.');if(!firmwareCandidate)throw Error('Check for firmware updates first.');pending={operation:'firmwareInstall',meta:firmwareCandidate};feedback='Tap Done to review and install firmware '+firmwareCandidate.version+'.'}
+    else if(action.type==='firmwareRollback'){pending=null;firmwareRefresh();if(!firmwareState.rollback)throw Error('No downloaded firmware to roll back.');pending={operation:'firmwareRollback',version:firmwareState.rollback};feedback='Tap Done to review rollback to '+firmwareState.rollback+'.'}
+    else if(action.type==='refresh'){pending=null;refresh()}
     else if(action.type==='systemInspect'){pending=null;refresh();systemInfo=Beta.inspect(local,folders,games)}
     else if(action.type==='diagnostics'){pending=null;refresh();diagnosticReport=Beta.diagnostics({state:record.state,games,folders,warnings,networkStatus,sourceCount:sourceList().length});feedback='Report ready. Review before sharing.'}
     else if(action.type==='diagnosticsCopy'){pending=null;if(!diagnosticReport)throw Error('Generate a report first.');Pasteboard.copyString(diagnosticReport);feedback='Report copied to clipboard.'}
@@ -194,28 +216,50 @@ async function showLibrary(openPage=null){
     else if(action.type==='launchAfterClose'||action.type==='standalone'){
      const g=games.find(x=>x.script===action.script);
      if(!g||action.type==='standalone'&&!g.standalone)error='Cartridge unavailable.';
-     else pending={key:g.script,standalone:action.type==='standalone'};
+     else{
+      const request={key:g.script,standalone:action.type==='standalone'},candidate=seamlessSource(request);
+      if(!candidate)pending=request;
+      else{
+       pending=null;markLaunch(candidate.g);libraryVisible=false;
+       activeRuntime=Seamless.create({view,source:candidate.source,title:candidate.g.title,entryPath:candidate.g.entryPath,fm:candidate.g.fm,NativeTimer:Timer,importer:typeof importModule==='function'?importModule:null});
+       const result=await activeRuntime.run();activeRuntime=null;
+       if(closed||result.closed)return;
+       if(!result.reusable){blocked=true;console.log('Seamless runtime could not drain. Close using Scriptable Done.');return}
+       if(result.reason==='return'||result.reason==='finished')noteVerified(candidate.g,candidate.source);
+       feedback=result.error?'Seamless launch stopped: '+result.error+' · Turn Seamless off to use classic launch.':'Returned to library · cartridge save drain finished.';
+       refresh();await loadLibrary(null,feedback);
+       // The fresh page already contains the complete snapshot. Do not send an
+       // extra native evaluation immediately after navigating the shared view.
+       action=null;
+      }
+     }
     }else{
      const next=JSON.parse(JSON.stringify(record.state));
      if(!V2.changeRegistry(next,action,games,self))error='That action is not available.';
      else{saveRegistry(next);pending=null;refresh()}
     }
-   }catch(e){error=String(e.message||e)}
-   finally{try{if(!closed&&action)await view.evaluateJavaScript('window.receive('+JSON.stringify(snapshot(pending))+','+JSON.stringify(action.type)+','+JSON.stringify(error||feedback)+')',false)}catch(_){}busy=false}
+   }catch(e){error=String(e.message||e);if(!libraryVisible){blocked=true;console.log('Seamless runtime stopped: '+error)}}
+   finally{try{if(!closed&&!blocked&&libraryVisible&&action)await view.evaluateJavaScript('window.receive('+JSON.stringify(snapshot(pending))+','+JSON.stringify(action.type)+','+JSON.stringify(error||feedback)+')',false)}catch(_){}busy=false}
   };
   timer=Timer.schedule(250,true,()=>{if(!busy)inFlight=poll()});
-  try{await presenting}finally{closed=true;if(timer)timer.invalidate();if(inFlight)await inFlight}
- }finally{closed=true;if(timer)timer.invalidate();if(path)try{if(local.fileExists(path))local.remove(path)}catch(_){}}
+  try{await presenting}finally{closed=true;if(timer)timer.invalidate();if(activeRuntime)activeRuntime.stop();if(inFlight)await inFlight}
+ }finally{closed=true;if(timer)timer.invalidate();if(activeRuntime)activeRuntime.stop();if(path)try{if(local.fileExists(path))local.remove(path)}catch(_){}}
  return pending;
 }
 if(!problem)refresh();
-if(config.runsInWidget){Script.setWidget(makeWidget(games,problem));Script.complete()}
+if(config.runsInWidget){Script.setWidget(makeWidget(games,problem));if(!problem)__paAcknowledge();Script.complete()}
 else if(problem){await notice('Pocket Arcade V2',problem);Script.complete()}
 else{
  try{
   const requested=typeof args!=='undefined'&&args.queryParameters?.arcadeCart;
   let keep=true;if(requested&&games.some(g=>g.script===requested))keep=await runCartridge({key:requested,standalone:false});
-  let openPage=firstBoot&&!requested?'welcome':null;while(keep){refresh();if(openPage==='migration')scanMigration();const request=await showLibrary(openPage);openPage=null;if(!request)break;if(request.operation==='restore'){await restoreBackup();continue}if(['migrationArchive','migrationRestore'].includes(request.operation)){await migrationAfterClose(request);openPage='migration';continue}keep=await runCartridge(request);if(request.migrationTest){migrationStatus='Folder test ended. Confirm your saved progress before archiving.';openPage='migration'}}
+  let openPage=firstBoot&&!requested?'welcome':null,showBoot=!requested;while(keep){refresh();if(openPage==='migration')scanMigration();const request=await showLibrary(openPage,showBoot);showBoot=false;openPage=null;if(!request)break;if(request.operation==='firmwareInstall'||request.operation==='firmwareRollback'){
+   const updating=request.operation==='firmwareInstall',a=new Alert();a.title=updating?'Install firmware '+request.meta.version+'?':'Roll back to '+request.version+'?';
+   a.message=updating?(request.meta.channel==='preview'?'PREVIEW BUILD: for testing, not a stable release. ':'')+'Download this verified official build from the Pocket Arcade repository. Your root script, games and saves remain untouched. Reopen Arcade afterward to activate it.':'Use the previous verified firmware or the embedded recovery version. Games and saves will not be changed.';
+   a.addAction(updating?'Install update':'Roll back');a.addCancelAction('Cancel');
+   if(await a.presentAlert()!==0){openPage='firmware';continue}
+   try{const v=updating?await Firmware.install(local,request.meta,Beta.VERSION,__paBaseVersion):Firmware.rollback(local,__paBaseVersion,Beta.VERSION);await notice('Firmware '+v+' ready','Close and reopen the same Pocket Arcade script. No copy/paste required.');break}catch(e){await notice('Firmware operation stopped',String(e.message||e));openPage='firmware';continue}
+  }if(request.operation==='restore'){await restoreBackup();continue}if(['migrationArchive','migrationRestore'].includes(request.operation)){await migrationAfterClose(request);openPage='migration';continue}keep=await runCartridge(request);if(request.migrationTest){migrationStatus='Folder test ended. Confirm your saved progress before archiving.';openPage='migration'}}
  }catch(e){await notice('Pocket Arcade V2',String(e.message||e))}
  Script.complete()
 }
