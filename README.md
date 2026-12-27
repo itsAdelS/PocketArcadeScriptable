@@ -15,17 +15,19 @@ Just games.
 
 Thank you to the people helping Pocket Arcade grow. Meet our [contributors](contributor.md).
 
-## Pocket Arcade V2.2
+## Pocket Arcade V2.3.0
 
-**Firmware 2.2.0 supports new official games through catalog updates, without rebuilding the launcher.** The initial library contains sixteen games. The original V1 launcher remains available and your old scripts and saves stay in place.
+**Firmware 2.3.0 turns Pocket Arcade into an updateable virtual handheld.** It adds an offline pixel-art boot sequence, seamless cartridge launching and return-to-library, and an in-app firmware updater with verified local recovery and rollback. The original V1 launcher remains available and existing scripts and saves stay in place. Thanks to [DarthQuintus](contributor.md) for the shared-WebView folder-launcher proposal that inspired the seamless runtime.
 
 ### Install V2 (one script)
 
 1. Install [Scriptable](https://scriptable.app/) on iOS.
 2. Open [pocketArcadeV2.js](Pocket-Arcade/pocketArcadeV2.js), select **Raw**, and copy all of its text into a new Scriptable script named **Pocket Arcade V2**.
 3. Run the script. Choose **Browse cartridge store**, **Migrate existing games**, or **Open library**.
-4. To install a game, open the store, select the cartridge and confirm Install. For folder games, select A/Start, tap Scriptable's Done button, and approve the trusted entry on its first run. Done on the game returns to the launcher.
+4. To install a game, open the store, select the cartridge and confirm Install. For a newly installed or changed folder game, select A/Start, tap Scriptable’s Done button if queued, and approve the entry on its first run. Previously approved compatible cartridges open seamlessly; use the in-game Arcade tab to return to the library. Classic launch remains available in Settings.
 5. Optional: add a Scriptable Home Screen widget and select Pocket Arcade V2 as its script. Choose a small, medium, or large widget.
+
+**Existing V2.3 RC2/RC3 users:** open Menu → System / Saves → Firmware updates → Check for updates, install the stable release, then reopen the same script. No copy/paste or new Scriptable entry is needed. Older launchers need this one-time installation to gain the updater.
 
 **Existing V1 users:** do not delete your scripts first. Use Menu → System / Saves → Migration Assistant; copy missing, test saved progress, and archive an original only when you no longer need its individual widget, V1 shortcut, or automation. Archives can be restored without overwriting an occupied filename. Native saves remain at their original paths; WebView-only data needs your own progress check.
 

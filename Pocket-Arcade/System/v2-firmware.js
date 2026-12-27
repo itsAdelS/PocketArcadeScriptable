@@ -2,7 +2,7 @@
 // is a permanent offline recovery image. Only the two official feeds are accepted.
 const Firmware=(()=>{
 const ROOT='https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/';
-const FEEDS={stable:ROOT+'main/Pocket-Arcade/System/firmware-release.json',preview:ROOT+'feature/pocket-arcade-firmware-update/Pocket-Arcade/System/firmware-preview.json'};
+const FEEDS={stable:ROOT+'main/Pocket-Arcade/System/firmware-release.json',preview:ROOT+'main/Pocket-Arcade/System/firmware-preview.json'};
 const MAX=5*1024*1024, META_MAX=16384, PRODUCT='pocket-arcade-firmware',MARK='// @pocket-arcade-firmware 1 version=';
 const versionRE=/^(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,3})(?:-(alpha|beta|rc)\.(0|[1-9]\d{0,3}))?$/;
 function version(v){const m=typeof v==='string'&&versionRE.exec(v);return m?[+m[1],+m[2],+m[3],m[4]?{alpha:0,beta:1,rc:2}[m[4]]:3,+(m[5]||0)]:null}

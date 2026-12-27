@@ -1,5 +1,13 @@
 # Pocket Arcade V2 changelog
 
+## 2.3.0 — Stable firmware release (2026-12-27)
+
+- Promotes the maintainer-approved RC3 firmware after physical iPhone testing of seamless launch, persistent saves, startup animation, in-app firmware download, restart and rollback.
+- A permanent launcher and verified local A/B firmware slots eliminate repeated script replacement. Stable and explicitly requested preview manifests live on the main branch so development branches can be cleaned up.
+- Seamless launch, classic fallback, local save paths, trust and cartridge installation behavior retained. Pixel startup sequence plays once per normal launcher invocation.
+- Thanks to DarthQuintus for the shared-WebView folder-launcher proposal (PR #26), which inspired the seamless runtime.
+- Production promotion changes version labels, release-channel routing and documentation only; no cartridge or save changes.
+
 ## 2.3.0-rc.3 — Firmware transport verification
 
 - Identical updater and cartridge behavior to RC2; version labels only. Published through the explicit preview channel to verify in-app update and rollback on iPhone.
