@@ -1,4 +1,4 @@
-# Pocket Knight: The Hollow Crown v0.1.1 — The Silent Gate
+# Pocket Knight: The Hollow Crown v0.2.0 — The Silent Gate
 
 A standalone/offline Scriptable development cartridge. Not a finished full campaign. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
 
@@ -35,3 +35,6 @@ They rotate validated revision records and retain the latest valid record if one
 
 ## v0.1.1 — Movement and collision polish
 Directional knight silhouette and articulated walk/jump poses, forward sword stance and refined slash arc. Variable jump gravity, smoother air steering, increased height, coyote time and jump buffer. Low obstacles now use explicit drawn masonry blocks; upper ledges retain open clearance. Camera and parallax layers use coherent integer offsets with fixed architectural identities. Roll and Gatewarden combat stats/timing remain unchanged.
+
+## v0.2.0 — Ashen Village
+Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, and the Cinder Bailiff. Existing Gatewarden clears unlock the path directly; old checkpoints migrate in place. Defeat the Gatewarden and go right. Sword combos now chain on consecutive presses, with a heavier third hit, plus a separate aerial slash. Experience, levels, gear pickups, and six pieces of equipment persist at checkpoints. Equip using INV or Pause → Inventory; rest to heal and commit progress. Equipment changes are not an arbitrary-location autosave. The original instrumental loop and combat/footstep effects are embedded, playable offline; use Pause → Sound to toggle. Actual iOS audio activation and hardware controller support require device checks.
