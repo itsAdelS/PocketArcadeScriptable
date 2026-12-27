@@ -1,4 +1,4 @@
-# Pocket Knight: The Hollow Crown v0.3.1 — Vitality and Armor
+# Pocket Knight: The Hollow Crown v0.3.2 — Widescreen and Directional Blades
 
 A standalone/offline Scriptable development cartridge. Not a finished full campaign. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
 
@@ -66,3 +66,9 @@ Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, 
 - Armor swapping preserves red wounds and spent armor; restoring at a shrine replenishes both. Checkpoint loading restores both as before. The save schema is unchanged and old slots migrate automatically.
 - HUD shows separate red and gold squares; inventory explains base HP, gear, armor and next-level XP. Existing damage bonuses cap at the old level-10 bonus until later chapter balancing. No changes to the bosses, map or Gale Step.
 - Nine dedicated health regression tests, existing traversal tests, and UI health-grid tests passed. Real iOS playtesting remains pending.
+
+## v0.3.2 — Widescreen and Directional Blades
+- Landscape uses the full available WebView with an adaptive logical camera width, preserving the original 240px gameplay height and pixel proportions. Translucent cross pad and ABXY overlay controls sit at the bottom corners; health and navigation HUD sit near the top, away from the native chrome. Portrait keeps the separate controls.
+- Bluetooth gamepad detection automatically hides touch controls. In portrait, the game rotates its own layout 90 degrees as a fallback; when iOS rotates physically, it uses the native landscape viewport instead. Scriptable WebView presents fullscreen but exposes no orientation lock API; this cannot rotate the native Share/Done chrome or override iOS rotation lock. Controller setup offers auto/show/hide touch controls and an optional portrait controller layout. Disconnect restores touch controls automatically in Auto mode. Gamepad detection may require pressing a button first.
+- Hold up/down on the cross pad, D-pad, or left stick and press X to slash upward/downward, with unique arcs and hitboxes. Neutral X retains the previous combos. A remains jump; B roll/Gale Step; Y parry/rest/interact. Keyboard arrows/WASD aim/move, Space jump, Z slash, X roll/dash, C guard. Airborne down slash is a normal strike; a plunging thrust is reserved for a later unlock.
+- Prior maps, saves, leveling, armor, bosses, soundtrack, and traversal are retained. Seven engine checks, mock UI with multi-pointer and standard Gamepad input, and 12-room wide canvas coverage passed. Chromium binary unavailable; actual iOS WebView layout and physical Bluetooth controller require device testing.
