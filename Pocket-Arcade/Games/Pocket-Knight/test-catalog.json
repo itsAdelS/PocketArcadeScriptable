@@ -9,12 +9,12 @@
       "icon": "game",
       "entry": "pocketKnight.js",
       "kind": "game",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "developer": "Adel Sliman",
       "description": "The Hollow Crown: ten connected rooms, two distinct two-phase bosses, campaign-safe rematches, sword combos, equipment, levels, three checkpoint slots, controller mapping and an original offline score.",
-      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/557ffad7234ff6b7d4a31d999113cd7462aba182/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
-      "blob": "84235a3f75a231ebe177a88d6d5a9fe78bcec926",
-      "bytes": 178222
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/f34a8739b10950d57c0369fc51c9e3a0b96e3f9a/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
+      "blob": "5d5288ebe62bceae346416adad307bc38a45d158",
+      "bytes": 180053
     }
   ]
 }
