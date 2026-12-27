@@ -6,7 +6,7 @@
   "icon": "game",
   "entry": "pocketKnight.js",
   "kind": "game",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "developer": "Adel Sliman",
-  "description": "The Hollow Crown: twelve interconnected rooms, dynamic kingdom atlas, hidden exits and item tracking, widescreen controls, directional combat, Gale Step, bosses, equipment, gold armor and local checkpoints."
+  "description": "The Hollow Crown: 17 interconnected rooms, Sunken Crypts, Drowned Regent, Gravefall, three secret wings, directional combat, dynamic atlas, gear, gold armor and local checkpoints."
 }
