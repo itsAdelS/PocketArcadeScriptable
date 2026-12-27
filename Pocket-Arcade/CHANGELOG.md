@@ -1,5 +1,9 @@
 # Pocket Arcade V2 changelog
 
+## 2.3.0-rc.3 — Firmware transport verification
+
+- Identical updater and cartridge behavior to RC2; version labels only. Published through the explicit preview channel to verify in-app update and rollback on iPhone.
+
 ## 2.3.0-rc.2 — In-app firmware updater (device-test candidate)
 
 - Permanent embedded recovery image, explicit official stable/preview firmware checks, pinned source and checksum verification, syntax validation and staged local A/B update slots.
