@@ -1,4 +1,4 @@
-# Pocket Knight: The Hollow Crown v0.3.2 — Widescreen and Directional Blades
+# Pocket Knight: The Hollow Crown v0.3.3 — Kingdom Atlas
 
 A standalone/offline Scriptable development cartridge. Not a finished full campaign. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
 
@@ -72,3 +72,9 @@ Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, 
 - Bluetooth gamepad detection automatically hides touch controls. In portrait, the game rotates its own layout 90 degrees as a fallback; when iOS rotates physically, it uses the native landscape viewport instead. Scriptable WebView presents fullscreen but exposes no orientation lock API; this cannot rotate the native Share/Done chrome or override iOS rotation lock. Controller setup offers auto/show/hide touch controls and an optional portrait controller layout. Disconnect restores touch controls automatically in Auto mode. Gamepad detection may require pressing a button first.
 - Hold up/down on the cross pad, D-pad, or left stick and press X to slash upward/downward, with unique arcs and hitboxes. Neutral X retains the previous combos. A remains jump; B roll/Gale Step; Y parry/rest/interact. Keyboard arrows/WASD aim/move, Space jump, Z slash, X roll/dash, C guard. Airborne down slash is a normal strike; a plunging thrust is reserved for a later unlock.
 - Prior maps, saves, leveling, armor, bosses, soundtrack, and traversal are retained. Seven engine checks, mock UI with multi-pointer and standard Gamepad input, and 12-room wide canvas coverage passed. Chromium binary unavailable; actual iOS WebView layout and physical Bluetooth controller require device testing.
+
+## v0.3.3 — Kingdom Atlas
+- Replaces room cards with an original schematic map of the actual connected main route and two hidden branches. Portrait and wide layouts reflow on orientation changes. Solid corridors link discovered chambers; dashed corridors reveal only adjacent unexplored passages and hidden routes. Future rooms require layout coordinates as the kingdom expands.
+- The map shows current location, actual checkpoint, rest shrines, uncollected and collected equipment, sealed/open/explored secret exits, and uncleared/cleared bosses. Item and exit status reflects the current slot inventory and ability unlocks. Unvisited rooms do not reveal names or loot.
+- Tap a chamber or navigate with a controller D-pad/stick or keyboard directions to inspect it. Return, B, A, Select, or keyboard Escape closes the map; selecting a room never teleports or changes campaign progress.
+- Seven atlas model tests, portrait and wide canvas rendering, and mock UI touch/rotated/controller interactions passed. No engine, art, audio or native save bridge changes. Actual iOS WebView layout remains device-testing work.
