@@ -9,12 +9,12 @@
       "icon": "game",
       "entry": "pocketKnight.js",
       "kind": "game",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "developer": "Adel Sliman",
-      "description": "The Hollow Crown: twelve rooms, adaptive widescreen, translucent touch D-pad, controller auto-layout, directional sword strikes, Gale Step, distinct bosses, equipment, 30 levels, gold armor and local checkpoints.",
-      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/54169be0de4e6e68b4f35e06202ed54d40179792/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
-      "blob": "c61b725d4ac5ac578dc3d414d3b6fce270c2a027",
-      "bytes": 201872
+      "description": "The Hollow Crown: twelve interconnected rooms, dynamic kingdom atlas, hidden exits and item tracking, widescreen controls, directional combat, Gale Step, bosses, equipment, gold armor and local checkpoints.",
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/3684ada848da1de9aaf2f633677cb54f2a765a5a/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
+      "blob": "3c5618408709733ed16d3618c0e022120ad57cad",
+      "bytes": 215920
     }
   ]
 }
