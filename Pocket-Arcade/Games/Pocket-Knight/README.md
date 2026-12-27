@@ -1,4 +1,4 @@
-# Pocket Knight: The Hollow Crown v0.2.1 — Boss Encounter Overhaul
+# Pocket Knight: The Hollow Crown v0.2.2 — Knight Animation Polish
 
 A standalone/offline Scriptable development cartridge. Not a finished full campaign. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
 
@@ -46,3 +46,9 @@ Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, 
 - Pause → Boss rematches allows replaying previously defeated bosses with the current loadout. Trial changes, XP and rewards never transfer to the campaign; return to resume the original live campaign.
 - Same ten rooms, save schema, controller controls, and embedded original soundtrack. No new areas or boss-specific music in this update.
 - Fifteen automated engine/regression checks passed, plus mock UI rematch/save isolation. Real iOS/Scriptable and controller validation remain on-device tasks.
+
+## v0.2.2 — Knight Animation Polish
+- Dedicated relaxed idle stance with planted feet, lowered sword and subtle breathing.
+- Layered teal cape ripples at rest, streams behind the knight at speed, follows through after stopping/reversing, and responds to jumping. Directional cloth motion is renderer-only.
+- No changes to combat, physics, controller inputs, checkpoint schema, bosses, audio or map.
+- Rendered sprite checks for idle, both walking directions, stops, reversal, ascent, descent, slash and roll passed; actual Scriptable device validation is pending.
