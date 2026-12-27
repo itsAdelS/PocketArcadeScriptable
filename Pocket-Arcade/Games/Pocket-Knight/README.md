@@ -1,4 +1,4 @@
-# Pocket Knight: The Hollow Crown v0.3.0 — Gale Step and Hidden Wings
+# Pocket Knight: The Hollow Crown v0.3.1 — Vitality and Armor
 
 A standalone/offline Scriptable development cartridge. Not a finished full campaign. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
 
@@ -59,3 +59,10 @@ Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, 
 - Gale-forged Longsword gives +2 damage; Windwalker Mantle gives +4 max HP, subject to the existing 12 HP cap. Hidden-wing relics autosave to the existing checkpoint without changing respawn location. The new map and inventory explain ability gates.
 - Render-only dash streak, charge indicator and new wing artwork; prior idle/cape animation and audio retained.
 - Tested legacy saves, boss unlock, two-way gap crossings, one dash per airtime, locked doors, branch return, relic autosave, rematch isolation, pre-unlock engine parity, mock UI, and real canvas drawing. Actual Scriptable/controller playtesting remains pending.
+
+## v0.3.1 — Vitality and Armor
+- Maximum natural HP is 20, reached at level 29 (6,600 accumulated XP); level cap is 30. Levels 1–10 retain their original 100 XP steps. After level 10 each next level costs 20 more XP than the preceding level, with no loss of accumulated XP.
+- Equipment vitality first increases red HP up to 20, then overflows into gold armor up to 20 points. Gold absorbs damage before red HP, including falls; any excess damage carries into HP. The future maximum is 40 one-point hits; the best currently released armor grants +4 vitality.
+- Armor swapping preserves red wounds and spent armor; restoring at a shrine replenishes both. Checkpoint loading restores both as before. The save schema is unchanged and old slots migrate automatically.
+- HUD shows separate red and gold squares; inventory explains base HP, gear, armor and next-level XP. Existing damage bonuses cap at the old level-10 bonus until later chapter balancing. No changes to the bosses, map or Gale Step.
+- Nine dedicated health regression tests, existing traversal tests, and UI health-grid tests passed. Real iOS playtesting remains pending.
