@@ -24,3 +24,15 @@ nodes.get('cancelLaunch').onclick();assert.equal(JSON.parse(window.takeAction())
 ack({},'cancelLaunch');assert.equal(resume.textContent,'PLAY · Pocket Chess');assert.equal(run('model.last'),'cart:bowling');
 ack({last:'cart:chess',openStatus:'Returned to library'},'');assert.equal(resume.textContent,'CONTINUE · Pocket Chess');assert.equal(nodes.get('status').textContent,'Returned to library');
 console.log('PASS real library page: selected vs last played, queue target, replace queue, cancel restores history, returned boot status');
+const fmodel={base:'2.3.0-rc.2',current:'2.3.0-rc.2',rollback:null,preview:true,available:null};
+nodes.get('firmwareOpen').onclick();assert.equal(JSON.parse(window.takeAction()).type,'firmwareOpen');
+window.receive({...state,firmware:fmodel},'firmwareOpen','');assert.match(nodes.get('firmwareInfo').textContent,/Recovery image: 2.3.0-rc.2/);assert(nodes.get('firmwareInstall').disabled);
+nodes.get('firmwarePreview').onclick();assert.deepEqual(JSON.parse(window.takeAction()),{type:'firmwareCheck',channel:'preview'});
+const available={version:'2.3.0-rc.3',bytes:210000,notes:'Updater test',channel:'preview'};
+window.receive({...state,firmware:{...fmodel,available}},'firmwareCheck','Available');assert.equal(nodes.get('firmwareInstall').textContent,'Install 2.3.0-rc.3');assert(!nodes.get('firmwareInstall').disabled);
+nodes.get('firmwareInstall').onclick();assert.equal(JSON.parse(window.takeAction()).type,'firmwareInstall');
+window.receive({...state,firmware:{...fmodel,available},queuedLaunch:'firmwareInstall'},'firmwareInstall','Tap Done');assert(nodes.get('firmwareInstall').disabled);assert(!nodes.get('firmwareCancel').disabled);
+nodes.get('firmwareCancel').onclick();assert.equal(JSON.parse(window.takeAction()).type,'cancelLaunch');
+window.receive({...state,firmware:{...fmodel,available},settings:{...state.settings,offline:true}},'cancelLaunch','Canceled');assert(nodes.get('firmwareCheck').disabled);assert(nodes.get('firmwarePreview').disabled);assert(nodes.get('firmwareInstall').disabled);
+window.receive({...state,firmware:{...fmodel,current:'2.3.0-rc.3',rollback:'2.3.0-rc.2'}},'firmwareOpen','');assert(!nodes.get('firmwareRollback').disabled);nodes.get('firmwareRollback').onclick();assert.equal(JSON.parse(window.takeAction()).type,'firmwareRollback');
+console.log('PASS firmware menu, preview check, install queue/cancel, offline guard and rollback action');

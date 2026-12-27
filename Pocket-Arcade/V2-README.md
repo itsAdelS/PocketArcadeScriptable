@@ -1,4 +1,4 @@
-# Pocket Arcade 2.3 — Release candidate 1
+# Pocket Arcade 2.3 — Firmware update candidate
 
 This is a **backwards-compatible launcher**. The original Pocket Arcade script and individual games remain unchanged. The goal is a gradual, backwards-compatible transition to an organized cartridge library.
 
@@ -15,6 +15,18 @@ Inspired by DarthQuintus's folder-launcher and shared-WebView bridge proposal (P
 - Tap the small left-edge tab to open the in-game system overlay, then choose Continue playing or Save & return to library. The latter gives the cartridge's usual save bridge a chance to flush; it cannot guarantee unsaved progress. Native Done exits the launcher in seamless mode.
 - Test callback-driven games and timer-polled games, repeated launches, offline play, and existing saves. Disable Seamless for unsupported cartridges (including those with multiple WebViews or custom native navigation handlers), or restore V2.2 if necessary. Widget shortcuts, standalone launches, and migration verification retain classic launch.
 - Alpha 2 passed the maintainer’s physical iPhone checks. RC1 adds the boot animation and the default preference change; those additions still need physical device verification. This is not a security sandbox. Existing exact-source approval remains mandatory; no automatic new-code execution is added.
+
+## Firmware updates — install the loader once
+
+1. Replace the existing V2 launcher once with RC2 (or any later updater-capable bundle), keeping the exact Scriptable script name. This embedded source stays as the offline recovery image; no root script is rewritten by updates.
+2. Open Menu → System / Saves → Firmware updates. Check the stable release channel, or explicitly check the preview channel for test builds. Offline Mode disables network checks and installs.
+3. Choose Install update, tap Done, and confirm the native prompt. The launcher checks the exact pinned source, byte count, Git blob hash and SHA-256 digest, compiles without executing, and verifies an inactive local firmware slot before activating it.
+4. Reopen the same launcher normally. The first successful library poll confirms the trial boot. Until then, widgets and direct shortcuts use the embedded recovery image. No new Scriptable script is created, and games, saves, settings and trust records stay intact.
+5. Roll back from the firmware screen if necessary; the previous valid release or embedded image is retained. An interrupted trial selects recovery on the next normal launch. If both firmware slots fail validation, the embedded source runs. For manual emergency recovery, delete only the local Pocket-Arcade/Firmware folder (not the Pocket-Arcade root); alternatively reinstall the embedded updater script. This affects firmware only.
+
+Firmware packages and activation records live in the local Scriptable documents folder under Pocket-Arcade/Firmware, independent of iCloud script syncing. They are shared among updater-capable copies of the launcher on the same device. Checksums protect against corrupted/mismatched downloads; the fixed official repository is the trust root, not a separately signed release system. No community source or cartridge can supply firmware through the update screen. Preview is explicitly requested and should be used only for testing.
+
+Release workflow: commit a built launcher first, then run `node Pocket-Arcade/generate-firmware-manifest.cjs <full-firmware-commit-sha> stable "Release notes" > Pocket-Arcade/System/firmware-release.json` and commit the manifest separately to avoid a self-referential hash. Stable versions must not contain a prerelease suffix. The test channel uses the same generator with `preview` and `firmware-preview.json` on the firmware development branch. Never overwrite the root script or automatically execute a freshly downloaded package in the current session.
 
 ## Install V2 on iPhone
 

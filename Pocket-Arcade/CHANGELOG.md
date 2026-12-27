@@ -1,5 +1,11 @@
 # Pocket Arcade V2 changelog
 
+## 2.3.0-rc.2 — In-app firmware updater (device-test candidate)
+
+- Permanent embedded recovery image, explicit official stable/preview firmware checks, pinned source and checksum verification, syntax validation and staged local A/B update slots.
+- Reopen the same script to activate the downloaded firmware. Trial boot confirmation, automatic startup recovery, explicit rollback and Offline Mode support.
+- Existing cartridge store, registry, saves, script identity and trust checks unchanged. User-approved RC1 boot sequence retained. Physical update-path test required.
+
 ## 2.3.0-rc.1 — Console boot sequence
 
 - Offline, five-piece pixel-art Scriptable emblem assembly, Pocket Arcade pixel wordmark, and fade into the library. Skippable, Reduce Motion aware, and shown once per normal launcher invocation.
