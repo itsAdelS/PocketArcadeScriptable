@@ -6,7 +6,7 @@
   "icon": "game",
   "entry": "pocketKnight.js",
   "kind": "game",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "developer": "Adel Sliman",
-  "description": "The Hollow Crown: twelve rooms, adaptive widescreen, translucent touch D-pad, controller auto-layout, directional sword strikes, Gale Step, distinct bosses, equipment, 30 levels, gold armor and local checkpoints."
+  "description": "The Hollow Crown: twelve interconnected rooms, dynamic kingdom atlas, hidden exits and item tracking, widescreen controls, directional combat, Gale Step, bosses, equipment, gold armor and local checkpoints."
 }
