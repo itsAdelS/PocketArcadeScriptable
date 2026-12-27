@@ -1,4 +1,4 @@
-# Pocket Knight: The Hollow Crown v0.2.0 — The Silent Gate
+# Pocket Knight: The Hollow Crown v0.2.1 — Boss Encounter Overhaul
 
 A standalone/offline Scriptable development cartridge. Not a finished full campaign. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
 
@@ -13,7 +13,7 @@ A standalone/offline Scriptable development cartridge. Not a finished full campa
 
 Controller discovery uses the browser Gamepad API. Default A/X/B/Y indices are 0/2/1/3 (standard physical position), and controller setup displays the reported button indices. If needed, open PAD → Calibrate, release all buttons, then press A, X, B, Y one at a time. Mapping is saved locally. Touch controls can be hidden manually while playing with a pad. iOS WebView support and the physical controller must still be tested on-device.
 
-## Gameplay
+## Original v0.1.0 gameplay (historical)
 Six connected rooms: Silent Gate, Broken Causeway, Bell Tower, Pilgrim’s Rest, Royal Approach and Gatewarden. Use jumps and platforms to cross gaps; slash enemies and barrels, watch enemy telegraphs, time parries and roll through danger. The Gatewarden alternates windups, lunges and shockwaves, with faster attacks below half health. Defeating it records completion; the right exit loops back to the start.
 
 Three separate checkpoint slots. The initial checkpoint, resting with Y at a shrine, and boss completion autosave. Ordinary room traversal is not a checkpoint; on death or restart the last saved location is restored. No soundtrack in this build. Future regions, equipment, abilities and RPG progression are not yet included.
@@ -22,7 +22,7 @@ Saves use the existing Pocket Arcade reserved local filename namespace:
 `pocket-arcade-game-pocket-knight-v1-0.json` and `pocket-arcade-game-pocket-knight-v1-1.json`.
 They rotate validated revision records and retain the latest valid record if one is corrupt. No iCloud or network dependency.
 
-## Build and tests
+## Original v0.1.0 build and tests
 `node build.cjs` assembles the native wrapper, engine, art and interface in one script. `node test-engine.cjs`, `node test-native.cjs`, and `node test-ui-mock.cjs` passed. Canvas renderer checked across all six rooms. The real-browser test file requires a working Chromium installation; the current environment lacked the Chromium binary, so actual mobile viewport and Bluetooth compatibility remain unverified. `preview.html` is generated for local browser preview, using browser localStorage instead of the Scriptable native save bridge.
 
 ## Device checklist
@@ -38,3 +38,11 @@ Directional knight silhouette and articulated walk/jump poses, forward sword sta
 
 ## v0.2.0 — Ashen Village
 Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, and the Cinder Bailiff. Existing Gatewarden clears unlock the path directly; old checkpoints migrate in place. Defeat the Gatewarden and go right. Sword combos now chain on consecutive presses, with a heavier third hit, plus a separate aerial slash. Experience, levels, gear pickups, and six pieces of equipment persist at checkpoints. Equip using INV or Pause → Inventory; rest to heal and commit progress. Equipment changes are not an arbitrary-location autosave. The original instrumental loop and combat/footstep effects are embedded, playable offline; use Pause → Sound to toggle. Actual iOS audio activation and hardware controller support require device checks.
+
+## v0.2.1 — Boss Encounter Overhaul
+- Gatewarden: frontal shield, rear/aerial attacks or timed parry, sword sweeps and shield bashes; at half health, shield discarded for double strikes and charges.
+- Cinder Bailiff: hammer, visibly marked floor eruptions, staggered inferno and ember volleys in phase two. Flames cannot be parried.
+- Distinct boss pixel art, poses, attack cues, phase transitions, and defeat sequences.
+- Pause → Boss rematches allows replaying previously defeated bosses with the current loadout. Trial changes, XP and rewards never transfer to the campaign; return to resume the original live campaign.
+- Same ten rooms, save schema, controller controls, and embedded original soundtrack. No new areas or boss-specific music in this update.
+- Fifteen automated engine/regression checks passed, plus mock UI rematch/save isolation. Real iOS/Scriptable and controller validation remain on-device tasks.
