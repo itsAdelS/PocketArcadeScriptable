@@ -231,3 +231,11 @@ Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, 
 - Music only changes when the region changes, secret wings inherit their physical parent region (final arenas use the ninth-region theme), and new tracks fade in while the previous track fades out. Underwater low-pass filtering remains in the score bus without restarting playback. Pause/resume retains current track position; departing a region releases its decoded audio after the crossfade to limit memory usage.
 - Track palette: ramparts (strings and bells), village (organ and flute), crypts (piano and cello), spire (mechanical percussion and harpsichord), conservatory (harp and woodwind), archive (chamber ensemble), cisterns (bass and metallic percussion), heights (strings and horns), throne (organ, brass and strings).
 - Verified all nine files decode, levels and absence of long silence, 71 room mappings, same-region continuity, crossfade scheduling, rapid switches, wet/dry filter, exact loop endpoints, pause/resume, decode failure recovery, boss intro and mock UI regressions. Audio listening and native iOS playback were not available in development; real-device playtest pending. Bundled cartridge 3,025,013 bytes, below the Arcade 5 MiB install limit.
+
+
+## v0.14.0 — Lords of Veyr
+- Fourteen original 23.45-second boss music loops enter during the health-bar reveal and continue through combat. Each encounter has its own score; dormant and cleared arenas use regional music. Retries and rematches restart the boss cue; pause/resume preserves playback position.
+- Boss score uses the existing crossfade and underwater filtering system. Hollow Bell's toll has a 3.6-second music-free window; ending cinematics retain the original score.
+- All 23 regional/boss loops play offline. No changes to campaign progress, saves, enemies, controls, or cinematics. Built cartridge 5,085,620 bytes, below the 5 MiB install cap.
+- Verified all 14 AAC decodes, boss score selection, exact loop duration, pause/resume, fresh retries, filtered water, Bell toll timing (mock UI), all fourteen entrances, four endings, room art, save and UI regressions. Native iOS playback and subjective listening quality still require device testing.
+
