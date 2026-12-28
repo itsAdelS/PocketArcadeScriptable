@@ -1,4 +1,4 @@
-# Pocket Knight: The Hollow Crown v0.8.1 — Beneath the Surface
+# Pocket Knight: The Hollow Crown v0.9.0 — The Crownless Heights
 
 A standalone/offline Scriptable development cartridge. Not a finished full campaign. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
 
@@ -176,3 +176,11 @@ Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, 
 - The camera follows underwater depth. Air consumption starts when the knight’s head is submerged; swim up with A/up to breach the surface, and hold left/right toward a bank to climb out. Deepbreath still grants unlimited air. Aquatic enemies remain within their pools.
 - Selected earlier passages now reward curiosity and backtracking. An additional hidden wing, two original pieces of equipment and a new lore record bring the world to 51 rooms, 37 equipment items and 31 scrolls. Deepbreath gates submerged passages; existing boss clears and loot persist.
 - No changes to the native save paths, controller mapping or embedded music. Automated checks passed for both banks of all eight pools, drowning/recovery, real pit damage, gate returns, rewards, training, all 51 room renders, boss phases, controller menus and legacy save migration. On-device playtest remains pending.
+
+## v0.9.0 — The Crownless Heights (Chapter VIII)
+- Ten authored new chambers (61 total), including seven on the main route and three hidden wings. Continue east after defeating the Sluice Colossus. Four new shrines and region-specific mountain architecture, exposed chasms, rising platforms and chains.
+- Skyhook is the seventh traversal ability, unlocked by defeating the Crownless Harrier. Hold up and press B near a gold anchor to grapple, then steer upon release. Chaining anchors opens old and new branches and the final ascent. The practice platforms appear once the main boss is defeated; regular rightward exits in rooms with high side doors require descending to ground level, avoiding accidental transitions.
+- Four new ordinary enemies: Tether Husk, Rime Archer, Gale Talon and Stonewing. Crownless Harrier has 340 HP and three phases (swoops, feather volleys, talon sweeps, crosswinds). Oathbound Marshal is an optional 320 HP duel with guard, vault, rush and follow-up cleaves. Eleven bosses, 25 ordinary enemy types, 36 bestiary entries, isolated rematches.
+- Eight pieces of original equipment (25 weapons, 18 armor sets and two accessories total); the optional Marshal's Panoply reaches +20 vitality. The Reflection adapts to the new weapon classes as before. Ten lore records (41 total), including revelations about the Ninth Chamber and the crown.
+- Existing save paths, controller layout, sound, swimming physics and prior rooms retained. Legacy save migration is additive; previous clears and inventories carry forward. No final chapter or ending yet.
+- Verified actual movement inputs across the pre-hook chasms and chain ascent; Skyhook unlock and practice, real anchor chains to three secret gates, locked doors and underwater regressions, all 61 room renders at both widths, atlas topology, boss phases and rematches, save validation, inventory and controller mock UI. Native iOS playtesting and tuning are pending.
