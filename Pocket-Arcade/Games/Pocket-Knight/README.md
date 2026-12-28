@@ -1,6 +1,11 @@
-# Pocket Knight: The Hollow Crown v0.11.1 — The Cinematic Edition
+# Pocket Knight: The Hollow Crown v0.11.2 — The Cinematic Edition
 
 A standalone/offline Scriptable development cartridge. The main campaign now reaches four distinct endings; additional content and release polish remain. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
+
+## v0.11.2 — Crimson cape
+
+- Match the cinematic knight with a crimson cape and scarf in gameplay, rolling and animated traversal, plus the equipment portrait. Armor colors, animation timing and gameplay/save logic unchanged.
+- Rendered pose and portrait tests, full room render suite and UI regressions pass; confirm visual appearance on iPhone.
 
 ## v0.11.1 — Cinematic framing hotfix
 
