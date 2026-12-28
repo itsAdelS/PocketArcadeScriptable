@@ -6,7 +6,7 @@
   "icon": "game",
   "entry": "pocketKnight.js",
   "kind": "game",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "developer": "Adel Sliman",
-  "description": "The Hollow Crown: 50 rooms, Sunless Cisterns, Sluice Colossus and Bell Diver, swimming and Deepbreath, illustrated bestiary, 30 scrolls, 35 gear items and local saves."
+  "description": "The Hollow Crown: 51 rooms, nine bosses, recessed dive pools, Deepbreath backtracking, illustrated bestiary, 31 scrolls, 37 gear items and local saves."
 }
