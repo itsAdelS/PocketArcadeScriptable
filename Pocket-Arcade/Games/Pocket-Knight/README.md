@@ -1,4 +1,4 @@
-# Pocket Knight: The Hollow Crown v0.6.0 — The Withered Conservatory
+# Pocket Knight: The Hollow Crown v0.6.1 — Shrine Network
 
 A standalone/offline Scriptable development cartridge. Not a finished full campaign. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
 
@@ -126,3 +126,12 @@ Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, 
 - Bloom Rise: earned double jump (A, release, A again in the air); an elevated practice ledge appears after the boss. The old Broken Causeway has a new ability-sealed hidden wing.
 - The atlas, skill tutorial, illustrated equipment screen and isolated boss rematches include the new content. Existing save slots, existing soundtrack, controller mappings and portrait/landscape layout retained.
 - Tested simulated button sequences for real Iron Climb entry, orchard and refuge platforms, double jump practice, boss phases and loot, old save validation, all room renders, and controller menu navigation. Native iOS device playtest remains pending.
+
+
+## v0.6.1 — Shrine Network
+- All previously visited save shrines are fast-travel destinations automatically; no new activation steps or save migration.
+- Stand on the floor beside any shrine, open the kingdom map, select a discovered shrine and choose Travel (A). The Shrines button (X) opens a quick destination list. B closes/returns. Arrival restores health/armor and saves at the destination.
+- Travel is unavailable away from a shrine, during active boss encounters, rematches, or death/victory animation; unvisited and progression-locked shrines are omitted.
+- The Horologist’s Iron Climb practice wall is suspended above a clear ground-level corridor. The upper ledge ends short of the right boundary; airborne contact with the east boundary no longer changes rooms. Walk through at floor level in either direction.
+- Tested old saves, bidirectional cross-chapter travel, destination persistence, blocked travel, map/controller navigation, walking both ways beneath the practice wall and actual wall-climb/ledge traversal.
+- Native iOS visual/controller testing remains pending.
