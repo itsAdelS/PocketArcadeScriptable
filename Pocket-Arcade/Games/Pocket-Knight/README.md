@@ -1,6 +1,14 @@
-# Pocket Knight: The Hollow Crown v0.9.1 — The Crownless Heights
+# Pocket Knight: The Hollow Crown v0.10.0 — Chapter IX
 
-A standalone/offline Scriptable development cartridge. Not a finished full campaign. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
+A standalone/offline Scriptable development cartridge. The main campaign now reaches four distinct endings; additional content and release polish remain. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
+
+## v0.10.0 — Chapter IX (development test)
+
+- 71 rooms, 14 major encounters, 53 equipment items, 50 lore scrolls and 43 bestiary entries.
+- The Hollow King opens the Crown’s Rest. Three crown decisions lead to four outcomes. Wear unlocks temporary crown power and a ward; shatter has a conventional defeat/retry flow; carrying the crown seals fast travel but preserves checkpoint healing and saving. Return to the original Great Bell for a four-phase final encounter.
+- Ending progress is stored per slot. After an ending, return to the Crown’s Rest and try another path without replaying the campaign. Pause → Endings shows discovered outcomes.
+- Legacy saves migrate without resetting progression; original touch and Bluetooth controller mappings remain.
+- Verified JavaScript syntax, simulated boss combat (invulnerability used for repeatable phase coverage), both screen-size renders, controller/menu regression tests, save transitions and reverse room connections. iOS Scriptable playtesting is still required. No New Game Plus yet.
 
 ## Controls (physical Xbox-style layout)
 - Left stick / D-pad left-right: movement.
