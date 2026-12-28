@@ -6,7 +6,7 @@
   "icon": "game",
   "entry": "pocketKnight.js",
   "kind": "game",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "developer": "Adel Sliman",
-  "description": "The Hollow Crown: 31 rooms, six hidden wings, the Withered Conservatory, three-phase Briar Matron, Bloom Rise double jump, illustrated gear, kingdom atlas and local checkpoints."
+  "description": "The Hollow Crown: 31 rooms, six hidden wings, the Withered Conservatory, Bloom Rise, illustrated gear, kingdom atlas, linked fast-travel shrines and local checkpoints."
 }
