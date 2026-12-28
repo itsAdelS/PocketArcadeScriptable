@@ -9,12 +9,12 @@
       "icon": "game",
       "entry": "pocketKnight.js",
       "kind": "game",
-      "version": "0.7.1",
+      "version": "0.7.2",
       "developer": "Adel Sliman",
-      "description": "The Hollow Crown: 40 rooms, the Veiled Archive, upgraded weapon-mirroring Reflection duel, 18 lore scrolls, eight hidden wings and local saves.",
-      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/460238bb1878856ae2fc27ebb1f06290f9106fac/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
-      "blob": "dd125d24b6dc7ecb6ff50f65df1b9c2502dfeeca",
-      "bytes": 381130
+      "description": "The Hollow Crown: 40 rooms, weapon-mirroring Reflection duel, controller menu navigation, 18 lore scrolls, eight hidden wings and local saves.",
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/f8177aa3d543e74fc68a7d032cdf6efdf8106d90/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
+      "blob": "c4d50678d421358669091fc717af1fee0c0188c4",
+      "bytes": 382449
     }
   ]
 }
