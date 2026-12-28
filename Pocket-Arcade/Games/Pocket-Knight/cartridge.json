@@ -6,7 +6,7 @@
   "icon": "game",
   "entry": "pocketKnight.js",
   "kind": "game",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "developer": "Adel Sliman",
-  "description": "The Hollow Crown: 31 rooms, six hidden wings, the Withered Conservatory, Bloom Rise, illustrated gear, kingdom atlas, linked fast-travel shrines and local checkpoints."
+  "description": "The Hollow Crown: 40 interconnected rooms, the Veiled Archive, two bosses, Veil Step, 18 collectible lore scrolls, five weapon classes, eight hidden wings and local saves."
 }
