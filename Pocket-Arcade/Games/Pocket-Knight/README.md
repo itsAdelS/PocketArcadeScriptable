@@ -1,4 +1,4 @@
-# Pocket Knight: The Hollow Crown v0.5.0 — The Forsaken Spire
+# Pocket Knight: The Hollow Crown v0.5.1 — The Forsaken Spire
 
 A standalone/offline Scriptable development cartridge. Not a finished full campaign. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
 
@@ -97,3 +97,8 @@ Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, 
 - Gold armor overlays the corresponding red health squares; each absorbed hit reveals the red square below. Health mechanics and 20 HP / 20 armor caps unchanged.
 - Atlas expanded to 25 nodes and 24 corridors with selectable Focus / Overview views; earlier IDs retained. Existing local save slots, controller calibration, and original embedded music preserved.
 - Ten automated regression suites, platform-to-platform route checks, real-input wall-climb gate checks, both canvas viewport sizes, and mock UI tests passed. Device testing and gameplay balance remain pending. Regional soundtrack, fast travel and bestiary are not included in this update.
+
+## v0.5.1 — Astral Mechanism hotfix
+- Fix delayed falling-gear telegraphs referring to an out-of-scope FLOOR constant. Render within the visible world using the engine's floor and viewport height; applies to Astral Mechanism hazards and Iron Horologist's falling-gear attack.
+- Room banner and HUD room name now share a 2.2-second display lifetime including a 650ms fade; the name disappears completely during exploration and returns on the next room transition.
+- No gameplay, checkpoint, inventory, controller or music changes.
