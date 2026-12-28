@@ -9,12 +9,12 @@
       "icon": "game",
       "entry": "pocketKnight.js",
       "kind": "game",
-      "version": "0.7.0",
+      "version": "0.7.1",
       "developer": "Adel Sliman",
-      "description": "The Hollow Crown: 40 interconnected rooms, the Veiled Archive, two bosses, Veil Step, 18 collectible lore scrolls, five weapon classes, eight hidden wings and local saves.",
-      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/eeea9ae46c59352c7a209e1618f656ae060bb4d5/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
-      "blob": "c37395dc4c574c04a3bb84703e5d4e46cceaf871",
-      "bytes": 374494
+      "description": "The Hollow Crown: 40 rooms, the Veiled Archive, upgraded weapon-mirroring Reflection duel, 18 lore scrolls, eight hidden wings and local saves.",
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/460238bb1878856ae2fc27ebb1f06290f9106fac/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
+      "blob": "dd125d24b6dc7ecb6ff50f65df1b9c2502dfeeca",
+      "bytes": 381130
     }
   ]
 }
