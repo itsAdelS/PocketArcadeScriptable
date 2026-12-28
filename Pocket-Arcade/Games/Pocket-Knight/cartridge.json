@@ -6,7 +6,7 @@
   "icon": "game",
   "entry": "pocketKnight.js",
   "kind": "game",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "developer": "Adel Sliman",
-  "description": "The Hollow Crown: 25 rooms, Forsaken Spire, Iron Horologist, wall climbing, moving lifts, five hidden wings, accessories, layered gold armor, kingdom atlas and local checkpoints."
+  "description": "The Hollow Crown: 25 rooms, five hidden wings, platform-aware Iron Horologist, three ability training areas, illustrated equipment inventory, kingdom atlas and local checkpoints."
 }
