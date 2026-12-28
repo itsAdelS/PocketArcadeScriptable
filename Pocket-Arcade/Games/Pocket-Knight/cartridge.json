@@ -6,7 +6,7 @@
   "icon": "game",
   "entry": "pocketKnight.js",
   "kind": "game",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "developer": "Adel Sliman",
-  "description": "The Hollow Crown: 61 rooms, Crownless Heights, 11 bosses, Skyhook grappling, seven traversal abilities, 41 scrolls, 45 equipment items, bestiary and local saves."
+  "description": "The Hollow Crown: 71 interconnected rooms, 14 bosses, seven traversal abilities, 53 equipment items, 50 lore scrolls, four endings, and local checkpoints."
 }
