@@ -9,12 +9,12 @@
       "icon": "game",
       "entry": "pocketKnight.js",
       "kind": "game",
-      "version": "0.10.0",
+      "version": "0.11.0",
       "developer": "Adel Sliman",
-      "description": "The Hollow Crown: 71 interconnected rooms, 14 bosses, seven traversal abilities, 53 equipment items, 50 lore scrolls, four endings, and local checkpoints.",
-      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/4b45c708e336c014d326dc490cfa286cab7b2d7a/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
-      "blob": "e78fe01867d9557fed46da2527b0ee4e17a7159b",
-      "bytes": 538167
+      "description": "The Hollow Crown: 71 rooms, 14 bosses, 53 equipment items, 50 lore scrolls, four illustrated endings, opening cinematic, rolling credits and offline checkpoints.",
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/7f51cf8f9e1711e85584a8a4c11c08caa5c652bf/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
+      "blob": "ceed057a97f524c200401518cdbb6a997e06290b",
+      "bytes": 971738
     }
   ]
 }
