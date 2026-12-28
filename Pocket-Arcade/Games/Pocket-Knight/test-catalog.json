@@ -9,12 +9,12 @@
       "icon": "game",
       "entry": "pocketKnight.js",
       "kind": "game",
-      "version": "0.9.0",
+      "version": "0.9.1",
       "developer": "Adel Sliman",
       "description": "The Hollow Crown: 61 rooms, Crownless Heights, 11 bosses, Skyhook grappling, seven traversal abilities, 41 scrolls, 45 equipment items, bestiary and local saves.",
-      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/5292f96f2cce93768d025bb7fdb41284f177cf36/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
-      "blob": "c3ac861ccde1c6265f542453fe82d840594e3761",
-      "bytes": 479985
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/97f8e57b945acb6ba1c90ceb4fcd71d5f8522a9f/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
+      "blob": "3fc7ad88f4331c85701b612ec28e96e46b6cd882",
+      "bytes": 479631
     }
   ]
 }
