@@ -6,7 +6,7 @@
   "icon": "game",
   "entry": "pocketKnight.js",
   "kind": "game",
-  "version": "0.7.2",
+  "version": "0.8.0",
   "developer": "Adel Sliman",
-  "description": "The Hollow Crown: 40 rooms, weapon-mirroring Reflection duel, controller menu navigation, 18 lore scrolls, eight hidden wings and local saves."
+  "description": "The Hollow Crown: 50 rooms, Sunless Cisterns, Sluice Colossus and Bell Diver, swimming and Deepbreath, illustrated bestiary, 30 scrolls, 35 gear items and local saves."
 }
