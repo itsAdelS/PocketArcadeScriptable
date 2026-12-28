@@ -6,7 +6,7 @@
   "icon": "game",
   "entry": "pocketKnight.js",
   "kind": "game",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "developer": "Adel Sliman",
-  "description": "The Hollow Crown: 25 rooms, five hidden wings, platform-aware Iron Horologist, three ability training areas, illustrated equipment inventory, kingdom atlas and local checkpoints."
+  "description": "The Hollow Crown: 25 rooms, five hidden wings, platform-aware Iron Horologist, three ability training areas, illustrated equipment inventory with landscape layout, kingdom atlas and local checkpoints."
 }
