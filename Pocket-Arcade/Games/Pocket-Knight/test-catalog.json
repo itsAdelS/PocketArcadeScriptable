@@ -9,12 +9,12 @@
       "icon": "game",
       "entry": "pocketKnight.js",
       "kind": "game",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "developer": "Adel Sliman",
       "description": "The Hollow Crown: 25 rooms, Forsaken Spire, Iron Horologist, wall climbing, moving lifts, five hidden wings, accessories, layered gold armor, kingdom atlas and local checkpoints.",
-      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/fdf0496fe2fb5ea9d3781e3acec428322559ee7c/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
-      "blob": "71da5a4ce37a0e9477f93e88dfa1a46fcb41941f",
-      "bytes": 266555
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/50fc7b4593891ef401630793868aa01e1a279e21/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
+      "blob": "e5f05f7dc342628a1a9702037abb09572657c438",
+      "bytes": 266721
     }
   ]
 }
