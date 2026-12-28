@@ -6,7 +6,7 @@
   "icon": "game",
   "entry": "pocketKnight.js",
   "kind": "game",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "developer": "Adel Sliman",
-  "description": "The Hollow Crown: 51 rooms, nine bosses, recessed dive pools, Deepbreath backtracking, illustrated bestiary, 31 scrolls, 37 gear items and local saves."
+  "description": "The Hollow Crown: 61 rooms, Crownless Heights, 11 bosses, Skyhook grappling, seven traversal abilities, 41 scrolls, 45 equipment items, bestiary and local saves."
 }
