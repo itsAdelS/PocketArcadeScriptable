@@ -1,4 +1,4 @@
-# Pocket Knight: The Hollow Crown v0.7.0 — The Veiled Archive
+# Pocket Knight: The Hollow Crown v0.7.1 — The Nameless Reflection
 
 A standalone/offline Scriptable development cartridge. Not a finished full campaign. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
 
@@ -145,3 +145,11 @@ Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, 
 - Eighteen original collectible lore scrolls, nine placed throughout earlier chapters and nine in the new region. Pause > Lore journal to read recovered text. Scrolls persist immediately without shifting the shrine checkpoint. Atlas marks scroll-bearing discovered rooms. Existing saves start with no collected scrolls and can recover them by revisiting.
 - Original soundtrack, save paths, previous room IDs and equipment remain intact. Intro and boss entrance cinematics are planned for final narrative polish, not included in this update.
 - Automated engine, rendering, old-save migration, actual traversal, journal save/display/controller and Veil Step tests passed. Native Scriptable/iOS gameplay verification remains pending.
+
+
+## v0.7.1 — The Nameless Reflection
+- Optional Reflection duel only: HP raised from 105 to 185. Copies the exact equipped weapon ID (all 14 weapons) and uses its class reach, tempo, and bounded damage; weapon changes take effect between attacks so the current move remains readable.
+- Mirrored melee deals 2–5 hits depending on weapon and phase, roll strikes are more dangerous, and Gravefall now hits for four with a two-hit delayed landing sigil. Second phase has a telegraphed guard/counter and a separately telegraphed follow-up slash. Parry, dodge, flanking and recovery windows remain viable.
+- Animated footfalls based on actual movement distance, planted idle, cape flutter, airborne poses, and spectral versions of the exact inventory weapon silhouettes.
+- No changes to main campaign bosses, scrolls, existing rooms, rewards, save format or soundtrack. Already-cleared Reflection encounters can be replayed through boss rematches.
+- All 14 weapon damage/timing tests, reach, gear swaps, actual movement, parry, dodge, combo and rendering tests passed, alongside prior campaign saves, archive and UI regression tests. On-device difficulty balance remains to be tested.
