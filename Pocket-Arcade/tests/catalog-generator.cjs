@@ -11,5 +11,12 @@ try{
  git('init','-q');git('add','.');git('-c','user.name=Test','-c','user.email=test@example.invalid','commit','-qm','fixture');let commit=git('rev-parse','HEAD');
  cp.execFileSync(process.execPath,[path.join(dest,'generate-store-catalog.cjs'),commit],{cwd:root});
  let doc=JSON.parse(fs.readFileSync(path.join(dest,'System','store-catalog-v22.json'),'utf8'));assert.equal(doc.entries.length,old.entries.length+1);let e=doc.entries.find(x=>x.id==='future-example');assert(e.url.includes(commit));assert.equal(e.blob,git('rev-parse',commit+':Pocket-Arcade/Games/Future-Example/future.js'));assert.equal(e.bytes,Buffer.byteLength(src));assert(!old.entries.some(e=>e.id==='future-example'));
+ const oldPin=e.url;fs.writeFileSync(path.join(dir,'future.js'),'//'+ 'a'.repeat(15*1024*1024-2));git('add','.');git('-c','user.name=Test','-c','user.email=test@example.invalid','commit','-qm','larger fixture');commit=git('rev-parse','HEAD');
+ cp.execFileSync(process.execPath,[path.join(dest,'generate-store-catalog.cjs'),commit],{cwd:root});
+ const large=JSON.parse(fs.readFileSync(path.join(dest,'System','store-catalog-v24.json'),'utf8')).entries.find(x=>x.id==='future-example'),compat=JSON.parse(fs.readFileSync(path.join(dest,'System','store-catalog-v22.json'),'utf8')).entries.find(x=>x.id==='future-example');
+ assert.equal(large.bytes,15*1024*1024);assert.equal(compat.url,oldPin);
+ fs.appendFileSync(path.join(dir,'future.js'),'a');git('add','.');git('-c','user.name=Test','-c','user.email=test@example.invalid','commit','-qm','too large');commit=git('rev-parse','HEAD');assert.throws(()=>cp.execFileSync(process.execPath,[path.join(dest,'generate-store-catalog.cjs'),commit],{cwd:root,stdio:'pipe'}));
+ console.log('PASS 15 MiB catalog generation, prior compatibility entry retained, oversized release rejected');
  console.log('PASS catalog generator adds a new game from a Git commit without changing firmware source');
 }finally{fs.rmSync(root,{recursive:true,force:true})}
+

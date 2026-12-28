@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto');
 const messages=[],trace=[];
-const {Firmware,Store}=vm.runInNewContext(['v2-security.js','v2-store.js','v2-firmware.js'].map(n=>fs.readFileSync(__dirname+'/../System/'+n,'utf8')).join('\n')+'\n({Firmware,Store})',{trace,console});
+const {Firmware,Store}=vm.runInNewContext(['v2-core.js','v2-security.js','v2-store.js','v2-firmware.js'].map(n=>fs.readFileSync(__dirname+'/../System/'+n,'utf8')).join('\n')+'\n({Firmware,Store})',{trace,console});
 class FM{
  constructor(){this.files=new Map();this.dirs=new Set(['/docs']);this.fail=null}
  documentsDirectory(){return '/docs'} joinPath(a,b){return a+'/'+b} fileExists(p){return this.files.has(p)||this.dirs.has(p)} isDirectory(p){return this.dirs.has(p)}

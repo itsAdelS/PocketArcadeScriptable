@@ -54,7 +54,7 @@ Create a JSON file in your public GitHub repository with schema 1 and an entries
 - `blob`: Git blob SHA-1 (from `git rev-parse COMMIT:path/to/game.js`).
 - `bytes`: exact UTF-8 byte count (from `git cat-file -s COMMIT:path/to/game.js`).
 
-Publish the catalog after the cartridge commit. Share the raw URL to the catalog JSON (a branch URL is allowed for catalog discovery). Use a unique ID that does not collide with existing official or community cartridges. Only self-contained single-file JavaScript entries are installed. Persist community saves outside the cartridge folder so archiving/reinstalling does not hide them. Catalogs are never executed and the user must approve the entry before running it. Catalog checksums are not code signatures.
+Publish the catalog after the cartridge commit. Share the raw URL to the catalog JSON (a branch URL is allowed for catalog discovery). Use a unique ID that does not collide with existing official or community cartridges. Only self-contained single-file JavaScript entries are installed. V2.4 supports up to 15 MiB (15,728,640 UTF-8 bytes); older firmware supports at most 5 MiB. Persist community saves outside the cartridge folder so archiving/reinstalling does not hide them. Catalogs are never executed and the user must approve the entry before running it. Catalog checksums are not code signatures.
 
 ## Reporting cartridge issues
 
@@ -62,4 +62,5 @@ Provide your cartridge ID and manifest version, a description of the steps to re
 
 ## Official releases (V2.2+)
 
-The official catalog is System/store-catalog-v22.json on main. A new game manifest and its tested entry are committed first, then the generated pinned catalog is committed in the same release PR before merge. Use node Pocket-Arcade/generate-store-catalog.cjs <full commit SHA>. V2.2 users refresh the Store to discover the release. No launcher rebuild is needed for catalog-only releases. Test-store adoption requires the exact same-repository feature/<id>/Pocket-Arcade/Games/<folder>/test-catalog.json source and an unmodified installed entry. The old catalogs remain frozen for compatibility.
+The V2.4 official catalog is System/store-catalog-v24.json on main; System/store-catalog-v22.json remains compatible with the 5 MiB legacy limit. The generator writes both catalogs and retains the last compatible release for oversized updates where available. A new game manifest and its tested entry are committed first, then the generated pinned catalog is committed in the same release PR before merge. Use node Pocket-Arcade/generate-store-catalog.cjs <full commit SHA>. V2.2 users refresh the Store to discover the release. No launcher rebuild is needed for catalog-only releases. Test-store adoption requires the exact same-repository feature/<id>/Pocket-Arcade/Games/<folder>/test-catalog.json source and an unmodified installed entry. The old catalogs remain frozen for compatibility.
+

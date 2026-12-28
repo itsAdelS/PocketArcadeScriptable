@@ -1,6 +1,12 @@
 // Pocket Arcade 2.0 alpha: pure discovery, registry and legacy-save contracts.
 const V2=(()=>{
 'use strict';
+const CARTRIDGE_MAX=15*1024*1024;
+function utf8Length(s){let n=0;for(const c of s){const v=c.codePointAt(0);n+=v<128?1:v<2048?2:v<65536?3:4}return n}
+function hashBytes(s,header=''){const n=utf8Length(s)+utf8Length(header),a=new Uint8Array(Math.ceil((n+9)/64)*64);let i=0;
+ for(const text of [header,s])for(const c of text){let v=c.codePointAt(0);if(v>=0xd800&&v<=0xdfff)v=0xfffd;if(v<128)a[i++]=v;else if(v<2048){a[i++]=192|(v>>6);a[i++]=128|(v&63)}else if(v<65536){a[i++]=224|(v>>12);a[i++]=128|((v>>6)&63);a[i++]=128|(v&63)}else{a[i++]=240|(v>>18);a[i++]=128|((v>>12)&63);a[i++]=128|((v>>6)&63);a[i++]=128|(v&63)}}
+ a[i]=128;const bits=n*8;for(let k=0;k<8;k++)a[a.length-1-k]=Math.floor(bits/2**(8*k))&255;return a;
+}
 const ICONS=['game','dungeon','runner','space','puzzle','pet'];
 const rows=[
  ['rift-hopper','Rift Hopper','Endless runner','runner','Rift-Hopper','riftHopper.js','rift-hopper-museum-v1-'],
@@ -123,5 +129,5 @@ async function hosted(source,title){
  const fn=new AsyncFunction('Script',source);
  await fn(scriptShim);
 }
-return {builtins,manifest,folderDiscovery,discoverStandalone,builtinByName,emptyRegistry,validRegistry,upgradeRegistry,matchesTrust,approve,prioritize,widgetOrder,importV1,catalog,publicGame,changeRegistry,legacyPaths,migrationPlan,hosted,ready};
+return {CARTRIDGE_MAX,utf8Length,hashBytes,builtins,manifest,folderDiscovery,discoverStandalone,builtinByName,emptyRegistry,validRegistry,upgradeRegistry,matchesTrust,approve,prioritize,widgetOrder,importV1,catalog,publicGame,changeRegistry,legacyPaths,migrationPlan,hosted,ready};
 })();
