@@ -9,12 +9,12 @@
       "icon": "game",
       "entry": "pocketKnight.js",
       "kind": "game",
-      "version": "0.5.2",
+      "version": "0.5.3",
       "developer": "Adel Sliman",
-      "description": "The Hollow Crown: 25 rooms, five hidden wings, platform-aware Iron Horologist, three ability training areas, illustrated equipment inventory, kingdom atlas and local checkpoints.",
-      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/9b0c19a89ff63db908ae641339a18999f9179ebc/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
-      "blob": "3014531e0bb7b860bd7bc92d736aa74d01039c5d",
-      "bytes": 289033
+      "description": "The Hollow Crown: 25 rooms, five hidden wings, platform-aware Iron Horologist, three ability training areas, illustrated equipment inventory with landscape layout, kingdom atlas and local checkpoints.",
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/6f05bca221eb46489e06da16a9f113b3d9ac2d6d/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
+      "blob": "ec7ed829c16129535033da4225d1022484a7dfdd",
+      "bytes": 295862
     }
   ]
 }
