@@ -1,4 +1,4 @@
-# Pocket Knight: The Hollow Crown v0.8.0 — The Sunless Cisterns
+# Pocket Knight: The Hollow Crown v0.8.1 — Beneath the Surface
 
 A standalone/offline Scriptable development cartridge. Not a finished full campaign. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
 
@@ -170,3 +170,9 @@ Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, 
 - Bestiary in Pause: original pixel-art portraits, tactical notes and tracked enemy defeats, with 30 possible records. Previously cleared bosses are recognized from existing progression; historical ordinary enemy kills cannot be reconstructed and are recorded starting with this update. Records save at checkpoints or existing autosaves. Rematches never modify campaign rewards or records.
 - Existing save paths, health/armor cap, controller layout, original soundtrack and prior encounter balance retained. No cinematics yet.
 - Tests passed: legacy migration, real route traversal, swimming and air, gate conditions, boss phases, rewards, practice, secret wing backtracking, shrine save/reload, bestiary persistence and portraits, 50-room rendering, controller menus and Reflection weapon matching. Native iOS playtest and difficulty/visual tuning remain pending.
+
+## v0.8.1 — Beneath the Surface
+- Natural water basins replace elevated water rectangles. Eight recessed pools extend the navigable geometry beneath the old floor; dry banks remain jump/dash routes, and actual fall hazards remain.
+- The camera follows underwater depth. Air consumption starts when the knight’s head is submerged; swim up with A/up to breach the surface, and hold left/right toward a bank to climb out. Deepbreath still grants unlimited air. Aquatic enemies remain within their pools.
+- Selected earlier passages now reward curiosity and backtracking. An additional hidden wing, two original pieces of equipment and a new lore record bring the world to 51 rooms, 37 equipment items and 31 scrolls. Deepbreath gates submerged passages; existing boss clears and loot persist.
+- No changes to the native save paths, controller mapping or embedded music. Automated checks passed for both banks of all eight pools, drowning/recovery, real pit damage, gate returns, rewards, training, all 51 room renders, boss phases, controller menus and legacy save migration. On-device playtest remains pending.
