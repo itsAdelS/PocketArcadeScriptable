@@ -1,4 +1,4 @@
-# Pocket Knight: The Hollow Crown v0.9.0 — The Crownless Heights
+# Pocket Knight: The Hollow Crown v0.9.1 — The Crownless Heights
 
 A standalone/offline Scriptable development cartridge. Not a finished full campaign. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
 
@@ -184,3 +184,7 @@ Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, 
 - Eight pieces of original equipment (25 weapons, 18 armor sets and two accessories total); the optional Marshal's Panoply reaches +20 vitality. The Reflection adapts to the new weapon classes as before. Ten lore records (41 total), including revelations about the Ninth Chamber and the crown.
 - Existing save paths, controller layout, sound, swimming physics and prior rooms retained. Legacy save migration is additive; previous clears and inventories carry forward. No final chapter or ending yet.
 - Verified actual movement inputs across the pre-hook chasms and chain ascent; Skyhook unlock and practice, real anchor chains to three secret gates, locked doors and underwater regressions, all 61 room renders at both widths, atlas topology, boss phases and rematches, save validation, inventory and controller mock UI. Native iOS playtesting and tuning are pending.
+
+## v0.9.1 — Marshal hotfix
+- Fixed boss spawn alignment: all boss spawn coordinates derive from their actual collision-box height, preventing the Marshal's feet from spawning one pixel inside the floor and falling through it while AI continues to operate. No boss stats, attacks, equipment or save changes.
+- Reproduced the original failure, tested fresh spawn and floor collision for all 11 bosses, entered the Marshal's arena via the real Skyhook door, inspected a live render, and defeated the full-health Marshal via simulated controller inputs without editing his HP or position. Verified both item rewards, save validation and rematch spawn; Chapter VIII, prior swimming, all 61 room and mock UI regressions passed. Real iOS playtest remains pending.
