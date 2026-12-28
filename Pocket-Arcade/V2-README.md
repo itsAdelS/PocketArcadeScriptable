@@ -1,8 +1,10 @@
-# Pocket Arcade 2.3.0 — Stable firmware
+# Pocket Arcade 2.4.0 — Larger cartridges
 
 This is a **backwards-compatible launcher**. The original Pocket Arcade script and individual games remain unchanged. The goal is a gradual, backwards-compatible transition to an organized cartridge library.
 
-## V2.3 features and compatibility
+## V2.4 features and compatibility
+
+- Cartridge entries can now be up to 15 MiB (15,728,640 UTF-8 bytes) for store install/update, folder launches, and migration. Firmware and save-backup limits are unchanged. Actual device capacity may vary.
 
 Inspired by DarthQuintus's folder-launcher and shared-WebView bridge proposal (PR #26). Credit and contributor history are recorded in the repository's contributor.md.
 
@@ -41,7 +43,7 @@ The launcher does not automatically execute downloaded or discovered third-party
 
 Menu → System / Saves → Diagnostics generates a report from the current library. Inspect the preview and use Copy report to put the exact report on your clipboard. Nothing is transmitted automatically. It lists official installed cartridge IDs, recognized version formats, storage type, settings and category counts for discovery warnings. Custom entries and sources are counted rather than named. Raw errors, paths, source URLs, trust fingerprints, device identifiers and save contents are omitted. Include the report and reproduction steps in a GitHub issue only if you choose to share it.
 
-The official store checks the main-branch catalog first, then the V2.2 device-test branch, then the bundled catalog. The internal official installation-source identity remains compatible with prior alpha/beta markers. No migration of save content or game source changes in V2.0.
+The official store checks the V2.4 main-branch catalog first, then the compatible V2.2 main-branch catalog, then the V2.2 device-test branch, then the bundled catalog. The internal official installation-source identity remains compatible with prior alpha/beta markers. No migration of save content or game source changes in V2.0.
 
 ## Beta 1 system polish
 
@@ -155,6 +157,6 @@ Replace the existing launcher script in place (keep its name). The versioned v21
 
 1. Build a self-contained game in Pocket-Arcade/Games/<folder> with a schema-1 cartridge.json. Use a unique lowercase kebab-case ID and commit the tested game.
 2. During testing use a dedicated test-catalog.json on feature/<id>. For automatic adoption, use the same ID, entry filename and the final repository folder.
-3. After device approval, generate System/store-catalog-v22.json from the full game commit SHA using generate-store-catalog.cjs. Review the pinned URLs, exact blob hashes, byte sizes, metadata and catalog diff; commit the catalog in the same release PR. Merge the PR. Existing 2.2 launchers see the new game after Check for updates, with no firmware replacement. Keep old store-catalog.json and store-catalog-v21.json compatible with older launchers.
-4. Players explicitly install or update. First-run source trust remains required. No code runs during catalog refresh. The catalog is capped at 512 entries and 1 MiB; downloads are capped at 5 MiB. The official catalog is fetched from this repository, with a validated cached or bundled fallback.
+3. After device approval, generate System/store-catalog-v24.json and System/store-catalog-v22.json from the full game commit SHA using generate-store-catalog.cjs. Review the pinned URLs, exact blob hashes, byte sizes, metadata and catalog diff; commit the catalog in the same release PR. Merge the PR. Existing 2.2 launchers see the new game after Check for updates, with no firmware replacement. Keep old store-catalog.json and store-catalog-v21.json compatible with older launchers.
+4. Players explicitly install or update. First-run source trust remains required. No code runs during catalog refresh. The catalog is capped at 512 entries and 1 MiB; V2.4 downloads are capped at 15 MiB. The generator maintains a separate V2.4 catalog and keeps the legacy V2.2 catalog compatible with the 5 MiB cap. The official catalog is fetched from this repository, with a validated cached or bundled fallback.
 5. For all future games use native checkpoint filenames pocket-arcade-game-<id>-v1-0.json and pocket-arcade-game-<id>-v1-1.json, with {rev,state}. Backup/restoration supports this reserved namespace even if the cartridge is archived; older saves remain unchanged. Museum is independent: add a read-only adapter and publish a Museum cartridge update when desired, without firmware changes.

@@ -1,5 +1,12 @@
 # Pocket Arcade V2 changelog
 
+## 2.4.0 — Larger cartridges (2026-12-28)
+
+- Raise the single JavaScript cartridge limit from 5 MiB to 15 MiB for store downloads, folder launch (classic and seamless), and migration.
+- Use bounded typed buffers for SHA-1/SHA-256 hashing, preserving exact UTF-8 byte counts and existing trust fingerprints.
+- Separate the V2.4 official catalog from the legacy-compatible 5 MiB feed. Firmware packages, backup limits, save paths and approval requirements are unchanged.
+- Automated regression and size-boundary tests; physical iPhone memory/performance check pending.
+
 ## 2.3.0 — Stable firmware release (2026-12-27)
 
 - Promotes the maintainer-approved RC3 firmware after physical iPhone testing of seamless launch, persistent saves, startup animation, in-app firmware download, restart and rollback.

@@ -59,12 +59,12 @@ function firmwareRefresh(){firmwareState={...Firmware.summary(local,__paBaseVers
 let scripts=[],games=[],warnings=[],folders=[],storeEntries=[],storeRows=[],migrationRows=[],migrationStatus="Scan standalone scripts when ready.",storeStatus="Open the store to check for cartridges.",networkStatus=Beta.prefs(record?.state).offline?"Offline mode":"Not checked",systemInfo=null,diagnosticReport=null;
 function refresh(){const m=managers(),d=V2.folderDiscovery(m);folders=d.folders;scripts=V2.discoverStandalone(self,m);games=V2.catalog(d.folders,scripts,record.state,self);warnings=d.warnings}
 function snapshot(pending,openPage=null){return {openPage,firmware:firmwareState,settings:Beta.prefs(record.state),networkStatus,systemInfo,diagnosticReport,version:Beta.VERSION,migration:migrationRows.map(Migration.publicRow),migrationStatus,games:games.map(g=>V2.publicGame(g,record.state)),scripts:scripts.map(s=>s.name),last:record.state.last,queuedLaunch:pending?.key||pending?.operation||null,warnings,store:storeRows.map(({id,title,genre,icon,kind,version,developer,official,state,detail,removable,source,hidden,bytes,description})=>({id,title,genre,icon,kind,version,developer,official,state,detail,removable,source,hidden,bytes,description:Beta.description({id,description}),installedVersion:folders.find(g=>g.id===id)?.version||(games.some(g=>g.script==='cart:'+id&&g.mode==='standalone')?'Unknown (standalone)':null)})),storeStatus,sources:sourceList()}}
-function sourceList(){return (Array.isArray(record?.state?.sources)?record.state.sources:[]).filter(Store.sourceOK).filter(x=>x!==Store.OFFICIAL&&x!==Store.MAIN&&x!==Store.PREVIEW&&!Store.promotedSource(x,storeEntries)).slice(0,8)}
+function sourceList(){return (Array.isArray(record?.state?.sources)?record.state.sources:[]).filter(Store.sourceOK).filter(x=>x!==Store.OFFICIAL&&x!==Store.MAIN&&x!==Store.LARGE&&x!==Store.PREVIEW&&!Store.promotedSource(x,storeEntries)).slice(0,8)}
 function storeRefreshRows(){storeRows=Store.find(storeEntries,folders,local).map(e=>({...e,hidden:record.state.hidden.includes('cart:'+e.id)}))}
 async function loadStore(){
  const cached=Store.cached(local);let official=cached||Store.parse(STORE_CATALOG,Store.OFFICIAL,true),notes=[],offline=Beta.prefs(record.state).offline;networkStatus=offline?'Offline mode':'Catalog unavailable';
  if(offline)notes.push(cached?'Offline mode · cached catalog':'Offline mode · bundled catalog');else {
-  let received=null;for(const url of [Store.MAIN,Store.PREVIEW])try{const doc=JSON.parse(await Store.fetchText(url,Store.CATALOG_MAX));official=Store.parse(doc,url,true);received=doc;networkStatus=url===Store.MAIN?'Official catalog reached':'V2.2 preview catalog reached';break}catch(_){}
+  let received=null;for(const url of [Store.LARGE,Store.MAIN,Store.PREVIEW])try{const doc=JSON.parse(await Store.fetchText(url,Store.CATALOG_MAX));official=Store.parse(doc,url,true);received=doc;networkStatus=(url===Store.LARGE||url===Store.MAIN)?'Official catalog reached':'V2.2 preview catalog reached';break}catch(_){}
   if(received){try{Store.remember(local,received)}catch(_){notes.push('Catalog cache unavailable')}}else notes.push(cached?'Offline official catalog (cached)':'Offline official catalog (bundled)');
  }
  const seen=new Set(official.map(e=>e.id)),all=[...official];
@@ -74,7 +74,7 @@ async function loadStore(){
 async function storeAction(a){
  if(a.type==='storeRefresh'){await loadStore();return}
  if(a.type==='sourceAdd'||a.type==='sourceRemove'){
-  const url=String(a.url||'').trim(),sources=sourceList();if(a.type==='sourceAdd'){if(!Store.sourceOK(url)||url===Store.OFFICIAL||url===Store.MAIN||url===Store.PREVIEW||Store.promotedSource(url,storeEntries)||sources.includes(url)||sources.length>=8)throw Error('Use a unique raw GitHub catalog JSON URL (max 8).');sources.push(url)}
+  const url=String(a.url||'').trim(),sources=sourceList();if(a.type==='sourceAdd'){if(!Store.sourceOK(url)||url===Store.OFFICIAL||url===Store.MAIN||url===Store.LARGE||url===Store.PREVIEW||Store.promotedSource(url,storeEntries)||sources.includes(url)||sources.length>=8)throw Error('Use a unique raw GitHub catalog JSON URL (max 8).');sources.push(url)}
   else if(!sources.includes(url))throw Error('Source not registered.');
   const next=JSON.parse(JSON.stringify(record.state));next.sources=sources.filter(x=>a.type!=='sourceRemove'||x!==url);saveRegistry(next);await loadStore();return
  }
@@ -88,7 +88,7 @@ async function storeAction(a){
   if(Beta.prefs(record.state).offline)throw Error('Disable offline mode before downloading a cartridge.');
   if(!['install','update'].includes(e.state))throw Error('This cartridge is not eligible for store installation.');
   const expected=e.state==='update'?Store.gitBlob(local.readString(existing.entryPath)).blob:null;
-  const code=await Store.fetchText(e.url,5*1024*1024);Store.verify(e,code);
+  const code=await Store.fetchText(e.url,V2.CARTRIDGE_MAX);Store.verify(e,code);
   // Recheck discovery after the network wait to avoid replacing a new installation.
   refresh();storeRefreshRows();const current=storeRows.find(x=>x.id===e.id);if(!current||current.state!==e.state)throw Error('Installation changed; refresh the store.');
   Store.install(local,e,code,{expected});delete next.trust[key];next.hidden=next.hidden.filter(x=>x!==key);storeStatus=e.title+' '+(expected?'updated':'installed')+' · approve before first run.';
@@ -137,7 +137,7 @@ async function runCartridge(request){
    const download=new Alert();download.title='Download cartridge?';download.message='The installed iCloud file must be downloaded before its source can be checked.';download.addAction('Download');download.addCancelAction('Cancel');if(await download.presentAlert()!==0)return true;
    await g.fm.downloadFileFromiCloud(g.entryPath);
   }
-  if(!g.fm.fileExists(g.entryPath)||g.fm.isDirectory(g.entryPath)||g.fm.fileSize(g.entryPath)>5*1024*1024)throw Error('Missing or oversized cartridge entry.');
+  if(!g.fm.fileExists(g.entryPath)||g.fm.isDirectory(g.entryPath)||g.fm.fileSize(g.entryPath)>V2.CARTRIDGE_MAX)throw Error('Missing or oversized cartridge entry.');
   const source=g.fm.readString(g.entryPath),digest=Security.sha256(source);
   if(!V2.matchesTrust(record.state,g,digest)){
    const a=new Alert();a.title='Run '+g.title+'?';a.message='Only run JavaScript from a source you trust. Hosted cartridges have normal Scriptable file access, not a sandbox. '+(record.state.trust?.[g.script]?'The installed code or location has changed; review it before trusting again.':'Approval applies to this exact installed entry; changes require new approval.');a.addAction('Trust this version');a.addAction('Run once');a.addCancelAction('Cancel');const choice=await a.presentAlert();if(choice!==0&&choice!==1)return true;
@@ -167,7 +167,7 @@ function seamlessSource(request){
  refresh();const g=games.find(x=>x.script===request.key);
  if(!g||g.mode!=='folder'||Beta.shouldStandalone(record.state,g,scripts,request))return null;
  try{
-  const ready=V2.ready(g.fm,g.entryPath)&&g.fm.fileExists(g.entryPath)&&!g.fm.isDirectory(g.entryPath)&&g.fm.fileSize(g.entryPath)<=5*1024*1024;
+  const ready=V2.ready(g.fm,g.entryPath)&&g.fm.fileExists(g.entryPath)&&!g.fm.isDirectory(g.entryPath)&&g.fm.fileSize(g.entryPath)<=V2.CARTRIDGE_MAX;
   if(!ready)return null;
   const source=g.fm.readString(g.entryPath),digest=Security.sha256(source);
   return Seamless.trustedCandidate({enabled:true,state:record.state,game:g,standalone:false,ready,source,digest,matches:V2.matchesTrust})?{g,source,digest}:null;

@@ -61,5 +61,5 @@ Store.uninstall(fm,fnext);const other={...community,source:'https://raw.githubus
 const badDoc=e=>({schema:1,entries:[...legacyDoc.entries,e]});
 for(const bad of [{...future,url:officialPin.replace('itsAdelS/PocketArcadeScriptable','other/dev')},{...future,url:officialPin.replace('/Games/Example-Future/','/System/')},{...future,url:officialPin.replace('Example-Future','Pocket-Pool')},{...future,kind:'museum'},{...future,id:'pocket-pool'},{...future,url:officialPin.replace('/Example-Future/','/../')}])assert.throws(()=>Store.parse(badDoc(bad),Store.MAIN,true));
 assert.throws(()=>Store.parse(officialDoc,'https://raw.githubusercontent.com/other/dev/main/catalog.json',true));
-Store.remember(fm,officialDoc);assert(Store.cached(fm).some(x=>x.id===futureId));fm.writeString('/docs/pocket-arcade-official-catalog-v22.json','{broken');assert.equal(Store.cached(fm),null);
+Store.remember(fm,officialDoc);assert(Store.cached(fm).some(x=>x.id===futureId));fm.writeString('/docs/pocket-arcade-official-catalog-v24.json','{broken');assert.equal(Store.cached(fm),null);
 console.log('PASS catalog-only synthetic game release, install, update, adoption, conflict and edit protection, cache and official-source restrictions');

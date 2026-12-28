@@ -1,7 +1,7 @@
 // Inspect and migrate known standalone cartridges without modifying game saves.
 // Originals are moved only after a successful folder launch and explicit confirmation.
 const Migration=(()=>{
-const MAX=5*1024*1024, safeName=s=>typeof s==='string'&&/^[A-Za-z0-9][A-Za-z0-9._ -]{0,99}\.js$/i.test(s)&&!s.includes('..');
+const MAX=V2.CARTRIDGE_MAX, safeName=s=>typeof s==='string'&&/^[A-Za-z0-9][A-Za-z0-9._ -]{0,99}\.js$/i.test(s)&&!s.includes('..');
 const safeArchive=s=>typeof s==='string'&&/^[a-z][a-z0-9-]{1,60}-\d{13}-\d+$/.test(s);
 const root=fm=>fm.joinPath(fm.documentsDirectory(),'Pocket-Arcade');
 const archiveRoot=fm=>fm.joinPath(root(fm),'Migration-Archive');
