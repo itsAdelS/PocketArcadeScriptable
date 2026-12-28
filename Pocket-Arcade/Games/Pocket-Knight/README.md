@@ -216,3 +216,8 @@ Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, 
 ## v0.9.1 — Marshal hotfix
 - Fixed boss spawn alignment: all boss spawn coordinates derive from their actual collision-box height, preventing the Marshal's feet from spawning one pixel inside the floor and falling through it while AI continues to operate. No boss stats, attacks, equipment or save changes.
 - Reproduced the original failure, tested fresh spawn and floor collision for all 11 bosses, entered the Marshal's arena via the real Skyhook door, inspected a live render, and defeated the full-health Marshal via simulated controller inputs without editing his HP or position. Verified both item rewards, save validation and rematch spawn; Chapter VIII, prior swimming, all 61 room and mock UI regressions passed. Real iOS playtest remains pending.
+
+## v0.12.0 — Boss Encounters
+- All fourteen bosses now have a staged in-engine introduction: the camera frames the arena, the boss name and ornate health bar fade in, the bar fills, then the boss emerges with an encounter-specific effect. Combat and damage are suspended during the intro; first encounters last 3.1–3.9 seconds, same-session retries and practice rematches 1.45 seconds. Entrance state is not serialized, so existing save slots remain compatible.
+- The health bar remains during combat, with a trailing damage indicator and a fade as the boss falls. No new soundtrack or changes to boss stats, inventory or progression.
+- Verified entrance sequencing, invulnerability, checkpoint compatibility and repeat timing for all 14 encounters; rendered 71 rooms, tested four ending paths, chapter VIII, crimson cape poses and mock controller/menu regressions. Native Scriptable playtest pending.
