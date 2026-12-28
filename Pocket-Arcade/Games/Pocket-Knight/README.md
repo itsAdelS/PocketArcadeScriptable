@@ -1,4 +1,4 @@
-# Pocket Knight: The Hollow Crown v0.5.3 — Landscape Equipment Polish
+# Pocket Knight: The Hollow Crown v0.6.0 — The Withered Conservatory
 
 A standalone/offline Scriptable development cartridge. Not a finished full campaign. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
 
@@ -116,3 +116,13 @@ Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, 
 - D-pad/stick moves to the nearest button in the pressed screen direction, including virtual rotated landscape. A selects, B returns.
 - Portrait inventory, campaign content, save schema, gear stats, and audio are unchanged.
 - Native Scriptable/iOS visual and physical controller testing remains required.
+
+
+## v0.6.0 — The Withered Conservatory (Chapter V)
+- Six handcrafted chambers, bringing the kingdom to 31 rooms, including six hidden wings.
+- Continue east from the defeated Iron Horologist. Iron Climb leads over the former training wall into the Withered Conservatory. New shrines persist progression.
+- Hanging Orchard vertical traversal, Briar Labyrinth timed root spikes, Moonlit Glasshouse and the Briar Matron; the Matron has three phases, a guarded bloom, staggered root waves, aimed seed fans and a parryable vine lash. Strike during the open-heart recovery.
+- Original Thornling and Briar Archer enemies; illustrated Dawnwing Edge, Thorn Sabre, Verdant Mail and Matron’s Bloom Armor.
+- Bloom Rise: earned double jump (A, release, A again in the air); an elevated practice ledge appears after the boss. The old Broken Causeway has a new ability-sealed hidden wing.
+- The atlas, skill tutorial, illustrated equipment screen and isolated boss rematches include the new content. Existing save slots, existing soundtrack, controller mappings and portrait/landscape layout retained.
+- Tested simulated button sequences for real Iron Climb entry, orchard and refuge platforms, double jump practice, boss phases and loot, old save validation, all room renders, and controller menu navigation. Native iOS device playtest remains pending.
