@@ -1,4 +1,4 @@
-# Pocket Knight: The Hollow Crown v0.6.1 — Shrine Network
+# Pocket Knight: The Hollow Crown v0.7.0 — The Veiled Archive
 
 A standalone/offline Scriptable development cartridge. Not a finished full campaign. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
 
@@ -135,3 +135,13 @@ Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, 
 - The Horologist’s Iron Climb practice wall is suspended above a clear ground-level corridor. The upper ledge ends short of the right boundary; airborne contact with the east boundary no longer changes rooms. Walk through at floor level in either direction.
 - Tested old saves, bidirectional cross-chapter travel, destination persistence, blocked travel, map/controller navigation, walking both ways beneath the practice wall and actual wall-climb/ledge traversal.
 - Native iOS visual/controller testing remains pending.
+
+
+## v0.7.0 — The Veiled Archive (Chapter VI)
+- Nine new chambers (40 total), including the optional Nameless Reflection wing and a gated shortcut connecting the Veiled Archive and the Ossuary Archive. Eight hidden wings in total.
+- The mandatory Pale Archivist has three phases with quill volleys, falling chains and ink sigils. The optional Reflection has two phases with knight-like attacks, rolling and parrying. Four new ordinary enemy types.
+- Veil Step unlocks after the Archivist: roll with B through marked violet barriers, with an ability tip and practice barrier. Ordinary masonry remains solid.
+- Five functional weapon classes (sword, dagger, greatsword, spear, axe) with varied attack timing, reach, damage and visuals; six new pieces of equipment.
+- Eighteen original collectible lore scrolls, nine placed throughout earlier chapters and nine in the new region. Pause > Lore journal to read recovered text. Scrolls persist immediately without shifting the shrine checkpoint. Atlas marks scroll-bearing discovered rooms. Existing saves start with no collected scrolls and can recover them by revisiting.
+- Original soundtrack, save paths, previous room IDs and equipment remain intact. Intro and boss entrance cinematics are planned for final narrative polish, not included in this update.
+- Automated engine, rendering, old-save migration, actual traversal, journal save/display/controller and Veil Step tests passed. Native Scriptable/iOS gameplay verification remains pending.
