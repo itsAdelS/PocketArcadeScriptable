@@ -1,6 +1,15 @@
-# Pocket Knight: The Hollow Crown v0.10.0 — Chapter IX
+# Pocket Knight: The Hollow Crown v0.11.0 — The Cinematic Edition
 
 A standalone/offline Scriptable development cartridge. The main campaign now reaches four distinct endings; additional content and release polish remain. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
+
+## v0.11.0 — The Cinematic Edition (development test)
+
+- Twelve original illustrated scenes embedded as a compressed, offline image atlas. The 52-second prologue introduces Veyr, the coronation, the silence, and the returning knight. New slots auto-play the prologue; existing slots resume normally. Title menu offers replay.
+- All four endings have individual illustrated epilogues; the true ending revisits four locations. Timed scene transitions, subtle camera motion, particles, fading, touch and controller playback controls. A advances, B skips, Start pauses/resumes. Touch Continue, Pause and Skip controls are available during scenes.
+- Rolling credits follow the ending; they can also be viewed from the title screen. After credits, players retain the option to return to the Crown’s Rest and pursue another ending.
+- Remove the extra backdrop bell in the Bell Tower. The Hollow Bell boss keeps one visible bell, returning to clean bronze after its defeat.
+- Existing music remains as a temporary cinematic accompaniment; custom regional music, expanded sound effects and individual boss entrances are planned for later updates.
+- Save schema is unchanged. Validated save migration, all four endings, scripted controller/menu tests, 71 room rendering, original atlas decode and source syntax. Real iOS Scriptable playtesting remains required.
 
 ## v0.10.0 — Chapter IX (development test)
 
