@@ -9,12 +9,12 @@
       "icon": "game",
       "entry": "pocketKnight.js",
       "kind": "game",
-      "version": "0.6.0",
+      "version": "0.6.1",
       "developer": "Adel Sliman",
-      "description": "The Hollow Crown: 31 rooms, six hidden wings, the Withered Conservatory, three-phase Briar Matron, Bloom Rise double jump, illustrated gear, kingdom atlas and local checkpoints.",
-      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/fdf4d324eaa1577d506e83c811fe7288be54037e/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
-      "blob": "0c5c186af19abdb7b141c8cf2871b5eaf7ace18f",
-      "bytes": 318868
+      "description": "The Hollow Crown: 31 rooms, six hidden wings, the Withered Conservatory, Bloom Rise, illustrated gear, kingdom atlas, linked fast-travel shrines and local checkpoints.",
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/b915ec0c92ef91ea77b4bd8c582c91ee5e9f2e9f/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
+      "blob": "cabce84f31c0fcb2e165c44f70943a65c9f888c6",
+      "bytes": 324609
     }
   ]
 }
