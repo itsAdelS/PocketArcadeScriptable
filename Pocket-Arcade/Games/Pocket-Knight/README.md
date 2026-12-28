@@ -1,4 +1,4 @@
-# Pocket Knight: The Hollow Crown v0.4.0 — The Sunken Crypts
+# Pocket Knight: The Hollow Crown v0.5.0 — The Forsaken Spire
 
 A standalone/offline Scriptable development cartridge. Not a finished full campaign. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
 
@@ -87,3 +87,13 @@ Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, 
 - Four equipment rewards: Tideforged Glaive (+3 damage), Cryptbound Mail (+5 vitality), Regent’s Carapace (+6 vitality), Gravebound Edge (+4 damage). The existing 20 HP / 20 armor system is unchanged.
 - Expanded atlas (17 rooms, three branches), existing save slots and controller mappings preserved, Regent rematches unlocked on defeat. Original embedded soundtrack unchanged.
 - Nine automated suites cover saves, routes, dash chasms, enemy attacks, Regent transitions/rewards, Gravefall, atlas and canvas rendering at two viewport widths. Scriptable device tests and final combat balance remain pending.
+
+## v0.5.0 — The Forsaken Spire
+- Continue east after defeating the Drowned Regent. Six main-route chambers: Spire Foundations, Counterweight Shaft, Hall of Pendulums, Astral Mechanism, Observatory, Iron Horologist. Two new upper secret wings (Crowned Belfry and Sealed Workshop) bring the kingdom to 25 rooms.
+- Vertical camera, ascending platforms, moving lifts, pendulum hazards and falling gears. Three new enemy types: automaton, gearling and sentry. Original clockwork pixel-art scenery.
+- Fourth boss, Iron Horologist: three phases, pendulum sweep, gear volleys, falling gears, leap attacks, moving lift in late phases and an exposed core. Victory unlocks Iron Climb and a repeatable boss rematch.
+- Iron Climb: hold toward a vertical wall and press A to jump away. Reattaching replenishes Gale Step on a wall jump. Previously visited areas can have upper routes; the Silent Gate and Hall of Pendulums contain upper doors. The Sealed Workshop has destructible masonry using an upward slash.
+- Four new equipment pieces: Clockwork Saber (+4 damage, quick), Spireforged Mail (+7 vitality), Crowned Bellblade (+5 damage), Springheart Talisman (accessory, parry window 0.34s instead of 0.24s). Select the equipped accessory again to remove it. Earlier saves migrate with no accessory equipped.
+- Gold armor overlays the corresponding red health squares; each absorbed hit reveals the red square below. Health mechanics and 20 HP / 20 armor caps unchanged.
+- Atlas expanded to 25 nodes and 24 corridors with selectable Focus / Overview views; earlier IDs retained. Existing local save slots, controller calibration, and original embedded music preserved.
+- Ten automated regression suites, platform-to-platform route checks, real-input wall-climb gate checks, both canvas viewport sizes, and mock UI tests passed. Device testing and gameplay balance remain pending. Regional soundtrack, fast travel and bestiary are not included in this update.
