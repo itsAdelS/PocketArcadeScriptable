@@ -1,4 +1,4 @@
-# Pocket Knight: The Hollow Crown v0.7.2 — Controller Menu Navigation
+# Pocket Knight: The Hollow Crown v0.8.0 — The Sunless Cisterns
 
 A standalone/offline Scriptable development cartridge. Not a finished full campaign. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
 
@@ -159,3 +159,14 @@ Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, 
 - Pause and other standard menus have an explicit controller-selected item and a visible gold highlight, independent of browser focus. D-pad or left stick moves through choices; held directions auto-repeat after a brief delay and scroll the selected button into view. A activates the highlighted item, B returns, and Start toggles pause. Controller setup can be navigated before and after calibration; calibration button presses remain isolated.
 - The map and landscape inventory retain their specialized directional navigation. No campaign, save or combat changes.
 - Mock controller tests passed with native focus functioning and with focus deliberately disabled, including normal and rotated landscape, menu wrapping, stick repeat, journal navigation, controller setup, map and equipment regressions. Physical device verification remains pending.
+
+
+## v0.8.0 — The Sunless Cisterns (Chapter VII)
+- Ten newly authored rooms (50 total), including the Pump Shaft, two hidden wings, four additional shrines and new scenery. Continue east from the defeated Pale Archivist.
+- Five new ordinary enemy types (21 total): Brass Crab, Glass Eel, Lanternfish, Silt Diver and Chain Sentinel. Two distinct boss encounters: three-phase Sluice Colossus (265 HP), with anchor sweep, pressure jets, harpoon fan and charge; optional Bell Diver (220 HP), with spear combos, harpoons and pressure waves. Nine bosses total.
+- Actual swimming and breath management: A/up swims upward, down dives, horizontal directions swim sideways. Air refills on surfacing; running out of air costs health. Deepbreath grants unlimited air and faster swimming, unlocked by defeating the Colossus. Practice pool in its arena and sealed side routes from Bell Foundry and Drowned Galleries.
+- Five weapons, three armors and an accessory (19 weapons, 14 armor, two accessories total); Pearl of Still Water reduces pressure jet damage. The Reflection mirrors all 19 weapons.
+- Twelve original scrolls, ten in the new rooms and two in earlier chambers (30 total). The lore journal and map automatically reflect the additional discoveries.
+- Bestiary in Pause: original pixel-art portraits, tactical notes and tracked enemy defeats, with 30 possible records. Previously cleared bosses are recognized from existing progression; historical ordinary enemy kills cannot be reconstructed and are recorded starting with this update. Records save at checkpoints or existing autosaves. Rematches never modify campaign rewards or records.
+- Existing save paths, health/armor cap, controller layout, original soundtrack and prior encounter balance retained. No cinematics yet.
+- Tests passed: legacy migration, real route traversal, swimming and air, gate conditions, boss phases, rewards, practice, secret wing backtracking, shrine save/reload, bestiary persistence and portraits, 50-room rendering, controller menus and Reflection weapon matching. Native iOS playtest and difficulty/visual tuning remain pending.
