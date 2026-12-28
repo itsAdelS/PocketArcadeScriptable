@@ -1,6 +1,12 @@
-# Pocket Knight: The Hollow Crown v0.11.0 — The Cinematic Edition
+# Pocket Knight: The Hollow Crown v0.11.1 — The Cinematic Edition
 
 A standalone/offline Scriptable development cartridge. The main campaign now reaches four distinct endings; additional content and release polish remain. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
+
+## v0.11.1 — Cinematic framing hotfix
+
+- Show the entire 16:9 illustrated frame without camera zoom crop or stretching. Preserve aspect ratio with explicit contained canvas sizing even when paused or rotated.
+- Two-column landscape cinematic layout separates the artwork from text and buttons; portrait remains stacked. Black letterboxing is used when necessary.
+- Save format, music, story, and controls unchanged. UI regression and aspect-fit tests pass; on-device WebKit confirmation pending.
 
 ## v0.11.0 — The Cinematic Edition (development test)
 
