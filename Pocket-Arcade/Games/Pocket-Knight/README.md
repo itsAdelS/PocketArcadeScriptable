@@ -1,4 +1,4 @@
-# Pocket Knight: The Hollow Crown v0.7.1 — The Nameless Reflection
+# Pocket Knight: The Hollow Crown v0.7.2 — Controller Menu Navigation
 
 A standalone/offline Scriptable development cartridge. Not a finished full campaign. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
 
@@ -153,3 +153,9 @@ Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, 
 - Animated footfalls based on actual movement distance, planted idle, cape flutter, airborne poses, and spectral versions of the exact inventory weapon silhouettes.
 - No changes to main campaign bosses, scrolls, existing rooms, rewards, save format or soundtrack. Already-cleared Reflection encounters can be replayed through boss rematches.
 - All 14 weapon damage/timing tests, reach, gear swaps, actual movement, parry, dodge, combo and rendering tests passed, alongside prior campaign saves, archive and UI regression tests. On-device difficulty balance remains to be tested.
+
+
+## v0.7.2 — Controller Menu Navigation
+- Pause and other standard menus have an explicit controller-selected item and a visible gold highlight, independent of browser focus. D-pad or left stick moves through choices; held directions auto-repeat after a brief delay and scroll the selected button into view. A activates the highlighted item, B returns, and Start toggles pause. Controller setup can be navigated before and after calibration; calibration button presses remain isolated.
+- The map and landscape inventory retain their specialized directional navigation. No campaign, save or combat changes.
+- Mock controller tests passed with native focus functioning and with focus deliberately disabled, including normal and rotated landscape, menu wrapping, stick repeat, journal navigation, controller setup, map and equipment regressions. Physical device verification remains pending.
