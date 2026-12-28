@@ -1,4 +1,4 @@
-# Pocket Knight: The Hollow Crown v0.5.1 — The Forsaken Spire
+# Pocket Knight: The Hollow Crown v0.5.2 — Equipment and Skill Mastery
 
 A standalone/offline Scriptable development cartridge. Not a finished full campaign. No launcher or store changes. Imports the same one-file build into Scriptable, or install the folder containing `cartridge.json` and `pocketKnight.js` through the normal local folder-cartridge flow.
 
@@ -102,3 +102,10 @@ Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, 
 - Fix delayed falling-gear telegraphs referring to an out-of-scope FLOOR constant. Render within the visible world using the engine's floor and viewport height; applies to Astral Mechanism hazards and Iron Horologist's falling-gear attack.
 - Room banner and HUD room name now share a 2.2-second display lifetime including a 650ms fade; the name disappears completely during exploration and returns on the next room transition.
 - No gameplay, checkpoint, inventory, controller or music changes.
+
+## v0.5.2 — Equipment and Skill Mastery
+- Iron Horologist now lands on platforms and moves with the lift, using one-way platform collision for the boss only. He targets elevated players with leaps, pursues players below by stepping off ledges, and emits landing waves at the actual landing height. Earlier bosses and player physics are unchanged.
+- New ability announcement panels with explicit controls, optional Try buttons, and safe marked practice areas at Cinder Chapel (dash), Drowned Regent (plunge seal), and Iron Horologist (wall climb). Practice geometry appears only after victory and not in rematches. Practice completion is recognized from actual action and position; returning cleared saves can use the practice areas too. Practice completion is session-only.
+- Redesigned equipment menu with a pixel-art loadout portrait, distinct illustrations for all eight weapons, seven armors and the accessory, selectable gear slots, filtered item grid, inspection, stat comparison and explicit Equip/Unequip actions. The live portrait reflects equipped gear, while selecting an unequipped item previews it separately. Overworld sprites remain unchanged.
+- All earlier save slots, equipment IDs, room IDs, original music, hardware mappings and health systems remain compatible. No new campaign rooms.
+- Ten engine regression suites, real-input training challenges, boss platform landing/lift/descent checks, all gear art renders, and mock UI inspect/equip/unlock-flow tests passed. Physical Scriptable / controller and combat-feel validation remain pending.
