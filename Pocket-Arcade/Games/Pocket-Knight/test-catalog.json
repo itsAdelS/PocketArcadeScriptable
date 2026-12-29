@@ -9,12 +9,12 @@
       "icon": "game",
       "entry": "pocketKnight.js",
       "kind": "game",
-      "version": "0.20.0",
+      "version": "0.20.1",
       "developer": "Adel Sliman",
       "description": "Legends of Veyr: 101 rooms, 20 redesigned bosses, 320 processed sprite frames, illustrated bestiary, 29 original themes, 77 gear items, four endings, Crowned New Game+, 36 visible weapons and 27 visible armor sets.",
-      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/425f7d42d9b47afc4a4ebe4e007736c255a29352/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
-      "blob": "8625b1816d549a9686f63ee8416b2d13668a12c2",
-      "bytes": 9043693
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/38ae79eec0418bf0e2671780cdca03f985fdf0e4/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
+      "blob": "23e49d696f64aeac23f97538e9503f5c11f1d848",
+      "bytes": 9043166
     }
   ]
 }
