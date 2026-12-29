@@ -6,7 +6,7 @@
   "icon": "game",
   "entry": "pocketKnight.js",
   "kind": "game",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "developer": "Adel Sliman",
-  "description": "The Hollow Crown: 71 rooms, 14 cinematic bosses with individual original themes, nine regional music loops, underwater audio, 53 equipment items, 50 lore scrolls, four endings and offline saves."
+  "description": "The Hollow Crown: 71 rooms, 14 cinematic bosses, 23 original themes, nine regional soundscapes, dynamic combat and underwater audio, 53 equipment items and four endings."
 }

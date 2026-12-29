@@ -239,3 +239,9 @@ Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, 
 - All 23 regional/boss loops play offline. No changes to campaign progress, saves, enemies, controls, or cinematics. Built cartridge 5,085,620 bytes, below the 5 MiB install cap.
 - Verified all 14 AAC decodes, boss score selection, exact loop duration, pause/resume, fresh retries, filtered water, Bell toll timing (mock UI), all fourteen entrances, four endings, room art, save and UI regressions. Native iOS playback and subjective listening quality still require device testing.
 
+
+## v0.15.0 — Echoes of Veyr
+- Nine original regional ambient recordings (11.35-second seam-blended AAC loops) play alongside the existing soundtrack, quietly fading between regions and ducking during boss encounters. All assets are offline.
+- Original procedural sound effects cover five weapon classes, ten terrain voices, movement, abilities, items, impacts and all fourteen bosses' signature entrance, windup, attack and phase sounds. Effects use a bounded 18-voice mixer; underwater filtering covers music, effects and ambience. The final Hollow Bell retains its 3.6-second silence window.
+- Existing regional/boss music and cinematic assets are byte-identical; campaign, progression, controls and saves are unchanged. Verified 109 distinct waveforms, all nine AAC decodes, event cadence, mock Web Audio integration including pause and Bell, regional and boss score, fourteen intros, chapter IX and UI regressions. Native iOS listening and performance remain to be tested.
+- Cartridge: 6,086,800 bytes; requires Arcade firmware 2.4.0 or later for the 15 MiB cap.
