@@ -6,7 +6,7 @@
   "icon": "game",
   "entry": "pocketKnight.js",
   "kind": "game",
-  "version": "0.16.1",
+  "version": "0.17.0",
   "developer": "Adel Sliman",
-  "description": "The Hollow Crown: 101 rooms, 20 bosses, 29 original themes, 77 gear items, four endings, Crowned New Game+, Royal Dominion seals and legendary rewards."
+  "description": "The Hollow Crown: 101 rooms, 20 bosses, 29 original themes, 77 gear items, four endings, Crowned New Game+, and the Atlas of Veyr with regional maps, route planning and filters."
 }

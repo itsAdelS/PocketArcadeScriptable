@@ -257,3 +257,13 @@ Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, 
 ## v0.16.1 — New Game+ ending fix
 - Corrected the intentional loss route during the original Curse of the Crown manifestation in New Game+. Choosing Wear and suffering a lethal hit now triggers The Possessed even on the Crowned Knight journey. Ordinary NG+ deaths, Break and Bell encounter failures continue to reload the checkpoint. The permanent Crown, gear, completed endings and royal guardian progression remain intact.
 - Verified all four NG+ ending outcomes, ordinary deaths, save/reload, return to Crown's Rest, original four ending regression, secret guardians, charms and audio UI tests. Native iPhone retest pending. The cartridge is 7,040,674 bytes. Only the single conditional and version header changed.
+
+
+## v0.17.0 — Atlas of Veyr
+
+- Nine regional atlases and kingdom overview with discovery and completion counts.
+- Opens on the current room; fit, focus, pan, pinch zoom, recenter and region switching.
+- Real passages, directional gate checks, Crown trials, connected royal wings, and cross-region links. Gold routes use discovered accessible rooms; available shrine shortcuts are suggested separately.
+- Optional shrine, equipment, lore, boss, secret, and completed-marker overlays. The player marker remains visible.
+- Controller: D-pad inspect; A set/clear route or open region; B return; X shrine network; Y fit/focus; L recenter; R kingdom/region. Touch controls also available.
+- Existing engine, art, audio, four endings, NG+ and save format unchanged. Route selection persists for the current session, not across relaunches.
