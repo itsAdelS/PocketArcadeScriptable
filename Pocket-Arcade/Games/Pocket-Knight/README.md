@@ -267,3 +267,11 @@ Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, 
 - Optional shrine, equipment, lore, boss, secret, and completed-marker overlays. The player marker remains visible.
 - Controller: D-pad inspect; A set/clear route or open region; B return; X shrine network; Y fit/focus; L recenter; R kingdom/region. Touch controls also available.
 - Existing engine, art, audio, four endings, NG+ and save format unchanged. Route selection persists for the current session, not across relaunches.
+
+
+## v0.18.0 — Arsenal of Veyr
+
+- All 36 equipped weapons now reuse the inventory's unique silhouette, palette, highlights and hilt geometry in gameplay.
+- Class-specific proportions and poses for swords, daggers, greatblades, axes/mauls and polearms. Real weapon graphics remain visible in idle, movement, aerial, guard, roll, swimming and Gravefall poses; directional attacks and spear thrusts use color-matched trails.
+- Six legendary New Game+ weapons use their individual designs, including Leviathan Trident, Saint’s Censer, Thorn Reaper, Null Quill, Bastion Greatblade and First King’s Blade.
+- All inventory icons unchanged. No changes to weapon statistics, combat timing, damage, hitboxes, game progression, audio or save format.
