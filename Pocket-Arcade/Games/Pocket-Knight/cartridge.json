@@ -6,7 +6,7 @@
   "icon": "game",
   "entry": "pocketKnight.js",
   "kind": "game",
-  "version": "0.20.0",
+  "version": "0.20.1",
   "developer": "Adel Sliman",
   "description": "Legends of Veyr: 101 rooms, 20 redesigned bosses, 320 processed sprite frames, illustrated bestiary, 29 original themes, 77 gear items, four endings, Crowned New Game+, 36 visible weapons and 27 visible armor sets."
 }
