@@ -275,3 +275,12 @@ Chapter II adds four connected rooms, Hollow villagers, ranged Lantern Keepers, 
 - Class-specific proportions and poses for swords, daggers, greatblades, axes/mauls and polearms. Real weapon graphics remain visible in idle, movement, aerial, guard, roll, swimming and Gravefall poses; directional attacks and spear thrusts use color-matched trails.
 - Six legendary New Game+ weapons use their individual designs, including Leviathan Trident, Saint’s Censer, Thorn Reaper, Null Quill, Bastion Greatblade and First King’s Blade.
 - All inventory icons unchanged. No changes to weapon statistics, combat timing, damage, hitboxes, game progression, audio or save format.
+
+
+## v0.19.0 — Vestments of Veyr
+
+- Redesigned player based on the approved Veyr Field Armor reference: narrow enclosed visor, articulated pauldrons, layered breastplate and tassets, shaped gauntlets and greaves, signature red scarf and tattered cape.
+- Shared procedural rig supports all 27 armor sets with distinct helmet, shoulder, chest motif, palette and proportions. All six legendary sets are represented and Crowned NG+ retains its visible crown.
+- The equipment loadout portrait renders the same character rig. Original armor and weapon item tiles are unchanged. All 36 individually rendered weapon silhouettes and class motions retained.
+- Locomotion, idle, guard, rolling, aerial slashes, swimming, wall poses and Gravefall use the shared rig. No change to physics, hitbox dimensions, damage, statistics, save format, audio or world content.
+- Native low-resolution player sprite is an interpretation of the reference, not a full-resolution texture. Device playtest remains recommended.
