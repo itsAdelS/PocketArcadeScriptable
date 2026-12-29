@@ -9,12 +9,12 @@
       "icon": "game",
       "entry": "pocketKnight.js",
       "kind": "game",
-      "version": "0.19.0",
+      "version": "0.20.0",
       "developer": "Adel Sliman",
-      "description": "The Hollow Crown: 101 rooms, 20 bosses, 29 original themes, 77 gear items, four endings, Crowned New Game+, regional Atlas of Veyr, 36 weapon sprites and an articulated Knight with 27 visible armor sets.",
-      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/a43aa09437a422bfdf61c5451d83cfd484714a5e/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
-      "blob": "cd151dce8077de502c0181502129924890f228e2",
-      "bytes": 7070037
+      "description": "Legends of Veyr: 101 rooms, 20 redesigned bosses, 320 processed sprite frames, illustrated bestiary, 29 original themes, 77 gear items, four endings, Crowned New Game+, 36 visible weapons and 27 visible armor sets.",
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/425f7d42d9b47afc4a4ebe4e007736c255a29352/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
+      "blob": "8625b1816d549a9686f63ee8416b2d13668a12c2",
+      "bytes": 9043693
     }
   ]
 }
