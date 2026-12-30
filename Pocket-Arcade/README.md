@@ -54,6 +54,7 @@ For bug reports, open Menu → System / Saves → Diagnostics, review the report
 | Pocket Kaiju | Isometric destruction |
 | Pocket Forge | Blacksmith crafting |
 | [Pocket Squadron](Games/Pocket-Squadron/README.md) | Vertical arcade shooter |
+| [Pocket Knight: The Hollow Crown](Games/Pocket-Knight/README.md) | Gothic Metroidvania · 2.4+ |
 
 Each game can be launched independently through Scriptable
 or accessed through the Pocket Arcade cartridge launcher.
