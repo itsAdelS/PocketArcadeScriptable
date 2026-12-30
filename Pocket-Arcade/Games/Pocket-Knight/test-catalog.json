@@ -9,12 +9,12 @@
       "icon": "game",
       "entry": "pocketKnight.js",
       "kind": "game",
-      "version": "0.21.0",
+      "version": "0.21.1",
       "developer": "Adel Sliman",
       "description": "Legends of Veyr: cinematic title screen and original Pocket Arcade sonic logo, 101 rooms, 20 redesigned bosses, 29 themes, 77 gear items, four endings, Crowned New Game+, 36 visible weapons and 27 visible armor sets.",
-      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/1b4ffe4e5a965a93c4ddba0a86b322e23c029504/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
-      "blob": "b4e0f5b2c547b70e2011dd773f951b3673ec37a1",
-      "bytes": 9455655
+      "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/5b1b4e5812577c2d7b89477786d139314a334a7d/Pocket-Arcade/Games/Pocket-Knight/pocketKnight.js",
+      "blob": "6c30ddca4eeaa5310f4bc7bbcd3873d7d69d9b73",
+      "bytes": 9459387
     }
   ]
 }
