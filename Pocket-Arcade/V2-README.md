@@ -1,4 +1,4 @@
-# Pocket Arcade 2.4.0 — Larger cartridges
+# Pocket Arcade 2.4.1 — Signature startup
 
 This is a **backwards-compatible launcher**. The original Pocket Arcade script and individual games remain unchanged. The goal is a gradual, backwards-compatible transition to an organized cartridge library.
 
@@ -9,8 +9,8 @@ This is a **backwards-compatible launcher**. The original Pocket Arcade script a
 Inspired by DarthQuintus's folder-launcher and shared-WebView bridge proposal (PR #26). Credit and contributor history are recorded in the repository's contributor.md.
 
 - Back up via System / Saves before testing, and keep a copy of the stable V2.2 launcher.
-- Install V2.3 in place of the existing V2 script (same name). No cartridge source or save migrations are required.
-- The offline startup sequence assembles a pixel-art Scriptable emblem and Pocket Arcade title, then fades into the menu in about three seconds. Tap or press any key to skip; Reduce Motion presents a brief static logo. It plays only once per normal launcher invocation, never when returning from a game or on direct widget shortcuts.
+- Install V2.4.1 in place of the existing V2 script (same name). No cartridge source or save migrations are required.
+- The offline startup sequence assembles a pixel-art Scriptable emblem and Pocket Arcade title, with the same original signature sound as Pocket Knight, then cuts cleanly to the menu in about three seconds. The logo still works silently if audio autoplay is unavailable. Tap or press any key to skip; Reduce Motion presents a brief, silent static logo. It plays only once per normal launcher invocation, never when returning from a game or on direct widget shortcuts.
 - Seamless runtime is on by default when no explicit preference exists. System / Settings → Seamless launch can turn it off; previously saved Off choices remain respected.
 - The primary button follows the highlighted cartridge: PLAY, CONTINUE for the last played game, or QUEUED when waiting for Done. Selecting another game lets you replace the queued launch without changing last-played history.
 - Select an already trusted folder cartridge; it should open inside the existing Scriptable WebView, without tapping Done. New or changed builds use the normal queue and native trust approval on their first run.

@@ -177,7 +177,7 @@ async function showLibrary(openPage=null,showBoot=false){
  let pending=null,closed=false,busy=false,timer=null,path=null,inFlight=null,activeRuntime=null,blocked=false,libraryVisible=true;
  const view=new WebView();
  async function loadLibrary(page=null,openStatus='',boot=false){
-  const encoded=JSON.stringify({...snapshot(null,page),openStatus,showBoot:boot}).replace(/</g,'\\u003c'),html=PAGE.replace('__V2_BOOT__',()=>encoded);
+  const encoded=JSON.stringify({...snapshot(null,page),openStatus,showBoot:boot}).replace(/</g,'\\u003c'),html=PAGE.replace('__V2_BOOT_COVER__',()=>boot?'':'hidden').replace('__V2_BOOT__',()=>encoded);
   try{if(!path)path=local.joinPath(local.temporaryDirectory(),'pocket-arcade-v2-'+Date.now()+'.html');local.writeString(path,html);await view.loadFile(path)}
   catch(_){await view.loadHTML(html)}
   libraryVisible=true;
