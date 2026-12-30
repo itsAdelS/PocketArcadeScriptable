@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "pocket-knight",
+  "title": "Pocket Knight",
+  "genre": "Action RPG",
+  "icon": "game",
+  "entry": "pocketKnight.js",
+  "kind": "game",
+  "version": "0.21.1",
+  "developer": "Adel Sliman",
+  "description": "Explore Veyr in a gothic action RPG: 101 rooms, 20 bosses, four endings, 77 gear items, Crowned New Game+, original music and cinematic story."
+}
