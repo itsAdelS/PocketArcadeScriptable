@@ -1,5 +1,12 @@
 # Pocket Arcade V2 changelog
 
+## 2.4.1 — Signature startup (2026-12-29)
+
+- Embed the approved original Pocket Arcade startup sting from Pocket Knight and retime the five-layer pixel logo to match.
+- Keep the startup cover opaque from first paint until the library is ready; no intermediate menu flash.
+- Stop sound on skip and preserve one-time cold boot, silent reduced-motion, and silent direct-launch/return behavior. Autoplay restrictions fall back to the visual-only logo.
+- Retain the 15 MiB cartridge limit, existing saves, and verified firmware update/rollback.
+
 ## 2.4.0 — Larger cartridges (2026-12-28)
 
 - Raise the single JavaScript cartridge limit from 5 MiB to 15 MiB for store downloads, folder launch (classic and seamless), and migration.
