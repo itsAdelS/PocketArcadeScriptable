@@ -59,6 +59,7 @@ For bug reports, open Menu → System / Saves → Diagnostics, review the report
 | Pocket Forge | Blacksmith crafting |
 | [Pocket Squadron](Pocket-Arcade/Games/Pocket-Squadron/README.md) | Vertical arcade shooter |
 | [Pocket Bowling](Pocket-Arcade/Games/Pocket-Bowling/README.md) | 3D bowling |
+| [Pocket Knight: The Hollow Crown](Pocket-Arcade/Games/Pocket-Knight/README.md) | Gothic Metroidvania · 2.4+ |
 
 Each game can be launched independently through Scriptable
 or accessed through the Pocket Arcade cartridge launcher.
