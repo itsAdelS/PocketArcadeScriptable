@@ -15,9 +15,9 @@ Just games.
 
 Thank you to the people helping Pocket Arcade grow. Meet our [contributors](contributor.md).
 
-## Pocket Arcade V2.4.0
+## Pocket Arcade V2.4.1
 
-**Firmware 2.4.0 increases the cartridge size limit from 5 MiB to 15 MiB.** Firmware 2.3 introduced an updateable virtual handheld. It adds an offline pixel-art boot sequence, seamless cartridge launching and return-to-library, and an in-app firmware updater with verified local recovery and rollback. The original V1 launcher remains available and existing scripts and saves stay in place. Thanks to [DarthQuintus](contributor.md) for the shared-WebView folder-launcher proposal that inspired the seamless runtime.
+**Firmware 2.4.1 adds a synchronized startup sound and pixel logo animation.** Firmware 2.4.0 increases the cartridge size limit from 5 MiB to 15 MiB. Firmware 2.3 introduced an updateable virtual handheld. It adds an offline pixel-art boot sequence, seamless cartridge launching and return-to-library, and an in-app firmware updater with verified local recovery and rollback. The original V1 launcher remains available and existing scripts and saves stay in place. Thanks to [DarthQuintus](contributor.md) for the shared-WebView folder-launcher proposal that inspired the seamless runtime.
 
 ### Install V2 (one script)
 
