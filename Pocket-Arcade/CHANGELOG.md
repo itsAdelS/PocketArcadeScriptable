@@ -1,5 +1,12 @@
 # Pocket Arcade V2 changelog
 
+## 2.5.0 — Pocket Station expansion (device-test candidate, 2026-12-31)
+
+- Add an optional, separately installed Pocket Station expansion to the library and controller-accessible Menu.
+- Detect existing standalone scripts, queue external launch until Done, or offer an explicit pinned and verified install when missing. Respect Offline Mode, retain existing scripts, and never auto-run newly installed code.
+- Independent emulator library, BIOS, controller profiles and save storage; no changes to original cartridge catalog, Museum, legacy save formats, or seamless runtime. No games, BIOS or emulator binary assets bundled.
+- Stable firmware manifest is intentionally unchanged pending the maintainer’s iPhone test.
+
 ## 2.4.1 — Signature startup (2026-12-29)
 
 - Embed the approved original Pocket Arcade startup sting from Pocket Knight and retime the five-layer pixel logo to match.
