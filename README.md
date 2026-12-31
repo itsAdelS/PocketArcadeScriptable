@@ -15,7 +15,9 @@ Just games.
 
 Thank you to the people helping Pocket Arcade grow. Meet our [contributors](contributor.md).
 
-## Pocket Arcade V2.4.1
+## Pocket Arcade V2.5.0 — Pocket Station expansion
+
+**Firmware 2.5.0 introduces optional [Pocket Station](https://github.com/itsAdelS/PocketStationScriptable) integration.** Open the Pocket Station button in the library (or Menu → Pocket Station with a controller). If already installed, tap Done to launch it as its own Scriptable script; otherwise, tap Done to review a checksum-verified optional installation. Pocket Station has its own game library, BIOS, storage, and saves; no ROMs or BIOS are bundled. Arcade's backup/restore covers cartridges only. The expansion is a device-test candidate until the stable firmware manifest is published.
 
 **Firmware 2.4.1 adds a synchronized startup sound and pixel logo animation.** Firmware 2.4.0 increases the cartridge size limit from 5 MiB to 15 MiB. Firmware 2.3 introduced an updateable virtual handheld. It adds an offline pixel-art boot sequence, seamless cartridge launching and return-to-library, and an in-app firmware updater with verified local recovery and rollback. The original V1 launcher remains available and existing scripts and saves stay in place. Thanks to [DarthQuintus](contributor.md) for the shared-WebView folder-launcher proposal that inspired the seamless runtime.
 
