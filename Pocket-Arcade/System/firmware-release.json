@@ -2,10 +2,10 @@
   "schema": 1,
   "product": "pocket-arcade-firmware",
   "channel": "stable",
-  "version": "2.4.1",
-  "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/751e8b13aa79df9d00e550a0058923dee0c35809/Pocket-Arcade/pocketArcadeV2.js",
-  "bytes": 263070,
-  "blob": "42925c1fe48e0bdfab794f62c168efa86914424a",
-  "sha256": "c3ca75bacbf49870102041273c9f8207d705876e6572feacb8ea0c2b6d981f03",
-  "notes": "Signature startup: the Pocket Arcade sonic logo from Pocket Knight, synchronized pixel animation, clean library handoff, and preserved 15 MiB cartridge support."
+  "version": "2.5.0",
+  "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/eb993623f448b4bd6e7afc2f097e704214c405e8/Pocket-Arcade/pocketArcadeV2.js",
+  "bytes": 269485,
+  "blob": "b46f8444dfaf9a416f96581434400e8fb338c2dd",
+  "sha256": "110cd737d9326d61d3826c4bfa2beab5ace60d26d7936381766cd00ea17aa1d8",
+  "notes": "Optional Pocket Station expansion: detect and launch the standalone emulator or install its verified source. Original cartridges, saves, and firmware rollback remain unchanged."
 }
