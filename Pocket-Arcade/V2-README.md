@@ -1,6 +1,14 @@
-# Pocket Arcade 2.4.1 — Signature startup
+# Pocket Arcade 2.5.0 — Optional Pocket Station expansion
 
 This is a **backwards-compatible launcher**. The original Pocket Arcade script and individual games remain unchanged. The goal is a gradual, backwards-compatible transition to an organized cartridge library.
+
+## V2.5 optional Pocket Station expansion
+
+- The cartridge library has a **Pocket Station** button; controller users can access it from Menu → Pocket Station. It detects standalone scripts named `PocketStation` or `Pocket Station` in the Scriptable documents folders. Existing scripts are never replaced.
+- Select **Open Pocket Station**, then tap Scriptable’s Done button to launch it as a separate Scriptable script. Reopen Arcade when you finish playing. No shared WebView or cartridge trust bridge is used.
+- If missing, select **Install Pocket Station** and tap Done to review the native confirmation. The official standalone 0.1.11 source and license are pinned to an immutable commit and verified by SHA-256 before writing a new script to the Arcade script’s documents folder. Installation does not execute the new script automatically, and respects Offline Mode. Manual installation is available from the [Pocket Station repository](https://github.com/itsAdelS/PocketStationScriptable).
+- The emulator and its user-supplied ROMs, BIOS, imported files, controller mappings, memory cards and save states remain independent of Arcade. Arcade does not distribute games/BIOS and its cartridge backup/restore does not manage Pocket Station data. No game assets or emulator binaries are included in Arcade.
+- This PR does not promote a stable firmware release. Physical iPhone verification of detection, install, launch, cancellation, offline behavior and existing cartridge launch is required before updating the stable manifest.
 
 ## V2.4 features and compatibility
 
@@ -9,7 +17,7 @@ This is a **backwards-compatible launcher**. The original Pocket Arcade script a
 Inspired by DarthQuintus's folder-launcher and shared-WebView bridge proposal (PR #26). Credit and contributor history are recorded in the repository's contributor.md.
 
 - Back up via System / Saves before testing, and keep a copy of the stable V2.2 launcher.
-- Install V2.4.1 in place of the existing V2 script (same name). No cartridge source or save migrations are required.
+- Install V2.5.0 in place of the existing V2 script (same name). No cartridge source or save migrations are required.
 - The offline startup sequence assembles a pixel-art Scriptable emblem and Pocket Arcade title, with the same original signature sound as Pocket Knight, then cuts cleanly to the menu in about three seconds. The logo still works silently if audio autoplay is unavailable. Tap or press any key to skip; Reduce Motion presents a brief, silent static logo. It plays only once per normal launcher invocation, never when returning from a game or on direct widget shortcuts.
 - Seamless runtime is on by default when no explicit preference exists. System / Settings → Seamless launch can turn it off; previously saved Off choices remain respected.
 - The primary button follows the highlighted cartridge: PLAY, CONTINUE for the last played game, or QUEUED when waiting for Done. Selecting another game lets you replace the queued launch without changing last-played history.

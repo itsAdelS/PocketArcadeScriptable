@@ -1,0 +1,31 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const firmware=process.argv[2]||path.join(__dirname,'pocketArcadeV2.js');
+const src=fs.readFileSync(firmware,'utf8');
+const early=src.slice(src.indexOf('const V2='),src.indexOf('// Backups cover legacy'));
+const stationModule=src.slice(src.indexOf('const Station=(()=>{'),src.indexOf('const __paBaseVersion='));
+const {Station}=vm.runInNewContext(early+'\n'+stationModule+'\n;({Station})');
+const files=new Map(),dirs=new Set(['/docs','/library']);
+const fm={documentsDirectory:()=>'/docs',libraryDirectory:()=>'/library',joinPath:path.posix.join,fileExists:p=>files.has(p)||dirs.has(p),createDirectory:p=>dirs.add(p),writeString:(p,v)=>files.set(p,v),readString:p=>files.get(p),move:(a,b)=>{assert(!files.has(b));files.set(b,files.get(a));files.delete(a)},remove:p=>files.delete(p)};
+assert.equal(Station.detect([{name:'Pocket Station'}]),'Pocket Station');
+assert.equal(Station.detect([{name:'pocketstation'}]),'pocketstation');
+assert.equal(Station.detect([{name:'My Pocket Station'}]),null);
+assert.throws(()=>Station.install(fm,'unverified content'));
+assert.equal(files.size,0);
+assert.throws(()=>Station.verifyLicense('invalid license'));
+assert.equal(Station.destination([{fm}], 'Arcade'),fm);
+const page=JSON.parse(src.split('\n').find(l=>l.startsWith('const PAGE = ')).slice('const PAGE = '.length,-1));
+new vm.Script(page.split('<script>').pop().split('</script>')[0].replace('__V2_BOOT__','{}'));
+for(const id of ['station','stationOpen','menuStation','stationAction','stationCancel','stationBack','stationInfo','stationStatus'])assert(page.includes('id="'+id+'"'));
+assert(src.includes("pending={operation:'station'}"));
+assert(src.includes("if(request.operation==='station'){keep=await stationAfterClose()"));
+assert(src.includes("Safari.open(runURL(name))"));
+if(process.argv[3]&&process.argv[4]){
+ const code=fs.readFileSync(process.argv[3],'utf8'),license=fs.readFileSync(process.argv[4],'utf8');
+ assert.equal(Station.verify(code),code);assert.throws(()=>Station.verify(code+'x'));
+ Station.preserveLicense(fm,license);assert.equal(files.get('/library/PocketStation/LICENSE-GPL-2.0.txt'),license);
+ Station.install(fm,code);assert.equal(files.get('/docs/PocketStation.js'),code);
+ assert.throws(()=>Station.install(fm,code));assert.equal(files.get('/docs/PocketStation.js'),code);
+ assert(![...files.keys()].some(n=>n.endsWith('.tmp')));
+ console.log('PASS pinned source and license, installation and no overwrite');
+}
+console.log('PASS expansion aliases, validation, UI syntax and separate queued launch routing');
