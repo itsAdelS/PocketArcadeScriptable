@@ -1,5 +1,10 @@
 # Pocket Arcade V2 changelog
 
+## 2.6.1 — PS1 Launcher rebrand (2027-01-01)
+- Rename the optional expansion to PS1 Launcher and clarify that it integrates the existing EmulatorJS and PCSX-ReARMed projects.
+- Pin the renamed standalone repository's launcher 0.1.12 and verify the source and license before installation.
+- Recognize both new and legacy script names and keep existing storage and saves unchanged.
+
 ## 2.6.0 — Controller skins (2026-12-31)
 
 - Add open, data-only `.paskin` schema 1 with 11 mapped controls and classic/custom geometry, embedded PNG/JPEG artwork, and validation for size, aspect ratio, and control overlap.
