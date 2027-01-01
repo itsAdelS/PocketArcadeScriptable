@@ -15,9 +15,17 @@ Just games.
 
 Thank you to the people helping Pocket Arcade grow. Meet our [contributors](contributor.md).
 
+## Pocket Arcade V2.6.0 — Make it yours
+
+**Firmware 2.6.0 introduces custom controller skins.** Create original virtual handheld controller artwork, map all 11 controls, and export a data-only `.paskin` file with the free [Pocket Arcade Skin Studio](https://itsadels.github.io/PocketArcadeScriptable/). Open Menu → System / Saves → Controller Skins to import a file, preview, apply, export, or restore the original controller. Bluetooth mappings, cartridge controls, and saves remain unchanged.
+
+Try [Glacier](https://itsadels.github.io/PocketArcadeScriptable/skins/Pocket-Arcade-Glacier.paskin.json), an original Pocket Arcade-branded custom skin tested on iOS, or the included Mint Pocket sample. See the [skin SDK](Pocket-Arcade/Skins/SKIN-SDK.md) for the open format. Imported skins are stored locally and never execute code.
+
+**Existing users:** Menu → System / Saves → Firmware updates → Check for updates. Install 2.6.0, then reopen Arcade.
+
 ## Pocket Arcade V2.5.0 — Pocket Station expansion
 
-**Firmware 2.5.0 introduces optional [Pocket Station](https://github.com/itsAdelS/PocketStationScriptable) integration.** Open the Pocket Station button in the library (or Menu → Pocket Station with a controller). If already installed, tap Done to launch it as its own Scriptable script; otherwise, tap Done to review a checksum-verified optional installation. Pocket Station has its own game library, BIOS, storage, and saves; no ROMs or BIOS are bundled. Arcade's backup/restore covers cartridges only. The expansion is a device-test candidate until the stable firmware manifest is published.
+**Firmware 2.5.0 introduces optional [Pocket Station](https://github.com/itsAdelS/PocketStationScriptable) integration.** Open the Pocket Station button in the library (or Menu → Pocket Station with a controller). If already installed, tap Done to launch it as its own Scriptable script; otherwise, tap Done to review a checksum-verified optional installation. Pocket Station has its own game library, BIOS, storage, and saves; no ROMs or BIOS are bundled. Arcade's backup/restore covers cartridges only.
 
 **Firmware 2.4.1 adds a synchronized startup sound and pixel logo animation.** Firmware 2.4.0 increases the cartridge size limit from 5 MiB to 15 MiB. Firmware 2.3 introduced an updateable virtual handheld. It adds an offline pixel-art boot sequence, seamless cartridge launching and return-to-library, and an in-app firmware updater with verified local recovery and rollback. The original V1 launcher remains available and existing scripts and saves stay in place. Thanks to [DarthQuintus](contributor.md) for the shared-WebView folder-launcher proposal that inspired the seamless runtime.
 
