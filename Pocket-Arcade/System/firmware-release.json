@@ -2,10 +2,10 @@
   "schema": 1,
   "product": "pocket-arcade-firmware",
   "channel": "stable",
-  "version": "2.6.0",
-  "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/5424f4a540790f4d791bef9093596e1acced38e8/Pocket-Arcade/pocketArcadeV2.js",
-  "bytes": 319789,
-  "blob": "9a5e578784006ec64b43241b35e734ff59a02442",
-  "sha256": "3407da221d47af0fc939945db5bdfba75595351606662f29dc5c45b0393cbc8b",
-  "notes": "Controller skins: import directly from Files, preview, apply, persist, export and restore. Create custom artwork and mappings with the public Skin Studio; try the downloadable Glacier skin. Existing cartridges and saves stay intact."
+  "version": "2.6.1",
+  "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/09f49203cd019010c915253f6dd4a45ef7da7a24/Pocket-Arcade/pocketArcadeV2.js",
+  "bytes": 319919,
+  "blob": "696c42da4746396e8ce13a17ee41373a2fd9c277",
+  "sha256": "cbb7df456e592e2872e9e2fa9d15b2a0cd1b8083645acdf883542cc6c1f2f898",
+  "notes": "PS1 Launcher rebrand: independent PCSX-ReARMed Launcher for Scriptable, powered by EmulatorJS and PCSX-ReARMed. New and legacy script names supported; pinned source and license verified; existing saves and controller skins retained."
 }
