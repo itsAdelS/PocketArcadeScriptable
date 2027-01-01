@@ -1,4 +1,4 @@
-# Pocket Arcade 2.6.0 — Controller skins
+# Pocket Arcade 2.6.1 — Controller skins and PS1 Launcher
 
 This is a **backwards-compatible launcher**. The original Pocket Arcade script and individual games remain unchanged. The goal is a gradual, backwards-compatible transition to an organized cartridge library.
 
@@ -10,11 +10,11 @@ This is a **backwards-compatible launcher**. The original Pocket Arcade script a
 - Design custom skins with the [Skin Studio](https://itsadels.github.io/PocketArcadeScriptable/), download [Glacier](https://itsadels.github.io/PocketArcadeScriptable/skins/Pocket-Arcade-Glacier.paskin.json), and see [schema 1](Skins/SKIN-SDK.md). Skin files are artwork and metadata only, not executable code.
 - Skins customize the launcher, not individual games' controls. Bluetooth and saved progress remain independent. Direct import/apply and all touch regions were device-confirmed; alternative import and export paths still need broader device coverage.
 
-## V2.5 optional Pocket Station expansion
+## Optional PS1 Launcher expansion (introduced in V2.5)
 
-- The cartridge library has a **Pocket Station** button; controller users can access it from Menu → Pocket Station. It detects standalone scripts named `PocketStation` or `Pocket Station` in the Scriptable documents folders. Existing scripts are never replaced.
-- Select **Open Pocket Station**, then tap Scriptable’s Done button to launch it as a separate Scriptable script. Reopen Arcade when you finish playing. No shared WebView or cartridge trust bridge is used.
-- If missing, select **Install Pocket Station** and tap Done to review the native confirmation. The official standalone 0.1.11 source and license are pinned to an immutable commit and verified by SHA-256 before writing a new script to the Arcade script’s documents folder. Installation does not execute the new script automatically, and respects Offline Mode. Manual installation is available from the [Pocket Station repository](https://github.com/itsAdelS/PocketStationScriptable).
+- The cartridge library has a **PS1 Launcher** button; controller users can access it from Menu → PS1 Launcher. It detects standalone scripts named `PCSX-ReARMed Launcher`, `PCSX-ReARMed-Launcher`, or the legacy `PocketStation` / `Pocket Station` in the Scriptable documents folders. Existing scripts are never replaced.
+- Select **Open PS1 Launcher**, then tap Scriptable’s Done button to launch it as a separate Scriptable script. Reopen Arcade when you finish playing. No shared WebView or cartridge trust bridge is used.
+- If missing, select **Install PS1 Launcher** and tap Done to review the native confirmation. The independent standalone launcher 0.1.12 source and license are pinned to an immutable commit and verified by SHA-256 before writing a new script to the Arcade script’s documents folder. Installation does not execute the new script automatically, and respects Offline Mode. Manual installation is available from the [PCSX-ReARMed Launcher repository](https://github.com/itsAdelS/PCSX-ReARMed-Launcher-Scriptable).
 - The emulator and its user-supplied ROMs, BIOS, imported files, controller mappings, memory cards and save states remain independent of Arcade. Arcade does not distribute games/BIOS and its cartridge backup/restore does not manage Pocket Station data. No game assets or emulator binaries are included in Arcade.
 - This PR does not promote a stable firmware release. Physical iPhone verification of detection, install, launch, cancellation, offline behavior and existing cartridge launch is required before updating the stable manifest.
 
