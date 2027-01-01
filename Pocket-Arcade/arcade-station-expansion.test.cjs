@@ -6,7 +6,10 @@ const stationModule=src.slice(src.indexOf('const Station=(()=>{'),src.indexOf('c
 const {Station}=vm.runInNewContext(early+'\n'+stationModule+'\n;({Station})');
 const files=new Map(),dirs=new Set(['/docs','/library']);
 const fm={documentsDirectory:()=>'/docs',libraryDirectory:()=>'/library',joinPath:path.posix.join,fileExists:p=>files.has(p)||dirs.has(p),createDirectory:p=>dirs.add(p),writeString:(p,v)=>files.set(p,v),readString:p=>files.get(p),move:(a,b)=>{assert(!files.has(b));files.set(b,files.get(a));files.delete(a)},remove:p=>files.delete(p)};
+assert.equal(Station.detect([{name:'PCSX-ReARMed Launcher'}]),'PCSX-ReARMed Launcher');
+assert.equal(Station.detect([{name:'PCSX-ReARMed-Launcher'}]),'PCSX-ReARMed-Launcher');
 assert.equal(Station.detect([{name:'Pocket Station'}]),'Pocket Station');
+assert.equal(Station.detect([{name:'PocketStation'},{name:'PCSX-ReARMed Launcher'}]),'PCSX-ReARMed Launcher');
 assert.equal(Station.detect([{name:'pocketstation'}]),'pocketstation');
 assert.equal(Station.detect([{name:'My Pocket Station'}]),null);
 assert.throws(()=>Station.install(fm,'unverified content'));
@@ -23,8 +26,8 @@ if(process.argv[3]&&process.argv[4]){
  const code=fs.readFileSync(process.argv[3],'utf8'),license=fs.readFileSync(process.argv[4],'utf8');
  assert.equal(Station.verify(code),code);assert.throws(()=>Station.verify(code+'x'));
  Station.preserveLicense(fm,license);assert.equal(files.get('/library/PocketStation/LICENSE-GPL-2.0.txt'),license);
- Station.install(fm,code);assert.equal(files.get('/docs/PocketStation.js'),code);
- assert.throws(()=>Station.install(fm,code));assert.equal(files.get('/docs/PocketStation.js'),code);
+ Station.install(fm,code);assert.equal(files.get('/docs/PCSX-ReARMed Launcher.js'),code);
+ assert.throws(()=>Station.install(fm,code));assert.equal(files.get('/docs/PCSX-ReARMed Launcher.js'),code);
  assert(![...files.keys()].some(n=>n.endsWith('.tmp')));
  console.log('PASS pinned source and license, installation and no overwrite');
 }
