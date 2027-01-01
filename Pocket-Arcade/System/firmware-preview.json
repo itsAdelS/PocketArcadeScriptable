@@ -2,10 +2,10 @@
   "schema": 1,
   "product": "pocket-arcade-firmware",
   "channel": "preview",
-  "version": "2.6.0-rc.1",
-  "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/54962735ffdd7dbc218183b8eddc4d20bef38b68/Pocket-Arcade/pocketArcadeV2.js",
-  "bytes": 280873,
-  "blob": "ac1b562940eb67b188ff51f8fc6025e640ff1b0e",
-  "sha256": "bade8f82190ce9c3d8b5966089049a715a61ebb388e0a6f5d52568f315840809",
-  "notes": "Controller skins RC1: import, preview, apply, export, remove, reset; original Squirtle mapping remains built in. Device-test native import/export and gameplay navigation. Stable 2.5.0 is unchanged."
+  "version": "2.6.0-rc.2",
+  "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/9f4f6915e1164f7be1b6f5b1b258b2ba6e7d86de/Pocket-Arcade/pocketArcadeV2.js",
+  "bytes": 319824,
+  "blob": "a00710369e14df2d548ba5ace22a6b8947b475a7",
+  "sha256": "9b623d5963f51e726441c7af452967424da5fb3a00ff4ae4e9e1d4b1e57b83d8",
+  "notes": "RC2: direct WebView file picker, raw Data UTF-8 import fallback, BOM support, clipboard JSON and offline Mint Pocket sample. More precise import errors and native Files export. Stable 2.5.0 unchanged."
 }
