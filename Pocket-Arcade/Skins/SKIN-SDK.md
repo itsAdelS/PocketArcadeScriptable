@@ -1,9 +1,9 @@
 # Pocket Arcade controller skins — schema 1
 
-A .paskin is UTF-8 JSON, not JavaScript. Import it in Pocket Arcade 2.6.0 or later via Menu → System / Saves → Controller skins → Import → Done, choose the file, preview it, then Apply. If iOS does not recognize the extension, rename the file to .paskin.json. Export opens the native share sheet after Done. The original controller remains built in, and Restore original controller is always visible outside a custom controller.
+A .paskin is UTF-8 JSON, not JavaScript. Import it in Pocket Arcade 2.6.0 or later via Menu → System / Saves → Controller skins → Import file, choose the file in the directly presented picker, preview it, then Apply. Files fallback opens the native picker after Done; Paste JSON is another option. If iOS does not recognize the extension, rename the file to .paskin.json. Export opens the native Files destination picker after Done. The original controller remains built in, and Restore original controller is always visible outside a custom controller.
 
 ## Make a skin
-Open studio.html in a browser (the editor is self-contained and runs offline). Upload artwork or use the original mint template, name your skin, choose a unique ID, position all 11 regions, test them and export. mint-pocket.paskin is an original sample. The editor converts PNG/JPEG/WebP source artwork to embedded PNG or JPEG. Use original artwork or art you have permission to share.
+Open the public [Skin Studio](https://itsadels.github.io/PocketArcadeScriptable/) or download studio.html and open it in a browser (the editor is self-contained). Upload artwork or use the original mint template, name your skin, choose a unique ID, position all 11 regions, test them and export. mint-pocket.paskin is an original sample. The editor converts PNG/JPEG/WebP source artwork to embedded PNG or JPEG. Use original artwork or art you have permission to share.
 
 ## Format
 Required fields: format ("pocket-arcade-skin"), schema (1), id (lowercase ASCII letters/numbers/hyphens, 1–64 chars, starts with a letter or number, "original" is reserved), name/author (1–48 chars each), version (1–24 chars), width/height (integer reference canvas, 100–2048 per side), image (data:image/png;base64,... or data:image/jpeg;base64,...), mapping ("classic" or "custom"). JSON including the art must be at most 2 MiB. Image dimensions: 64–2048 px per side, no more than 3 megapixels, aspect ratio matching reference coordinates within 2%. The reference width/height ratio must be between 0.65 and 2.5.
@@ -19,9 +19,9 @@ Local skin storage is independent of cartridge saves; no automatic skin download
 
 ## Device-test checklist
 - Open the candidate; verify original controller and boot animation, library, carousel and launch.
-- Import mint-pocket.paskin via Files. Preview, apply, press all 11 controls, reopen, confirm persistence.
-- Export the file via Share Sheet, import it after removal, confirm duplicate rejection.
+- Import mint-pocket.paskin via Import file. Preview, apply, press all 11 controls, reopen, confirm persistence.
+- Export the file via the native Files picker, import it after removal, confirm duplicate rejection.
 - Test a custom layout from Studio, including portrait and landscape; verify reset button restores the original.
 - Verify Bluetooth navigation, seamless cartridge return, Pocket Station and game saves unchanged.
 - If Files filters the extension, repeat with .paskin.json.
-- Verify cancelling the picker/share sheet returns to skin manager; invalid file does not apply.
+- Verify cancelling the picker returns to skin manager; invalid file does not apply.
