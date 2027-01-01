@@ -23,9 +23,9 @@ Try [Glacier](https://itsadels.github.io/PocketArcadeScriptable/skins/Pocket-Arc
 
 **Existing users:** Menu → System / Saves → Firmware updates → Check for updates. Install 2.6.0, then reopen Arcade.
 
-## Pocket Arcade V2.5.0 — Pocket Station expansion
+## PS1 Launcher expansion (introduced in firmware 2.5.0; renamed in 2.6.1)
 
-**Firmware 2.5.0 introduces optional [Pocket Station](https://github.com/itsAdelS/PocketStationScriptable) integration.** Open the Pocket Station button in the library (or Menu → Pocket Station with a controller). If already installed, tap Done to launch it as its own Scriptable script; otherwise, tap Done to review a checksum-verified optional installation. Pocket Station has its own game library, BIOS, storage, and saves; no ROMs or BIOS are bundled. Arcade's backup/restore covers cartridges only.
+**The optional [PCSX-ReARMed Launcher for Scriptable](https://github.com/itsAdelS/PCSX-ReARMed-Launcher-Scriptable) integration is called PS1 Launcher in Arcade.** It is an independent launcher powered by EmulatorJS and PCSX-ReARMed, not a new emulator core. Open the PS1 Launcher button in the library (or Menu → PS1 Launcher with a controller). If already installed, tap Done to launch it as its own Scriptable script; otherwise, tap Done to review a checksum-verified optional installation. Existing PocketStation / Pocket Station scripts remain recognized, and their data directory is unchanged. The launcher has its own game library, BIOS, storage, and saves; no ROMs or BIOS are bundled. Arcade's backup/restore covers cartridges only.
 
 **Firmware 2.4.1 adds a synchronized startup sound and pixel logo animation.** Firmware 2.4.0 increases the cartridge size limit from 5 MiB to 15 MiB. Firmware 2.3 introduced an updateable virtual handheld. It adds an offline pixel-art boot sequence, seamless cartridge launching and return-to-library, and an in-app firmware updater with verified local recovery and rollback. The original V1 launcher remains available and existing scripts and saves stay in place. Thanks to [DarthQuintus](contributor.md) for the shared-WebView folder-launcher proposal that inspired the seamless runtime.
 
