@@ -1,5 +1,14 @@
 # Pocket Arcade V2 changelog
 
+## 2.6.0 — Controller skins (2026-12-31)
+
+- Add open, data-only `.paskin` schema 1 with 11 mapped controls and classic/custom geometry, embedded PNG/JPEG artwork, and validation for size, aspect ratio, and control overlap.
+- Add local skin manager with preview, apply, persistent selection, export, removal and a permanent original-controller recovery button.
+- Add direct WebView file import, native Files fallback, clipboard import, UTF-8 BOM handling and an offline Mint Pocket sample.
+- Publish the browser-based [Skin Studio](https://itsadels.github.io/PocketArcadeScriptable/) and the creator-tested Glacier skin. No account or network upload is required to edit artwork.
+- Device-tested direct import, application, and all eleven touch controls. Native fallback and export have not yet received independent device confirmation.
+- Existing firmware rollback, game saves, Pocket Station integration and cartridge controls remain unchanged.
+
 ## 2.5.0 — Pocket Station expansion (device-test candidate, 2026-12-31)
 
 - Add an optional, separately installed Pocket Station expansion to the library and controller-accessible Menu.

@@ -1,6 +1,14 @@
-# Pocket Arcade 2.5.0 — Optional Pocket Station expansion
+# Pocket Arcade 2.6.0 — Controller skins
 
 This is a **backwards-compatible launcher**. The original Pocket Arcade script and individual games remain unchanged. The goal is a gradual, backwards-compatible transition to an organized cartridge library.
+
+## V2.6 controller skins
+
+- Open **Menu → System / Saves → Controller Skins**. Choose **Import file** to open the direct WebView file picker. Select a `.paskin` or `.paskin.json`, preview it, then Apply.
+- **Install sample** installs Mint Pocket from the firmware; **Files fallback** opens the native picker after Done; **Paste JSON** imports clipboard text. **Export** opens the native Files destination picker after Done.
+- Remove custom skins or restore the original controller from the always-visible reset control. The selected skin persists locally. Duplicate IDs are rejected; custom skins are limited to 24, with files up to 2 MiB.
+- Design custom skins with the [Skin Studio](https://itsadels.github.io/PocketArcadeScriptable/), download [Glacier](https://itsadels.github.io/PocketArcadeScriptable/skins/Pocket-Arcade-Glacier.paskin.json), and see [schema 1](Skins/SKIN-SDK.md). Skin files are artwork and metadata only, not executable code.
+- Skins customize the launcher, not individual games' controls. Bluetooth and saved progress remain independent. Direct import/apply and all touch regions were device-confirmed; alternative import and export paths still need broader device coverage.
 
 ## V2.5 optional Pocket Station expansion
 

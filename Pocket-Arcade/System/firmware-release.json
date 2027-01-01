@@ -2,10 +2,10 @@
   "schema": 1,
   "product": "pocket-arcade-firmware",
   "channel": "stable",
-  "version": "2.5.0",
-  "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/eb993623f448b4bd6e7afc2f097e704214c405e8/Pocket-Arcade/pocketArcadeV2.js",
-  "bytes": 269485,
-  "blob": "b46f8444dfaf9a416f96581434400e8fb338c2dd",
-  "sha256": "110cd737d9326d61d3826c4bfa2beab5ace60d26d7936381766cd00ea17aa1d8",
-  "notes": "Optional Pocket Station expansion: detect and launch the standalone emulator or install its verified source. Original cartridges, saves, and firmware rollback remain unchanged."
+  "version": "2.6.0",
+  "url": "https://raw.githubusercontent.com/itsAdelS/PocketArcadeScriptable/5424f4a540790f4d791bef9093596e1acced38e8/Pocket-Arcade/pocketArcadeV2.js",
+  "bytes": 319789,
+  "blob": "9a5e578784006ec64b43241b35e734ff59a02442",
+  "sha256": "3407da221d47af0fc939945db5bdfba75595351606662f29dc5c45b0393cbc8b",
+  "notes": "Controller skins: import directly from Files, preview, apply, persist, export and restore. Create custom artwork and mappings with the public Skin Studio; try the downloadable Glacier skin. Existing cartridges and saves stay intact."
 }
